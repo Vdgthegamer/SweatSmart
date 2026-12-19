@@ -87,3 +87,8 @@ export const badgeColors = {
     weeks: ['#FFAE38', '#C01D39'],
   },
 } as const
+
+export const dashboard = {
+  forest: '#06372F', deep: '#062721', mint: '#81F4C4', white: '#FFFFFF',
+  soft: '#C0E6D8', rim: '#31B98B', plate: '#0F755D', shadow: '#084C40',
+}

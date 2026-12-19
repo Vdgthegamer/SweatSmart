@@ -1,0 +1,39 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { Text, View } from 'react-native'
+import { trainingWeek } from '../lib/consistency'
+import { dashboard as ink } from '../lib/theme'
+
+export function TrainingWeek({ days, goal, today }: { days: string[]; goal: number | null; today: string }) {
+  const week = trainingWeek(days, today)
+  const count = week.filter(day => day.trained).length
+  return (
+    <View className="gap-4 rounded-3xl px-4 py-5" style={{ backgroundColor: ink.forest }}>
+      <View className="flex-row flex-wrap items-center justify-between gap-2 px-1">
+        <Text className="text-xl font-bold" style={{ color: ink.white }}>This week</Text>
+        <Text className="font-semibold" style={{ color: ink.mint }}>
+          {goal && count >= goal ? 'Goal met · ' : ''}
+          {count}{goal ? ' / ' + goal : ''} {(goal ?? count) === 1 ? 'day' : 'days'}
+        </Text>
+      </View>
+      <View className="flex-row">
+        {week.map(({ key, trained }, index) => (
+          <View key={key} className="flex-1 items-center gap-2" accessible
+            accessibilityLabel={[key, key === today && 'today', trained && 'trained'].filter(Boolean).join(', ')}>
+            <Text className="text-xs font-semibold" style={{ color: key === today ? ink.mint : ink.soft }}>
+              {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][index]}
+            </Text>
+            <View className="aspect-square w-full max-w-9 items-center justify-center rounded-full border"
+              style={{ backgroundColor: trained ? ink.mint : ink.shadow,
+                borderColor: key === today ? ink.white : trained ? ink.mint : ink.shadow }}>
+              {trained ? <Ionicons name="checkmark" size={19} color={ink.deep} /> : (
+                <Text maxFontSizeMultiplier={1.2} className="text-sm font-semibold" style={{ color: ink.white }}>
+                  {Number(key.slice(-2))}
+                </Text>
+              )}
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}

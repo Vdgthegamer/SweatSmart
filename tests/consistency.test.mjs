@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { consistency, weekNumber } from '../lib/consistency.ts'
+import { consistency, trainingWeek, weekNumber } from '../lib/consistency.ts'
 
 const jan = n => '2026-01-' + String(n).padStart(2, '0')
 const fiveDays = [4, 5, 7, 8, 10].map(jan)
@@ -57,4 +57,15 @@ test('seven days allow no rest, empty calendars and pre-training weeks stay neut
   assert.equal(result.status(jan(3)), 'open')
   assert.equal(result.status(jan(6)), 'missed')
   assert.equal(consistency([4,5,6,7,8,9,10].map(jan), jan(10), 7).streak, 1)
+})
+
+test('weekly overview spans New Year, counts each training day once and excludes future workouts', () => {
+  const days = ['2025-12-27', '2025-12-28', jan(1), jan(1), jan(3)]
+  const week = trainingWeek(days, jan(2))
+  assert.equal(week.length, 7)
+  assert.equal(week[0].key, '2025-12-28')
+  assert.equal(week[6].key, jan(3))
+  assert.deepEqual(week.filter(d => d.trained).map(d => d.key), ['2025-12-28', jan(1)])
+  assert.equal(week.filter(d => d.trained).length, consistency(days, jan(2), 3).count)
+  assert.ok(trainingWeek(days, jan(4)).every(d => !d.trained))
 })

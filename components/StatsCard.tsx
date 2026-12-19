@@ -1,30 +1,55 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { Link } from 'expo-router'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { Keyboard, Pressable, Text, View } from 'react-native'
 import { useTheme } from '../lib/theme'
 
-type Props = {
+type Heading = {
   title: string
   icon: ComponentProps<typeof Ionicons>['name']
-  children: ReactNode
+  summary: string
 }
 
-export function StatsCard({ title, icon, children }: Props) {
+function RowHeading({ title, icon, summary, expanded }: Heading & { expanded?: boolean }) {
+  const { colors } = useTheme()
+  return (
+    <View className="flex-row items-center gap-3 py-4">
+      <View className="h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: colors.accent + '15' }}>
+        <Ionicons name={icon} size={22} color={colors.accent} />
+      </View>
+      <View className="flex-1 gap-1">
+        <Text className="text-base font-bold" style={{ color: colors.text }}>{title}</Text>
+        <Text className="text-sm" style={{ color: colors.muted }}>{summary}</Text>
+      </View>
+      <Ionicons name={expanded === undefined ? 'chevron-forward' : expanded ? 'chevron-up' : 'chevron-down'}
+        size={18} color={colors.muted} />
+    </View>
+  )
+}
+
+export function RecordsLink({ summary }: { summary: string }) {
+  return (
+    <Link href="/records" asChild>
+      <Pressable accessibilityRole="link" className="active:opacity-60">
+        <RowHeading title="Personal records" icon="trophy-outline" summary={summary} />
+      </Pressable>
+    </Link>
+  )
+}
+
+export function StatsCard({ children, ...heading }: Heading & { children: ReactNode }) {
   const { colors } = useTheme()
   const [expanded, setExpanded] = useState(false)
   return (
-    <View className="rounded-2xl border px-4" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
+    <View className="border-t" style={{ borderColor: colors.border }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
-        onPress={() => {
+        className="active:opacity-60" onPress={() => {
           Keyboard.dismiss()
           setExpanded(open => !open)
-        }}
-        className="flex-row items-center gap-3 py-5">
-        <Ionicons name={icon} size={24} color={colors.accent} />
-        <Text className="flex-1 text-lg font-bold" style={{ color: colors.text }}>{title}</Text>
-        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={20} color={colors.muted} />
+        }}>
+        <RowHeading {...heading} expanded={expanded} />
       </Pressable>
-      <View className="gap-4 pb-4" style={{ display: expanded ? 'flex' : 'none' }}>
+      <View className="gap-4 pb-5 pt-1" style={{ display: expanded ? 'flex' : 'none' }}>
         {children}
       </View>
     </View>

@@ -45,3 +45,13 @@ export function consistency(days: string[], today: string, goal: number) {
   }
   return { count, streak, status }
 }
+
+// ISO date keys represent the user's calendar days, independent of DST.
+export function trainingWeek(days: string[], today: string) {
+  const sunday = weekNumber(today) * 7 - 4
+  const trained = new Set(days)
+  return Array.from({ length: 7 }, (_, index) => {
+    const key = new Date((sunday + index) * 86400000).toISOString().slice(0, 10)
+    return { key, trained: key <= today && trained.has(key) }
+  })
+}

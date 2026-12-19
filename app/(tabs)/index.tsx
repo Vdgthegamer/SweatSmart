@@ -1,8 +1,12 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { DashboardHeader } from '../../components/DashboardHeader'
+import { TrainingBanner } from '../../components/TrainingBanner'
+import { localDate } from '../../lib/dates'
 import { DeleteButton } from '../../components/DeleteButton'
 import { workoutOptions } from '../../lib/workout'
 import { StorageWarning } from '../../components/StorageWarning'
 import { useRouter } from 'expo-router'
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
 import { Section } from '../../components/Section'
@@ -27,22 +31,21 @@ function WorkoutHome({ userId }: { userId: string }) {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 py-6">
-        <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.accent }}>SweatSmart</Text>
-        <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>
-          Home
-        </Text>
+        <DashboardHeader />
         {!!message && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{message}</Text>}
         <StorageWarning />
         {draft === undefined ? (
           !storageError && <ActivityIndicator accessibilityLabel="Checking for unfinished workouts" color={colors.accent} />
         ) : draft ? (
-          <Section title="Resume workout">
-            <Text style={{ color: colors.text }}>{draft.type} · {draft.date}</Text>
-            <Text style={{ color: colors.muted }}>{workoutOptions(draft).active?.exercise.name ?? 'Workout overview'}</Text>
-            <Action label={saving ? 'Saving…' : 'Resume'} disabled={saving}
+          <View>
+            <TrainingBanner resume saving={saving} title={draft.type}
+              detail={[draft.date, workoutOptions(draft).active?.exercise.name].filter(Boolean).join(' · ')}
               onPress={() => router.push(workoutOptions(draft).active ? '/exercise' : '/workout')} />
-            <Action label="Discard" destructive disabled={saving} onPress={discard} />
-          </Section>
+            <Pressable accessibilityRole="button" className="min-h-12 items-center justify-center"
+              disabled={saving} onPress={discard}>
+              <Text className="font-semibold" style={{ color: colors.error }}>Discard workout</Text>
+            </Pressable>
+          </View>
         ) : error || (data && !data.exercises.length) ? (
           <Section title="Workout setup">
             <Text style={{ color: colors.error }}>{error || 'No exercises available. Run 004_workout_logging.sql in the Supabase SQL Editor to add the starter library.'}</Text>
@@ -53,37 +56,58 @@ function WorkoutHome({ userId }: { userId: string }) {
         ) : (
           <>
             <WorkoutSetup restSeconds={data.rest_seconds} key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
-            <Section title="Recent workouts">
-              {!data.recent.length && <Text style={{ color: colors.muted }}>Your first saved workout will appear here.</Text>}
-              {data.recent.map(workout => {
-                const count = workout.sets.length
-                const summary = count + (count === 1 ? ' set' : ' sets')
-                const ids = new Set(workout.sets.map(set => set.exercise_id))
-                const names = data.exercises.filter(e => ids.has(e.id)).map(e => e.name).join(', ')
-                return (
-                  <View key={workout.id} className="flex-row items-center gap-2">
-                    <View className="flex-1 gap-1">
-                      <Text className="text-base font-semibold" style={{ color: colors.text }}>{workout.day_type}</Text>
-                      <Text style={{ color: colors.muted }}>{workout.performed_on} · {summary}</Text>
-                      {!!names && <Text numberOfLines={1} style={{ color: colors.muted }}>{names}</Text>}
-                    </View>
-                    <DeleteButton iconOnly label="Delete workout" disabled={deleting}
-                      description={`This will delete the ${workout.day_type} workout on ${workout.performed_on} and its ${summary}.
-${names}`}
-                      onConfirm={async () => {
-                        setMessage('')
-                        try {
-                          await removeWorkout(workout.id)
-                          setMessage('Workout deleted.')
-                        } catch {
-                          Alert.alert('Could not confirm deletion', 'Refresh your workouts before trying again.')
-                          reload()
-                        }
-                      }} />
+            <View className="gap-3">
+              <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>
+              <View className="rounded-3xl border pl-4 pr-1" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
+                {!data.recent.length && (
+                  <View className="items-center gap-2 py-7 pl-1 pr-4">
+                    <Ionicons name="barbell-outline" size={36} color={colors.accent} />
+                    <Text className="text-base font-semibold" style={{ color: colors.text }}>Your first session awaits</Text>
+                    <Text className="text-center" style={{ color: colors.muted }}>Save a workout to see your history here.</Text>
                   </View>
-                )
-              })}
-            </Section>
+                )}
+                {data.recent.map((workout, index) => {
+                  const date = localDate(workout.performed_on)
+                  const count = workout.sets.length
+                  const summary = count + (count === 1 ? ' set' : ' sets')
+                  const ids = new Set(workout.sets.map(set => set.exercise_id))
+                  const names = data.exercises.filter(e => ids.has(e.id)).map(e => e.name).join(', ')
+                  return (
+                    <View key={workout.id} className="flex-row items-center gap-3 py-4"
+                      style={{ borderTopWidth: index ? 1 : 0, borderColor: colors.border }}>
+                      <View accessibilityLabel={workout.performed_on} className="min-w-14 items-center rounded-2xl px-2 py-2"
+                        style={{ backgroundColor: colors.accent + '14' }}>
+                        <Text className="text-xs font-bold uppercase" style={{ color: colors.accent }}>
+                          {date.toLocaleDateString('en-US', { month: 'short' })}
+                        </Text>
+                        <Text className="text-xl font-bold" style={{ color: colors.text }}>{date.getDate()}</Text>
+                      </View>
+                      <View className="flex-1 gap-1">
+                        <Text className="text-base font-semibold" style={{ color: colors.text }}>{workout.day_type}</Text>
+                        <Text style={{ color: colors.muted }}>
+                          {date.getFullYear() !== new Date().getFullYear() ? date.getFullYear() + ' · ' : ''}
+                          {ids.size} {ids.size === 1 ? 'exercise' : 'exercises'} · {summary}
+                        </Text>
+                        {!!names && <Text numberOfLines={1} style={{ color: colors.muted }}>{names}</Text>}
+                      </View>
+                      <DeleteButton iconOnly label="Delete workout" disabled={deleting}
+                        description={`This will delete the ${workout.day_type} workout on ${workout.performed_on} and its ${summary}.
+${names}`}
+                        onConfirm={async () => {
+                          setMessage('')
+                          try {
+                            await removeWorkout(workout.id)
+                            setMessage('Workout deleted.')
+                          } catch {
+                            Alert.alert('Could not confirm deletion', 'Refresh your workouts before trying again.')
+                            reload()
+                          }
+                        }} />
+                    </View>
+                  )
+                })}
+              </View>
+            </View>
           </>
         )}
       </ScrollView>
