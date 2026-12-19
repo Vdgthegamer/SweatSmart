@@ -8,7 +8,7 @@ export type Exercise = {
   movement_type: string
 }
 export type DraftSet = { weight: string; reps: string; feel: number }
-export type Block = { exercise: Exercise; sets: DraftSet[]; closed?: boolean }
+export type Block = { exercise: Exercise; sets: DraftSet[]; closed?: boolean; finished?: boolean }
 export type Draft = {
   id: string
   date: string
@@ -102,4 +102,14 @@ export function quickPicks(previous: PreviousSet[], unit: Unit) {
     weight: [...new Set(weights.map(kg => displayWeight(kg, unit)))].slice(0, 3),
     reps: [...new Set(reps.map(String))].slice(0, 3),
   }
+}
+
+
+// Completing a set closes its inputs. Finishing the exercise returns to the workout overview.
+export function workoutOptions(draft: Draft & { exercises: Exercise[] }) {
+  const active = draft.blocks.find(block => !block.finished)
+  const used = new Set(draft.blocks.map(block => block.exercise.id))
+  const remaining = draft.exercises.filter(exercise =>
+    matchesDay(exercise, draft.type) && !used.has(exercise.id))
+  return { active, remaining, canFinish: !active && draft.blocks.length > 0 }
 }

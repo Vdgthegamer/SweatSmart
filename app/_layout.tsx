@@ -52,6 +52,7 @@ function Routes() {
           <Stack.Protected guard={!!session}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="workout" />
+            <Stack.Screen name="exercise" />
           </Stack.Protected>
           <Stack.Protected guard={!session}>
             <Stack.Screen name="login" />

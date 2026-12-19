@@ -12,23 +12,24 @@ type Props = {
   block: Block
   unit: Unit
   date: string
-  disabled: boolean
+  onFinish: () => void
   onChange: (block: Block) => void
 }
 
-export function ExerciseBlock({ block, unit, date, disabled, onChange }: Props) {
+export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) {
   const { colors } = useTheme()
   const { sets, exercise, closed } = block
   const { rows, failed } = usePreviousSets(exercise.id, date)
-  const [editing, setEditing] = useState<{ index: number; original: DraftSet } | null>(null)
+  const [editing, setEditing] = useState<{ index: number; value: DraftSet } | null>(null)
   const [error, setError] = useState('')
   const completed = closed ? sets.length : sets.length - 1
   const index = editing?.index ?? completed
-  const entry = sets[index]
+  const entry = editing?.value ?? sets[index]
 
   function update(value: DraftSet) {
     setError('')
-    onChange(changeSet(block, index, value))
+    if (editing) setEditing({ index, value })
+    else onChange(changeSet(block, index, value))
   }
 
   function complete() {
@@ -38,7 +39,7 @@ export function ExerciseBlock({ block, unit, date, disabled, onChange }: Props) 
       setError('Set ' + (index + 1) + ' ' + result.error)
       return
     }
-    if (editing === null) onChange({ ...block, closed: true })
+    onChange(editing ? changeSet(block, index, entry) : { ...block, closed: true })
     setEditing(null)
     setError('')
   }
@@ -65,8 +66,8 @@ export function ExerciseBlock({ block, unit, date, disabled, onChange }: Props) 
                 <Text key={column} className="flex-1 font-semibold" style={{ color: colors.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
               ))}
               <Pressable accessibilityRole="button" accessibilityLabel={'Edit set ' + (i + 1)}
-                disabled={disabled || editing !== null} className="w-12 items-end py-3 disabled:opacity-40"
-                onPress={() => { setError(''); setEditing({ index: i, original: set }) }}>
+                disabled={editing !== null} className="w-12 items-end py-3 disabled:opacity-40"
+                onPress={() => { setError(''); setEditing({ index: i, value: set }) }}>
                 <Text className="text-sm font-semibold" style={{ color: colors.accent }}>Edit</Text>
               </Pressable>
             </View>
@@ -79,25 +80,28 @@ export function ExerciseBlock({ block, unit, date, disabled, onChange }: Props) 
             <Text className="font-semibold" style={{ color: colors.text }}>
               {editing === null ? 'Set ' : 'Editing set '}{index + 1}
             </Text>
-            <Pressable disabled={disabled} accessibilityRole="button" hitSlop={8} onPress={remove}>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={remove}>
               <Text style={{ color: colors.error }}>{sets.length === 1 ? 'Remove exercise' : 'Remove set'}</Text>
             </Pressable>
           </View>
-          <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={disabled} onChange={update} />
+          <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={false} onChange={update} />
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {editing && (
-            <Pressable accessibilityRole="button" disabled={disabled} className="items-center py-2"
-              onPress={() => { update(editing.original); setEditing(null) }}>
+            <Pressable accessibilityRole="button" className="items-center py-2"
+              onPress={() => { setError(''); setEditing(null) }}>
               <Text style={{ color: colors.muted }}>Cancel edit</Text>
             </Pressable>
           )}
-          <Action label={editing === null ? 'Complete set' : 'Done editing'} disabled={disabled} onPress={complete} />
+          <Action label={editing === null ? 'Complete set' : 'Done editing'} disabled={false} onPress={complete} />
         </>
       ) : (
-        <Pressable disabled={disabled} accessibilityRole="button" className="items-center py-2"
-          onPress={() => onChange({ ...block, closed: false, sets: [...sets, firstSet(exercise)] })}>
-          <Text className="font-semibold" style={{ color: colors.accent }}>+ Add next set</Text>
-        </Pressable>
+        <>
+          <Pressable accessibilityRole="button" className="items-center py-2"
+            onPress={() => onChange({ ...block, closed: false, sets: [...sets, firstSet(exercise)] })}>
+            <Text className="font-semibold" style={{ color: colors.accent }}>+ Add next set</Text>
+          </Pressable>
+          <Action label="Finish exercise" disabled={false} onPress={onFinish} />
+        </>
       )}
     </Section>
   )

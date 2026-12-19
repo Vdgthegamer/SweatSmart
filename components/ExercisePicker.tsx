@@ -7,12 +7,11 @@ import type { Exercise } from '../lib/workout'
 
 type Props = {
   exercises: Exercise[]
-  selected: string[]
   onPick: (exercise: Exercise) => void
   onClose: () => void
 }
 
-export function ExercisePicker({ exercises, selected, onPick, onClose }: Props) {
+export function ExercisePicker({ exercises, onPick, onClose }: Props) {
   const { colors, dark } = useTheme()
   const [search, setSearch] = useState('')
   const filtered = exercises.filter(e =>
@@ -36,20 +35,17 @@ export function ExercisePicker({ exercises, selected, onPick, onClose }: Props) 
           <FlatList data={filtered} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
             keyExtractor={item => item.id}
             ListEmptyComponent={<Text style={{ color: colors.muted }}>No matching exercises.</Text>}
-            renderItem={({ item }) => {
-              const added = selected.includes(item.id)
-              return (
-                <Pressable accessibilityRole="button" disabled={added} onPress={() => onPick(item)}
-                  className="flex-row items-center gap-3 border-b py-4" style={{ borderColor: colors.border }}>
-                  <View className="flex-1 gap-1">
-                    <Text className="text-base font-semibold" style={{ color: colors.text }}>{item.name}</Text>
-                    <Text style={{ color: colors.muted }}>{[item.primary_muscle, item.equipment].filter(Boolean).join(' · ')}</Text>
-                  </View>
-                  <Ionicons name={added ? 'checkmark-circle' : 'add-circle-outline'} size={25}
-                    color={added ? colors.muted : colors.accent} />
-                </Pressable>
-              )
-            }} />
+            renderItem={({ item }) => (
+              <Pressable accessibilityRole="button" onPress={() => onPick(item)}
+                className="flex-row items-center gap-3 border-b py-4" style={{ borderColor: colors.border }}>
+                <View className="flex-1 gap-1">
+                  <Text className="text-base font-semibold" style={{ color: colors.text }}>{item.name}</Text>
+                  <Text style={{ color: colors.muted }}>{[item.primary_muscle, item.equipment].filter(Boolean).join(' · ')}</Text>
+                </View>
+                <Ionicons name="add-circle-outline" size={25}
+                  color={colors.accent} />
+              </Pressable>
+            )} />
         </View>
       </SafeAreaView>
     </Modal>

@@ -21,7 +21,9 @@ On Home, tap **Start workout**, check the date, choose a day from your saved spl
 
 Type load and reps or tap a previous value from the same exercise. With no history, suggestions are 5, 7.5 and 10 kg (converted to your selected unit) and 8, 10 and 12 reps. Use 0 for unweighted movements. Rate comfort from 1 (very hard) to 5 (easy). The app converts comfort to the existing effort scale when logging.
 
-Tap **Complete set** to collapse the entry into a row, then **Add next set**. Tap **Edit** beside a row to correct it. The session keeps the unit selected at the start and stores loads in kilograms. Return to Home and tap **Resume workout** to continue. Drafts stay in memory, so tap **Finish workout** before closing the app or signing out.
+Tap **Complete set** to collapse the entry into a row. Tap **Edit** beside a row to correct it. Choose **Add next set** to keep logging or **Finish exercise** to return to the workout summary. From there, **Add exercise** shows only remaining exercises for the selected day. Use **Edit** on the summary to reopen a completed exercise. Only **Finish workout** saves the session to Supabase.
+
+The session keeps the unit selected at the start and stores loads in kilograms. Return to Home and tap **Resume workout** to continue. Drafts stay in memory, so tap **Finish workout** before closing the app or signing out.
 
 Run `node --test tests/*.mjs` on Node 24 for the calculation and input validation tests.
 

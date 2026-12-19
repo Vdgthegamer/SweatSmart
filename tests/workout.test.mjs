@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { changeSet, firstSet, matchesDay, quickPicks, removeSet, splitDays, validateSet, workoutPayload } from '../lib/workout.ts'
+import { workoutOptions, changeSet, firstSet, matchesDay, quickPicks, removeSet, splitDays, validateSet, workoutPayload } from '../lib/workout.ts'
 
 const pushup = { id: 'a', equipment: 'Bodyweight', name: 'Push-up' }
 const press = { id: 'b', equipment: 'Barbell', name: 'Bench press' }
@@ -81,4 +81,30 @@ test('changing or removing a previous set leaves an unfinished next set intact',
   assert.deepEqual(changeSet(edited, 0, entry), block)
   assert.deepEqual(removeSet(block, 0), { ...block, sets: [next] })
   assert.deepEqual(removeSet(block, 1), { ...block, sets: [entry], closed: true })
+})
+
+test('only finished exercises unlock the workout summary and completed movements leave the picker', () => {
+  const bench = { ...press, movement_type: 'push', primary_muscle: 'Chest' }
+  const push = { ...pushup, movement_type: 'push', primary_muscle: 'Chest' }
+  const row = { id: 'c', movement_type: 'pull', primary_muscle: 'Lats' }
+  const options = (...blocks) => workoutOptions({ ...session, exercises: [bench, push, row], blocks })
+  assert.deepEqual(options(), { active: undefined, remaining: [bench, push], canFinish: false })
+
+  const logging = { exercise: bench, sets: [entry] }
+  assert.equal(options(logging).canFinish, false)
+  const closed = { ...logging, closed: true }
+  assert.equal(options(closed).active, closed)
+  assert.equal(options(closed).canFinish, false)
+  const done = { ...closed, finished: true }
+  assert.deepEqual(options(done), { active: undefined, remaining: [push], canFinish: true })
+
+  const next = { exercise: push, sets: [entry], closed: true }
+  assert.equal(options(done, next).canFinish, false)
+  const last = { ...next, finished: true }
+  assert.deepEqual(options(done, last), { active: undefined, remaining: [], canFinish: true })
+  assert.equal(options(closed, last).active, closed)
+  assert.deepEqual(options(closed, last).remaining, [])
+  assert.equal(options(last).remaining[0], bench)
+  const { payload } = workoutPayload({ ...session, blocks: [done, last] })
+  assert.deepEqual(payload.p_sets.map(set => set.exercise_id), [bench.id, push.id])
 })
