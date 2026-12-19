@@ -1,6 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { Link } from 'expo-router'
 import { GoalSetup } from '../../components/WeeklyGoal'
 import { useState } from 'react'
-import { ActivityIndicator, Keyboard, ScrollView, Text, TextInput } from 'react-native'
+import { ActivityIndicator, Keyboard, Pressable, ScrollView, Text, TextInput } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '../../lib/auth'
 import { dayKey } from '../../lib/dates'
@@ -10,7 +12,6 @@ import { displayWeight, parseKg, type Unit } from '../../lib/weight'
 import { Action } from '../../components/Action'
 import { DateField } from '../../components/DateField'
 import { StatsCard } from '../../components/StatsCard'
-import { PersonalRecords } from '../../components/PersonalRecords'
 import { Consistency } from '../../components/Consistency'
 import { MuscleDistribution } from '../../components/MuscleDistribution'
 import { useTraining } from '../../lib/useTraining'
@@ -68,6 +69,14 @@ function StatsDashboard({ userId }: { userId: string }) {
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-6 px-5 py-6">
         <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Stats</Text>
+        <Link href="/records" asChild>
+          <Pressable accessibilityRole="link" className="flex-row items-center gap-3 border-b px-4 pb-4 pt-2 active:opacity-60"
+            style={{ borderColor: colors.border }}>
+            <Ionicons name="trophy-outline" size={24} color={colors.accent} />
+            <Text className="flex-1 text-lg font-bold" style={{ color: colors.text }}>Personal records</Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Pressable>
+        </Link>
         <StatsCard title="Muscle distribution" icon="body-outline">
           {data && !trainingFailed ? <MuscleDistribution lifts={data.lifts} /> : fallback}
         </StatsCard>
@@ -75,9 +84,6 @@ function StatsDashboard({ userId }: { userId: string }) {
           {!data || trainingFailed ? fallback : data.goal === null
             ? <GoalSetup onSaved={reload} />
             : <Consistency days={data.days} goal={data.goal} />}
-        </StatsCard>
-        <StatsCard title="Personal records" icon="trophy-outline">
-          {data && !trainingFailed ? <PersonalRecords lifts={data.lifts} unit={data.unit} /> : fallback}
         </StatsCard>
         <StatsCard title="Bodyweight tracking" icon="scale-outline">
           {failed ? (

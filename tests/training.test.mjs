@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { distribution, records } from '../lib/training.ts'
+import { distribution, recordGroups, records } from '../lib/training.ts'
 
 const press = {
   exercise_id: 'press', weight_kg: 60, reps: 10,
@@ -24,5 +24,19 @@ test('counts a muscle once per set, maps aliases and includes range endpoints', 
 test('records keep independent bests and use actual weight for singles', () => {
   const lifts = [press, { ...press, reps: 1, weight_kg: 79 }, { ...press, exercise_id: 'other' }]
   assert.equal(records(lifts).length, 2)
-  assert.deepEqual(records(lifts)[0], { name: 'Press', weight: 79, reps: 10, max: 80 })
+  assert.deepEqual(records(lifts)[0], { id: 'press', muscle: 'Chest', name: 'Press', weight: 79, reps: 10, max: 80 })
+})
+
+test('record groups use primary muscles only, combine aliases and sort by muscle and exercise', () => {
+  const lift = (id, name, primary) => ({
+    ...press, exercise_id: id, exercises: { ...press.exercises, name, primary_muscle: primary },
+  })
+  const rows = records([lift('squat', 'Squat', 'Quads'), press, press, lift('fly', 'Fly', 'pecs')])
+  const groups = recordGroups(rows, 'All', '')
+  assert.deepEqual(groups.map(g => g.title), ['Chest', 'Quads'])
+  assert.deepEqual(groups[0].data.map(r => r.id), ['fly', 'press'])
+  assert.deepEqual(recordGroups(rows, 'All', ' PECS '), [groups[0]])
+  assert.deepEqual(recordGroups(rows, 'Chest', 'prE')[0].data.map(r => r.id), ['press'])
+  assert.deepEqual(recordGroups(rows, 'Quads', 'Press'), [])
+  assert.deepEqual(recordGroups([], 'All', ''), [])
 })

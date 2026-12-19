@@ -58,17 +58,42 @@ export function estimatedMax(weight: number, reps: number) {
   return reps === 1 ? weight : weight * (1 + reps / 30)
 }
 
+export type ExerciseRecord = {
+  id: string
+  name: string
+  muscle: string
+  weight: number
+  reps: number
+  max: number
+}
+
 export function records(lifts: Lift[]) {
-  const best = new Map<string, { name: string; weight: number; reps: number; max: number }>()
+  const best = new Map<string, ExerciseRecord>()
   for (const { exercise_id, exercises, reps, weight_kg } of lifts) {
     const old = best.get(exercise_id)
     const estimate = estimatedMax(weight_kg, reps)
     best.set(exercise_id, {
-      name: exercises.name,
+      id: exercise_id, name: exercises.name, muscle: muscleName(exercises.primary_muscle),
       weight: Math.max(old?.weight ?? 0, weight_kg),
       reps: Math.max(old?.reps ?? 0, reps),
       max: Math.max(old?.max ?? 0, estimate),
     })
   }
   return [...best.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
+
+
+export function recordGroups(rows: ExerciseRecord[], selected: string, search: string) {
+  const groups = new Map<string, ExerciseRecord[]>()
+  const query = search.trim().toLowerCase()
+  const alias = muscleName(query)
+  for (const row of rows) {
+    if (selected !== 'All' && row.muscle !== selected) continue
+    if (query && !row.name.toLowerCase().includes(query) &&
+      !row.muscle.toLowerCase().includes(query) && row.muscle !== alias) continue
+    const group = groups.get(row.muscle) ?? []
+    group.push(row)
+    groups.set(row.muscle, group)
+  }
+  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([title, data]) => ({ title, data }))
 }

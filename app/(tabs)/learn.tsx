@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, FlatList, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, Keyboard, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
+import { ExerciseFilters } from '../../components/ExerciseFilters'
 import { ExerciseGuide } from '../../components/ExerciseGuide'
 import { useAuth } from '../../lib/auth'
 import { matchesSearch, type LibraryExercise } from '../../lib/learn'
@@ -11,7 +12,7 @@ import { useTheme } from '../../lib/theme'
 const movements = ['All', 'Push', 'Pull', 'Legs', 'Other']
 
 export default function Learn() {
-  const { colors, dark } = useTheme()
+  const { colors } = useTheme()
   const { client } = useAuth()
   const [rows, setRows] = useState<LibraryExercise[]>([])
   const [loading, setLoading] = useState(true)
@@ -49,30 +50,8 @@ export default function Learn() {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View className="gap-4 px-5 pt-6">
         <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Learn</Text>
-        <View className="flex-row items-center gap-2 rounded-xl border px-3"
-          style={{ backgroundColor: colors.card, borderColor: colors.border }}>
-          <Ionicons name="search" size={20} color={colors.muted} />
-          <TextInput className="flex-1 py-3 text-base" style={{ color: colors.text }} value={search}
-            onChangeText={setSearch} accessibilityLabel="Search exercises" autoCorrect={false}
-            keyboardAppearance={dark ? 'dark' : 'light'} returnKeyType="search"
-            placeholder="Exercise, muscle or equipment" placeholderTextColor={colors.muted} />
-          {!!search && (
-            <Pressable accessibilityLabel="Clear search" accessibilityRole="button" hitSlop={10} onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={20} color={colors.muted} />
-            </Pressable>
-          )}
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
-          contentContainerClassName="gap-2">
-          {movements.map(option => (
-            <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: movement === option }}
-              onPress={() => setMovement(option)} className="min-h-11 justify-center rounded-full border px-4"
-              style={{ backgroundColor: movement === option ? colors.accent : colors.card,
-                borderColor: movement === option ? colors.accent : colors.border }}>
-              <Text className="font-semibold" style={{ color: movement === option ? colors.onAccent : colors.text }}>{option}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+        <ExerciseFilters search={search} setSearch={setSearch} placeholder="Exercise, muscle or equipment"
+          options={movements} selected={movement} onSelect={setMovement} />
         <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.muted }}>
           Exercise library · {results.length}
         </Text>
