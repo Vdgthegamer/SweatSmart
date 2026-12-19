@@ -83,7 +83,7 @@ function useSessionState() {
     start(setup: Setup) {
       if (draft !== null) return
       setMessage('')
-      setDraft(begin(setup, randomUUID(), Date.now()))
+      setDraft(begin(setup, randomUUID()))
     },
     update(blocks: WorkoutSession['blocks'], completed = false) {
       const now = Date.now()

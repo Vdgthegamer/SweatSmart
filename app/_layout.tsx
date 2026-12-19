@@ -53,6 +53,7 @@ function Routes() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="workout" />
             <Stack.Screen name="exercise" />
+            <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: 'fade' }} />
           </Stack.Protected>
           <Stack.Protected guard={!session}>
             <Stack.Screen name="login" />

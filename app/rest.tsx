@@ -1,0 +1,70 @@
+import { useFocusEffect, useRouter } from 'expo-router'
+import { StatusBar } from 'expo-status-bar'
+import { useCallback, useEffect, useState } from 'react'
+import { AppState, BackHandler, Pressable, Text, useWindowDimensions, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { Action } from '../components/Action'
+import { useActiveWorkout } from '../lib/activeWorkout'
+import { useTheme } from '../lib/theme'
+import { workoutOptions } from '../lib/workout'
+import { clock, remainingSeconds } from '../lib/workoutSession'
+
+export default function Rest() {
+  const { draft, adjust } = useActiveWorkout()
+  const { colors } = useTheme()
+  const router = useRouter()
+  const { height } = useWindowDimensions()
+  const deadline = draft?.restUntil
+  const [now, setNow] = useState(Date.now)
+
+  useFocusEffect(useCallback(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      adjust('skip')
+      return true
+    })
+    return () => back.remove()
+  }, [adjust]))
+
+  useEffect(() => {
+    if (draft === undefined) return
+    if (deadline == null) {
+      router.dismissTo(!draft ? '/' : workoutOptions(draft).active ? '/exercise' : '/workout')
+      return
+    }
+    const tick = () => setNow(Date.now())
+    const interval = setInterval(tick, 250)
+    const listener = AppState.addEventListener('change', tick)
+    return () => {
+      clearInterval(interval)
+      listener.remove()
+    }
+  }, [deadline, draft, router])
+
+  const time = clock(remainingSeconds(deadline ?? null, now))
+  return (
+    <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24,
+      backgroundColor: colors.background }}>
+      <StatusBar hidden />
+      <View className="w-full max-w-sm gap-4">
+        <Text accessibilityRole="timer" accessibilityLabel={`Rest remaining ${time}`}
+          numberOfLines={1} adjustsFontSizeToFit className="mb-6 text-center font-bold"
+          style={{ color: colors.text, fontSize: Math.min(112, height * 0.21), fontVariant: ['tabular-nums'] }}>
+          {time}
+        </Text>
+        <View className="flex-row gap-4">
+          {([-15, 15] as const).map(seconds => (
+            <Pressable key={seconds} accessibilityRole="button" onPress={() => adjust(seconds)}
+              accessibilityLabel={seconds > 0 ? 'Add 15 seconds' : 'Subtract 15 seconds'}
+              className="flex-1 items-center rounded-xl border py-4 active:opacity-70"
+              style={{ backgroundColor: colors.card, borderColor: colors.border }}>
+              <Text className="text-xl font-bold" style={{ color: colors.accent }}>
+                {seconds > 0 ? '+15s' : '−15s'}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Action label="Skip" disabled={deadline == null} onPress={() => adjust('skip')} />
+      </View>
+    </SafeAreaView>
+  )
+}

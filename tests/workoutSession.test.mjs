@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  adjustRest, begin, clock, elapsedSeconds, remainingSeconds, restore, updateBlocks, workoutStorage,
+  adjustRest, begin, clock, remainingSeconds, restore, updateBlocks, workoutStorage,
 } from '../lib/workoutSession.ts'
 import { workoutOptions, workoutPayload } from '../lib/workout.ts'
 
@@ -9,11 +9,11 @@ const exercise = { id: 'bench', name: 'Bench press', primary_muscle: 'Chest', eq
 const second = { ...exercise, id: 'incline', name: 'Incline press' }
 const start = Date.parse('2026-01-01T23:59:59Z')
 const setup = { exercises: [exercise, second], unit: 'lb', type: 'Push', date: '2025-12-20', restSeconds: 90 }
-const draft = begin(setup, 'session', start)
+const draft = begin(setup, 'session')
 const set = { weight: '55', reps: '8', feel: 4 }
 const block = { exercise, sets: [set], closed: true, finished: true }
 
-test('reopening preserves completed exercises, partial inputs, in-flight edits and the original clock', () => {
+test('reopening preserves completed exercises, partial inputs and in-flight edits', () => {
   const active = {
     exercise: second, sets: [set, { weight: '7.', reps: '', feel: 2 }],
     editing: { index: 0, value: { weight: '', reps: '11', feel: 5 } },
@@ -22,7 +22,6 @@ test('reopening preserves completed exercises, partial inputs, in-flight edits a
   const recovered = restore(JSON.stringify(current), start + 10000)
   assert.deepEqual(recovered, current)
   assert.deepEqual(workoutOptions(recovered).active, active)
-  assert.equal(recovered.startedAt, start)
   assert.equal(recovered.restUntil, null)
 })
 
@@ -36,7 +35,7 @@ test('restored finished workouts keep the original id and save payload for retri
 
 test('empty and malformed storage do not produce an unusable workout', () => {
   for (const raw of [null, '{', 'null', '{}', JSON.stringify({ ...draft, blocks: [{ ...block, sets: [] }] }),
-    JSON.stringify({ ...draft, restSeconds: -1 }), JSON.stringify({ ...draft, startedAt: 'yesterday' })]) {
+    JSON.stringify({ ...draft, restSeconds: -1 }), JSON.stringify({ ...draft, restUntil: 'yesterday' })]) {
     assert.equal(restore(raw, start), null)
   }
 })
@@ -70,14 +69,16 @@ test('a failed write does not prevent cleanup or retry', async () => {
   assert.ok(cleared)
 })
 
-test('workout time uses wall time across midnight, background gaps and hours', () => {
-  assert.equal(clock(elapsedSeconds(start, start - 500)), '00:00')
-  assert.equal(clock(elapsedSeconds(start, start + 59999)), '00:59')
-  assert.equal(clock(elapsedSeconds(start, start + 3661456)), '1:01:01')
+test('older drafts keep active rest across midnight and drop the workout start time', () => {
+  const old = { ...draft, startedAt: start, restUntil: start + 90000 }
+  const restored = restore(JSON.stringify(old), start + 30000)
+  assert.equal('startedAt' in restored, false)
+  assert.equal(clock(remainingSeconds(restored.restUntil, start + 30000)), '01:00')
+  assert.equal(clock(remainingSeconds(restored.restUntil, start + 90000)), '00:00')
 })
 
 test('only newly completed sets start rest, using the configured duration', () => {
-  const custom = begin({ ...setup, restSeconds: 45 }, 'b', start)
+  const custom = begin({ ...setup, restSeconds: 45 }, 'b')
   const completed = updateBlocks(custom, [block], true, start + 1000)
   assert.equal(completed.restUntil, start + 46000)
   assert.equal(updateBlocks(completed, [block], false, start + 3000).restUntil, start + 46000)

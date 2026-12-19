@@ -1,18 +1,14 @@
 import type { Draft, Exercise, DraftSet, Block } from './workout'
 
 export type Setup = Pick<Draft, 'date' | 'unit' | 'type'> & { exercises: Exercise[]; restSeconds: number }
-export type WorkoutSession = Draft & Setup & { startedAt: number; restUntil: number | null }
+export type WorkoutSession = Draft & Setup & { restUntil: number | null }
 
-export function begin(setup: Setup, id: string, now: number): WorkoutSession {
-  return { ...setup, id, startedAt: now, restUntil: null, blocks: [] }
+export function begin(setup: Setup, id: string): WorkoutSession {
+  return { ...setup, id, restUntil: null, blocks: [] }
 }
 
 export function updateBlocks(draft: WorkoutSession, blocks: Block[], completed: boolean, now: number) {
   return { ...draft, blocks, restUntil: completed ? now + draft.restSeconds * 1000 : draft.restUntil }
-}
-
-export function elapsedSeconds(start: number, now: number) {
-  return Math.max(0, Math.floor((now - start) / 1000))
 }
 
 export function remainingSeconds(deadline: number | null, now: number) {
@@ -56,12 +52,14 @@ export function restore(raw: string | null, now: number): WorkoutSession | null 
   try {
     const d: WorkoutSession = JSON.parse(raw)
     if (!d || typeof d.id !== 'string' || typeof d.type !== 'string' || typeof d.date !== 'string'
-      || !['kg', 'lb'].includes(d.unit) || !Number.isSafeInteger(d.startedAt)
+      || !['kg', 'lb'].includes(d.unit)
       || !Number.isInteger(d.restSeconds) || d.restSeconds < 1 || d.restSeconds > 3600
       || (d.restUntil !== null && !Number.isSafeInteger(d.restUntil))
       || !Array.isArray(d.exercises) || !d.exercises.every(isExercise)
       || !Array.isArray(d.blocks) || !d.blocks.every(isBlock)) return null
-    return { ...d, restUntil: remainingSeconds(d.restUntil, now) ? d.restUntil : null }
+    const { id, type, date, unit, exercises, blocks, restSeconds, restUntil } = d
+    return { id, type, date, unit, exercises, blocks, restSeconds,
+      restUntil: remainingSeconds(restUntil, now) ? restUntil : null }
   } catch {
     return null
   }

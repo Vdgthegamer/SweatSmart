@@ -1,4 +1,4 @@
-import { WorkoutTimers } from '../components/WorkoutTimers'
+import { StorageWarning } from '../components/StorageWarning'
 import { useEffect } from 'react'
 import { useRouter } from 'expo-router'
 import { Pressable, ScrollView, Text } from 'react-native'
@@ -13,6 +13,10 @@ export default function Exercise() {
   const { colors } = useTheme()
   const router = useRouter()
   const active = draft && workoutOptions(draft).active
+  const resting = !!active && draft?.restUntil != null
+  useEffect(() => {
+    if (resting) router.navigate('/rest')
+  }, [resting, router])
   useEffect(() => {
     if (!active) router.dismissTo(draft ? '/workout' : '/')
   }, [active, draft, router])
@@ -27,7 +31,7 @@ export default function Exercise() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <WorkoutTimers key={draft.restUntil ?? 0} />
+      <StorageWarning />
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 pb-8">
         <Pressable accessibilityRole="button" className="self-start py-3" onPress={() => router.dismissTo('/workout')}>
