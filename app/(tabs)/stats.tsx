@@ -13,6 +13,7 @@ import { PersonalRecords } from '../../components/PersonalRecords'
 import { Consistency } from '../../components/Consistency'
 import { MuscleDistribution } from '../../components/MuscleDistribution'
 import { useTraining } from '../../lib/useTraining'
+import { DeleteButton } from '../../components/DeleteButton'
 import { WeightChart } from '../../components/WeightChart'
 
 export default function Stats() {
@@ -22,7 +23,7 @@ export default function Stats() {
 
 function StatsDashboard({ userId }: { userId: string }) {
   const { colors, dark } = useTheme()
-  const { history, saving, save, failed, retry } = useWeights(userId)
+  const { history, saving, save, failed, retry, deleting, removeWeight } = useWeights(userId)
   const { data, failed: trainingFailed, retry: reload } = useTraining(userId)
   const fallback = trainingFailed ? (
     <>
@@ -33,14 +34,15 @@ function StatsDashboard({ userId }: { userId: string }) {
   const [date, setDate] = useState(() => dayKey(new Date()))
   const [entry, setEntry] = useState<{ unit: Unit; text: string } | null>(null)
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [notice, setNotice] = useState('')
+  const busy = saving || deleting
   const unit = history?.units ?? 'kg'
   const text = entry?.unit === unit ? entry.text : ''
   const existing = history?.rows.find(row => row.measured_on === date)
 
   function reset() {
     setError('')
-    setSaved(false)
+    setNotice('')
   }
 
   async function submit() {
@@ -54,7 +56,7 @@ function StatsDashboard({ userId }: { userId: string }) {
     try {
       await save({ measured_on: date, weight_kg: kg })
       setEntry(null)
-      setSaved(true)
+      setNotice(`Weight saved for ${date}.`)
     } catch {
       setError('Could not save your weight. Check your connection and retry.')
     }
@@ -89,7 +91,7 @@ function StatsDashboard({ userId }: { userId: string }) {
                   {history.rows.length ? 'Latest' : 'Profile weight'} · {displayWeight(history.bodyweight_kg, unit)} {unit}
                 </Text>
               )}
-              <DateField label="Measurement date" value={date} disabled={saving}
+              <DateField label="Measurement date" value={date} disabled={busy}
                 onChange={value => { reset(); setDate(value) }} />
               {existing && (
                 <Text style={{ color: colors.muted }}>
@@ -97,14 +99,29 @@ function StatsDashboard({ userId }: { userId: string }) {
                 </Text>
               )}
               <TextInput accessibilityLabel={`Bodyweight in ${unit}`} keyboardType="decimal-pad"
-                keyboardAppearance={dark ? 'dark' : 'light'} editable={!saving}
+                keyboardAppearance={dark ? 'dark' : 'light'} editable={!busy}
                 placeholder={`Weight (${unit})`} placeholderTextColor={colors.muted}
                 value={text} onChangeText={value => { reset(); setEntry({ text: value, unit }) }}
                 className="rounded-xl border p-4 text-lg"
                 style={{ color: colors.text, borderColor: colors.border, backgroundColor: colors.background }} />
               {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
-              {saved && <Text accessibilityRole="alert" style={{ color: colors.accent }}>Weight saved for {date}.</Text>}
-              <Action label={saving ? 'Saving…' : existing ? 'Update weight' : 'Save weight'} disabled={saving} onPress={submit} />
+              {!!notice && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{notice}</Text>}
+              <Action label={saving ? 'Saving…' : existing ? 'Update weight' : 'Save weight'} disabled={busy} onPress={submit} />
+              {existing && (
+                <DeleteButton label="Delete weight entry" disabled={busy}
+                  description={`This will delete your ${displayWeight(existing.weight_kg, unit)} ${unit} measurement from ${date}.`}
+                  onConfirm={async () => {
+                    reset()
+                    try {
+                      await removeWeight(existing)
+                      setEntry(null)
+                      setNotice(`Weight deleted for ${date}.`)
+                    } catch {
+                      setError('Could not confirm deletion. Refresh your history and try again.')
+                      retry()
+                    }
+                  }} />
+              )}
               <WeightChart rows={history.rows} unit={unit} />
             </>
           )}

@@ -17,8 +17,16 @@ After the base schema, run `supabase/migrations/003_bodyweight.sql` once in the 
 
 Run `supabase/migrations/004_workout_logging.sql` in the Supabase SQL Editor after the base schema. This adds 32 starter exercises, skipping existing names, and an authenticated function that saves the workout and its sets in one transaction. No changes to existing workout rows are needed.
 
-On Home, tap **Start workout**, choose a date and training day, and tap **Add exercise**. Search by exercise, equipment, movement or primary muscle. Enter load and reps for each set and rate effort from 1 (easy) to 5 (maximum). Use 0 for an unweighted bodyweight movement. **Add set** copies the previous values for quick editing.
+On Home, tap **Start workout**, check the date, choose a day from your saved split and tap **Begin**. Custom Split and an unset preference offer all day types. **Add exercise** searches within the chosen day. Full Body includes the whole library.
 
-The weight unit comes from Settings when you start the session. The app stores loads in kilograms. Drafts stay in memory while you switch tabs. Tap **Finish workout** before closing the app or signing out. Check Recent workouts and the Stats tab after saving.
+Type load and reps or tap a previous value from the same exercise. With no history, suggestions are 5, 7.5 and 10 kg (converted to your selected unit) and 8, 10 and 12 reps. Use 0 for unweighted movements. Rate comfort from 1 (very hard) to 5 (easy). The app converts comfort to the existing effort scale when logging.
+
+Tap **Complete set** to collapse the entry into a row, then **Add next set**. Tap **Edit** beside a row to correct it. The session keeps the unit selected at the start and stores loads in kilograms. Return to Home and tap **Resume workout** to continue. Drafts stay in memory, so tap **Finish workout** before closing the app or signing out.
 
 Run `node --test tests/*.mjs` on Node 24 for the calculation and input validation tests.
+
+## Delete saved entries
+
+After the bodyweight migration, run `supabase/migrations/005_delete_bodyweight.sql` in the Supabase SQL Editor. In Stats → Bodyweight tracking, select a measurement date to see its delete button. Deleting the latest measurement restores the previous recorded weight or clears the profile weight if none remain.
+
+In Home → Recent workouts, tap the trash icon beside a workout to remove it and all of its sets. Both actions require confirmation and are permanent.

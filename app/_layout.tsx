@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, AppState, Text, View } from 'react-native'
 import type { Session } from '@supabase/supabase-js'
 import { AuthContext, client } from '../lib/auth'
+import { WorkoutProvider } from '../lib/activeWorkout'
 import { AppTheme, useTheme } from '../lib/theme'
 
 export default function RootLayout() {
@@ -46,14 +47,17 @@ function Routes() {
 
   return (
     <AuthContext.Provider value={{ client, session }}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={!!session}>
-          <Stack.Screen name="(tabs)" />
-        </Stack.Protected>
-        <Stack.Protected guard={!session}>
-          <Stack.Screen name="login" />
-        </Stack.Protected>
-      </Stack>
+      <WorkoutProvider key={session?.user.id}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={!!session}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="workout" />
+          </Stack.Protected>
+          <Stack.Protected guard={!session}>
+            <Stack.Screen name="login" />
+          </Stack.Protected>
+        </Stack>
+      </WorkoutProvider>
     </AuthContext.Provider>
   )
 }

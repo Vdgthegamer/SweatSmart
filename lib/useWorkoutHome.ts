@@ -4,13 +4,14 @@ import { useAuth } from './auth'
 import type { Unit } from './weight'
 import type { Exercise } from './workout'
 
-type Recent = { id: string; day_type: string; performed_on: string; sets: { count: number }[] }
+type Recent = { id: string; day_type: string; performed_on: string; sets: { exercise_id: string }[] }
 type HomeData = { exercises: Exercise[]; recent: Recent[]; units: Unit; split_type: string | null }
 
 export function useWorkoutHome(userId: string) {
   const { client } = useAuth()
   const [data, setData] = useState<HomeData>()
   const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useFocusEffect(useCallback(() => {
     const controller = new AbortController()
@@ -23,7 +24,7 @@ export function useWorkoutHome(userId: string) {
             .abortSignal(signal).single<Pick<HomeData, 'units' | 'split_type'>>(),
           client.from('exercises').select('id,name,primary_muscle,equipment,movement_type')
             .order('name').abortSignal(signal).returns<Exercise[]>(),
-          client.from('workouts').select('id,day_type,performed_on,sets(count)').eq('user_id', userId)
+          client.from('workouts').select('id,day_type,performed_on,sets(exercise_id)').eq('user_id', userId)
             .order('performed_on', { ascending: false }).limit(5).abortSignal(signal).returns<Recent[]>(),
         ])
         if (signal.aborted) return
@@ -36,5 +37,18 @@ export function useWorkoutHome(userId: string) {
     void load()
     return () => controller.abort()
   }, [attempt, client, userId]))
-  return { data, error, reload: () => setAttempt(n => n + 1) }
+  async function removeWorkout(id: string) {
+    setDeleting(true)
+    try {
+      const { error } = await client.from('workouts').delete()
+        .eq('user_id', userId).eq('id', id).select('id').single()
+      if (error) throw error
+      setData(current => current && { ...current, recent: current.recent.filter(w => w.id !== id) })
+      setAttempt(n => n + 1)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  return { data, error, deleting, removeWorkout, reload: () => setAttempt(n => n + 1) }
 }

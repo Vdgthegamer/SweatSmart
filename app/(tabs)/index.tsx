@@ -1,9 +1,11 @@
-import { type ComponentRef, useRef, useState } from 'react'
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
+import { DeleteButton } from '../../components/DeleteButton'
+import { useRouter } from 'expo-router'
+import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
 import { Section } from '../../components/Section'
-import { WorkoutEditor } from '../../components/WorkoutEditor'
+import { WorkoutSetup } from '../../components/WorkoutSetup'
+import { useActiveWorkout } from '../../lib/activeWorkout'
 import { useAuth } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
 import { useWorkoutHome } from '../../lib/useWorkoutHome'
@@ -15,27 +17,24 @@ export default function Home() {
 
 function WorkoutHome({ userId }: { userId: string }) {
   const { colors } = useTheme()
-  const { data, error, reload } = useWorkoutHome(userId)
-  const [active, setActive] = useState(false)
-  const [message, setMessage] = useState('')
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
+  const { data, error, reload, deleting, removeWorkout } = useWorkoutHome(userId)
+  const { draft, message, setMessage } = useActiveWorkout()
+  const router = useRouter()
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView ref={scroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 py-6">
         <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.accent }}>SweatSmart</Text>
         <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>
-          {active ? 'Log workout' : 'Home'}
+          Home
         </Text>
         {!!message && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{message}</Text>}
-        {active && data ? (
-          <WorkoutEditor unit={data.units} exercises={data.exercises} onExit={result => {
-            setActive(false)
-            setMessage(result)
-            scroll.current?.scrollTo({ y: 0, animated: false })
-            reload()
-          }} />
+        {draft ? (
+          <Section title="In progress">
+            <Text style={{ color: colors.text }}>{draft.type} · {draft.date}</Text>
+            <Action label="Resume workout" disabled={false} onPress={() => router.push('/workout')} />
+          </Section>
         ) : error || (data && !data.exercises.length) ? (
           <Section title="Workout setup">
             <Text style={{ color: colors.error }}>{error || 'No exercises available. Run 004_workout_logging.sql in the Supabase SQL Editor to add the starter library.'}</Text>
@@ -45,26 +44,37 @@ function WorkoutHome({ userId }: { userId: string }) {
           <ActivityIndicator accessibilityLabel="Loading workouts" color={colors.accent} />
         ) : (
           <>
-            <Section title="Training">
-              <Text className="text-lg font-bold" style={{ color: colors.text }}>
-                {data.split_type || 'New workout'} · {data.units}
-              </Text>
-              <Action label="Start workout" disabled={false} onPress={() => {
-                setMessage('')
-                setActive(true)
-              }} />
-            </Section>
+            <WorkoutSetup key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
             <Section title="Recent workouts">
               {!data.recent.length && <Text style={{ color: colors.muted }}>Your first saved workout will appear here.</Text>}
-              {data.recent.map(workout => (
-                <View key={workout.id} className="flex-row items-center justify-between">
-                  <View className="gap-1">
-                    <Text className="text-base font-semibold" style={{ color: colors.text }}>{workout.day_type}</Text>
-                    <Text style={{ color: colors.muted }}>{workout.performed_on}</Text>
+              {data.recent.map(workout => {
+                const count = workout.sets.length
+                const summary = count + (count === 1 ? ' set' : ' sets')
+                const ids = new Set(workout.sets.map(set => set.exercise_id))
+                const names = data.exercises.filter(e => ids.has(e.id)).map(e => e.name).join(', ')
+                return (
+                  <View key={workout.id} className="flex-row items-center gap-2">
+                    <View className="flex-1 gap-1">
+                      <Text className="text-base font-semibold" style={{ color: colors.text }}>{workout.day_type}</Text>
+                      <Text style={{ color: colors.muted }}>{workout.performed_on} · {summary}</Text>
+                      {!!names && <Text numberOfLines={1} style={{ color: colors.muted }}>{names}</Text>}
+                    </View>
+                    <DeleteButton iconOnly label="Delete workout" disabled={deleting}
+                      description={`This will delete the ${workout.day_type} workout on ${workout.performed_on} and its ${summary}.
+${names}`}
+                      onConfirm={async () => {
+                        setMessage('')
+                        try {
+                          await removeWorkout(workout.id)
+                          setMessage('Workout deleted.')
+                        } catch {
+                          Alert.alert('Could not confirm deletion', 'Refresh your workouts before trying again.')
+                          reload()
+                        }
+                      }} />
                   </View>
-                  <Text style={{ color: colors.muted }}>{workout.sets[0].count} {workout.sets[0].count === 1 ? 'set' : 'sets'}</Text>
-                </View>
-              ))}
+                )
+              })}
             </Section>
           </>
         )}

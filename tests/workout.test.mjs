@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { firstSet, workoutPayload } from '../lib/workout.ts'
+import { changeSet, firstSet, matchesDay, quickPicks, removeSet, splitDays, validateSet, workoutPayload } from '../lib/workout.ts'
 
 const pushup = { id: 'a', equipment: 'Bodyweight', name: 'Push-up' }
 const press = { id: 'b', equipment: 'Barbell', name: 'Bench press' }
@@ -35,4 +35,50 @@ test('empty workouts and invalid fields prevent saving even with other valid set
 test('lifting weights do not use the bodyweight limits', () => {
   const blocks = [{ exercise: press, sets: ['2.5', '310'].map(weight => ({ ...entry, weight })) }]
   assert.deepEqual(workoutPayload({ ...session, unit: 'kg', blocks }).payload.p_sets.map(s => s.weight_kg), [2.5, 310])
+})
+
+test('day choices follow the saved split and only matching exercises pass', () => {
+  assert.deepEqual(splitDays('Push/Pull/Legs'), ['Push', 'Pull', 'Legs'])
+  assert.deepEqual(splitDays('Upper/Lower'), ['Upper', 'Lower'])
+  assert.deepEqual(splitDays('Full Body'), ['Full Body'])
+  assert.ok(splitDays('Bro Split').includes('Arms'))
+  assert.deepEqual(splitDays('Custom Split'), splitDays(null))
+  const bench = { ...press, primary_muscle: 'Chest', movement_type: 'push' }
+  const curl = { primary_muscle: 'Biceps', movement_type: 'pull' }
+  const squat = { primary_muscle: 'Quads', movement_type: 'legs' }
+  const deadlift = { primary_muscle: 'Glutes', movement_type: 'pull' }
+  const catalog = [bench, curl, squat, deadlift]
+  const pick = day => catalog.filter(item => matchesDay(item, day))
+  assert.deepEqual(pick('Push'), [bench])
+  assert.deepEqual(pick('Pull'), [curl, deadlift])
+  assert.deepEqual(pick('Legs'), [squat])
+  assert.deepEqual(pick('Arms'), [curl])
+  assert.deepEqual(pick('Chest'), [bench])
+  assert.deepEqual(pick('Upper'), [bench, curl])
+  assert.deepEqual(pick('Lower'), [squat, deadlift])
+  assert.deepEqual(pick('Full Body'), catalog)
+})
+
+test('quick picks default to starter values and display pounds when selected', () => {
+  assert.deepEqual(quickPicks([], 'kg'), { weight: ['5', '7.5', '10'], reps: ['8', '10', '12'] })
+  assert.deepEqual(quickPicks([], 'lb').weight, ['11.02', '16.53', '22.05'])
+  assert.deepEqual(quickPicks([{ weight_kg: 45.359237, reps: 4 }], 'lb'), { weight: ['100'], reps: ['4'] })
+})
+
+test('history suggests the most recent distinct weights and rep counts independently', () => {
+  const history = [[20, 5], [20, 8], [10, 8], [0, 12], [5, 6]].map(([weight_kg, reps]) => ({ weight_kg, reps }))
+  assert.deepEqual(quickPicks(history, 'kg'), { weight: ['20', '10', '0'], reps: ['5', '8', '12'] })
+})
+
+test('changing or removing a previous set leaves an unfinished next set intact', () => {
+  const next = { weight: '40', reps: '', feel: 2 }
+  const block = { exercise: press, sets: [entry, next], closed: false }
+  assert.ok(validateSet(next, 'kg').error)
+  const edited = changeSet(block, 0, { ...entry, reps: '6' })
+  assert.equal(edited.sets[0].reps, '6')
+  assert.equal(edited.sets[1], next)
+  assert.equal(edited.closed, false)
+  assert.deepEqual(changeSet(edited, 0, entry), block)
+  assert.deepEqual(removeSet(block, 0), { ...block, sets: [next] })
+  assert.deepEqual(removeSet(block, 1), { ...block, sets: [entry], closed: true })
 })

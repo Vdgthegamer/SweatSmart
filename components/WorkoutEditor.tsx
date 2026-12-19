@@ -1,39 +1,29 @@
-import { randomUUID } from 'expo-crypto'
 import { useRef, useState } from 'react'
 import { Alert, Keyboard, Pressable, Text } from 'react-native'
 import { useAuth } from '../lib/auth'
-import { dayKey } from '../lib/dates'
+import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
-import type { Unit } from '../lib/weight'
 import { firstSet, workoutPayload, type Draft, type Exercise } from '../lib/workout'
 import { Action } from './Action'
-import { Choices } from './Choices'
-import { DateField } from './DateField'
 import { ExerciseBlock } from './ExerciseBlock'
 import { ExercisePicker } from './ExercisePicker'
-import { Section } from './Section'
 
-type Props = {
-  exercises: Exercise[]
-  unit: Unit
-  onExit: (message: string) => void
-}
+type Props = { draft: Draft & { exercises: Exercise[] } }
 
-export function WorkoutEditor({ exercises, unit, onExit }: Props) {
+export function WorkoutEditor({ draft }: Props) {
   const { client } = useAuth()
   const { colors } = useTheme()
-  const [draft, setDraft] = useState<Draft>(() => ({
-    id: randomUUID(), type: 'Full Body', date: dayKey(new Date()), unit, blocks: [],
-  }))
+  const { update, exit: onExit } = useActiveWorkout()
+  const { exercises } = draft
   const [picking, setPicking] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const inFlight = useRef(false)
   const count = draft.blocks.reduce((n, block) => n + block.sets.length, 0)
 
-  function edit(change: Partial<Draft>) {
+  function edit(change: Pick<Draft, 'blocks'>) {
     setError('')
-    setDraft(current => ({ ...current, ...change }))
+    update(change.blocks)
   }
 
   async function finish() {
@@ -77,16 +67,11 @@ export function WorkoutEditor({ exercises, unit, onExit }: Props) {
 
   return (
     <>
-      <Section title="Session">
-        <DateField label="Workout date" value={draft.date} disabled={saving} onChange={date => edit({ date })} />
-        <Choices label="Workout type" disabled={saving} value={draft.type} onSelect={type => edit({ type })}
-          options={['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Full Body', 'Chest', 'Back', 'Shoulders', 'Arms', 'Core', 'Other']} />
-        <Text style={{ color: colors.muted }}>Use 0 {draft.unit} for bodyweight exercises without added load.</Text>
-      </Section>
+      <Text style={{ color: colors.muted }}>Use 0 {draft.unit} for exercises without added weight.</Text>
       {draft.blocks.map((block, index) => (
-        <ExerciseBlock key={block.exercise.id} block={block} unit={draft.unit} disabled={saving}
-          onChange={sets => edit({ blocks: sets.length
-            ? draft.blocks.map((item, i) => i === index ? { ...item, sets } : item)
+        <ExerciseBlock key={block.exercise.id} block={block} unit={draft.unit} date={draft.date} disabled={saving}
+          onChange={next => edit({ blocks: next.sets.length
+            ? draft.blocks.map((item, i) => i === index ? next : item)
             : draft.blocks.filter((_, i) => i !== index) })} />
       ))}
       <Pressable accessibilityRole="button" disabled={saving} onPress={() => setPicking(true)}

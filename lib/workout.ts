@@ -1,4 +1,4 @@
-import { parseLoad, type Unit } from './weight.ts'
+import { displayWeight, parseLoad, type Unit } from './weight.ts'
 
 export type Exercise = {
   id: string
@@ -8,7 +8,7 @@ export type Exercise = {
   movement_type: string
 }
 export type DraftSet = { weight: string; reps: string; feel: number }
-export type Block = { exercise: Exercise; sets: DraftSet[] }
+export type Block = { exercise: Exercise; sets: DraftSet[]; closed?: boolean }
 export type Draft = {
   id: string
   date: string
@@ -20,23 +20,86 @@ export function firstSet(exercise: Exercise): DraftSet {
   return { weight: exercise.equipment === 'Bodyweight' ? '0' : '', reps: '', feel: 3 }
 }
 
+export function changeSet(block: Block, index: number, value: DraftSet): Block {
+  return { ...block, sets: block.sets.map((set, i) => i === index ? value : set) }
+}
+
+export function removeSet(block: Block, index: number): Block {
+  return {
+    ...block,
+    closed: block.closed || index === block.sets.length - 1,
+    sets: block.sets.filter((_, i) => i !== index),
+  }
+}
+
 export function workoutPayload(draft: Draft) {
   const sets = []
   for (const { exercise, sets: entries } of draft.blocks) {
     for (const [index, entry] of entries.entries()) {
       const label = exercise.name + ', set ' + (index + 1)
-      const weight_kg = parseLoad({ text: entry.weight, unit: draft.unit })
-      const reps = Number(entry.reps)
-      if (weight_kg === null) return { error: label + ' needs a weight of zero or more.' }
-      if (!/^\d+$/.test(entry.reps.trim()) || reps < 1 || reps > 2147483647) {
-        return { error: label + ' needs a positive whole number of reps.' }
-      }
-      if (!Number.isInteger(entry.feel) || entry.feel < 1 || entry.feel > 5) {
-        return { error: label + ' needs an effort rating from 1 to 5.' }
-      }
+      const parsed = validateSet(entry, draft.unit)
+      if (!parsed.values) return { error: label + ' ' + parsed.error }
+      const { weight_kg, reps } = parsed.values
       sets.push({ exercise_id: exercise.id, weight_kg, reps, feel: entry.feel })
     }
   }
   if (!sets.length) return { error: 'Add at least one set.' }
   return { payload: { p_id: draft.id, p_day: draft.date, p_type: draft.type, p_sets: sets } }
+}
+
+export function validateSet(entry: DraftSet, unit: Unit) {
+  const weight_kg = parseLoad({ text: entry.weight, unit })
+  const reps = Number(entry.reps)
+  if (weight_kg === null) return { error: 'needs a weight of zero or more.' }
+  if (!/^\d+$/.test(entry.reps.trim()) || reps < 1 || reps > 2147483647) {
+    return { error: 'needs a positive whole number of reps.' }
+  }
+  if (!Number.isInteger(entry.feel) || entry.feel < 1 || entry.feel > 5) {
+    return { error: 'needs a rating from 1 to 5.' }
+  }
+  return { values: { weight_kg, reps } }
+}
+
+const pushPull = ['Push', 'Pull', 'Legs']
+const upperLower = ['Upper', 'Lower']
+const bro = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core']
+const allDays = [...new Set([...pushPull, ...upperLower, ...bro, 'Full Body', 'Other'])]
+
+export function splitDays(split: string | null) {
+  switch (split) {
+    case 'Push/Pull/Legs': return pushPull
+    case 'Upper/Lower': return upperLower
+    case 'Bro Split': return bro
+    case 'Full Body': return ['Full Body']
+    default: return allDays
+  }
+}
+
+export function matchesDay(exercise: Exercise, day: string) {
+  const movement = exercise.movement_type
+  const muscle = exercise.primary_muscle.toLowerCase().trim().replace(/[_-]/g, ' ')
+  const lowerBody = movement === 'legs' || ['glutes', 'quads', 'hamstrings', 'calves'].includes(muscle)
+  switch (day) {
+    case 'Full Body': return true
+    case 'Upper': return movement === 'push' || (movement === 'pull' && !lowerBody)
+    case 'Lower': return lowerBody
+    case 'Legs': return movement === 'legs'
+    case 'Chest': return ['chest', 'pecs', 'pectorals'].includes(muscle)
+    case 'Back': return ['back', 'upper back', 'lower back', 'lats', 'traps', 'rhomboids'].includes(muscle)
+    case 'Shoulders': return ['shoulders', 'delts', 'deltoids'].includes(muscle)
+    case 'Arms': return ['biceps', 'triceps', 'forearms'].includes(muscle)
+    case 'Core': return ['abs', 'abdominals', 'obliques', 'core'].includes(muscle)
+    default: return movement === day.toLowerCase()
+  }
+}
+
+export type PreviousSet = { weight_kg: number; reps: number }
+
+export function quickPicks(previous: PreviousSet[], unit: Unit) {
+  const weights = previous.length ? previous.map(row => row.weight_kg) : [5, 7.5, 10]
+  const reps = previous.length ? previous.map(row => row.reps) : [8, 10, 12]
+  return {
+    weight: [...new Set(weights.map(kg => displayWeight(kg, unit)))].slice(0, 3),
+    reps: [...new Set(reps.map(String))].slice(0, 3),
+  }
 }

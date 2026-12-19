@@ -1,68 +1,104 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { useState } from 'react'
+import { Keyboard, Pressable, Text, View } from 'react-native'
 import { useTheme } from '../lib/theme'
-import type { Block, DraftSet } from '../lib/workout'
+import { changeSet, removeSet, firstSet, validateSet, type Block, type DraftSet } from '../lib/workout'
 import type { Unit } from '../lib/weight'
+import { usePreviousSets } from '../lib/usePreviousSets'
 import { Section } from './Section'
+import { SetFields } from './SetFields'
+import { Action } from './Action'
 
 type Props = {
   block: Block
   unit: Unit
+  date: string
   disabled: boolean
-  onChange: (sets: DraftSet[]) => void
+  onChange: (block: Block) => void
 }
 
-export function ExerciseBlock({ block, unit, disabled, onChange }: Props) {
-  const { colors, dark } = useTheme()
-  const { sets, exercise } = block
-  function patch(index: number, change: Partial<DraftSet>) {
-    onChange(sets.map((set, i) => i === index ? { ...set, ...change } : set))
+export function ExerciseBlock({ block, unit, date, disabled, onChange }: Props) {
+  const { colors } = useTheme()
+  const { sets, exercise, closed } = block
+  const { rows, failed } = usePreviousSets(exercise.id, date)
+  const [editing, setEditing] = useState<{ index: number; original: DraftSet } | null>(null)
+  const [error, setError] = useState('')
+  const completed = closed ? sets.length : sets.length - 1
+  const index = editing?.index ?? completed
+  const entry = sets[index]
+
+  function update(value: DraftSet) {
+    setError('')
+    onChange(changeSet(block, index, value))
   }
+
+  function complete() {
+    Keyboard.dismiss()
+    const result = validateSet(entry, unit)
+    if (result.error) {
+      setError('Set ' + (index + 1) + ' ' + result.error)
+      return
+    }
+    if (editing === null) onChange({ ...block, closed: true })
+    setEditing(null)
+    setError('')
+  }
+
+  function remove() {
+    setEditing(null)
+    setError('')
+    onChange(removeSet(block, index))
+  }
+
   return (
     <Section title={exercise.name}>
-      {sets.map((set, index) => (
-        <View key={index} className="gap-2 border-b pb-4" style={{ borderColor: colors.border }}>
+      {completed > 0 && (
+        <View>
+          <View className="flex-row pb-1">
+            {['Set', 'Weight (' + unit + ')', 'Reps'].map(label => (
+              <Text key={label} className="flex-1 text-xs font-semibold" style={{ color: colors.muted }}>{label}</Text>
+            ))}
+            <View className="w-12" />
+          </View>
+          {sets.slice(0, completed).map((set, i) => (
+            <View key={i} className="flex-row items-center border-b" style={{ borderColor: colors.border }}>
+              {[String(i + 1), set.weight, set.reps].map((value, column) => (
+                <Text key={column} className="flex-1 font-semibold" style={{ color: colors.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
+              ))}
+              <Pressable accessibilityRole="button" accessibilityLabel={'Edit set ' + (i + 1)}
+                disabled={disabled || editing !== null} className="w-12 items-end py-3 disabled:opacity-40"
+                onPress={() => { setError(''); setEditing({ index: i, original: set }) }}>
+                <Text className="text-sm font-semibold" style={{ color: colors.accent }}>Edit</Text>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      )}
+      {entry ? (
+        <>
           <View className="flex-row items-center justify-between">
-            <Text className="font-semibold" style={{ color: colors.text }}>Set {index + 1}</Text>
-            <Pressable disabled={disabled} accessibilityRole="button" hitSlop={8}
-              onPress={() => onChange(sets.filter((_, i) => i !== index))}>
+            <Text className="font-semibold" style={{ color: colors.text }}>
+              {editing === null ? 'Set ' : 'Editing set '}{index + 1}
+            </Text>
+            <Pressable disabled={disabled} accessibilityRole="button" hitSlop={8} onPress={remove}>
               <Text style={{ color: colors.error }}>{sets.length === 1 ? 'Remove exercise' : 'Remove set'}</Text>
             </Pressable>
           </View>
-          <View className="flex-row gap-3">
-            {(['weight', 'reps'] as const).map(field => {
-              const label = field === 'weight' ? 'Weight (' + unit + ')' : 'Reps'
-              return (
-                <View key={field} className="flex-1 gap-1">
-                  <Text style={{ color: colors.muted }}>{label}</Text>
-                  <TextInput accessibilityLabel={exercise.name + ' set ' + (index + 1) + ' ' + label}
-                    editable={!disabled} keyboardType={field === 'weight' ? 'decimal-pad' : 'number-pad'}
-                    keyboardAppearance={dark ? 'dark' : 'light'} value={set[field]}
-                    onChangeText={text => patch(index, { [field]: text })}
-                    className="rounded-xl border px-3 py-3 text-lg"
-                    style={{ color: colors.text, backgroundColor: colors.background, borderColor: colors.border }} />
-                </View>
-              )
-            })}
-          </View>
-          <Text style={{ color: colors.muted }}>Effort · 1 easy to 5 maximum</Text>
-          <View className="flex-row gap-2">
-            {[1, 2, 3, 4, 5].map(feel => (
-              <Pressable key={feel} disabled={disabled} accessibilityRole="radio"
-                accessibilityLabel={'Effort ' + feel} accessibilityState={{ checked: set.feel === feel }}
-                onPress={() => patch(index, { feel })} className="flex-1 items-center rounded-xl py-3"
-                style={{ backgroundColor: set.feel === feel ? colors.accent : colors.background }}>
-                <Text className="font-semibold" style={{ color: set.feel === feel ? colors.onAccent : colors.text }}>{feel}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      ))}
-      <Pressable disabled={disabled} accessibilityRole="button" className="flex-row items-center justify-center gap-2 py-2"
-        onPress={() => onChange([...sets, { ...sets[sets.length - 1] }])}>
-        <Ionicons name="add" size={20} color={colors.accent} />
-        <Text className="font-semibold" style={{ color: colors.accent }}>Add set</Text>
-      </Pressable>
+          <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={disabled} onChange={update} />
+          {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
+          {editing && (
+            <Pressable accessibilityRole="button" disabled={disabled} className="items-center py-2"
+              onPress={() => { update(editing.original); setEditing(null) }}>
+              <Text style={{ color: colors.muted }}>Cancel edit</Text>
+            </Pressable>
+          )}
+          <Action label={editing === null ? 'Complete set' : 'Done editing'} disabled={disabled} onPress={complete} />
+        </>
+      ) : (
+        <Pressable disabled={disabled} accessibilityRole="button" className="items-center py-2"
+          onPress={() => onChange({ ...block, closed: false, sets: [...sets, firstSet(exercise)] })}>
+          <Text className="font-semibold" style={{ color: colors.accent }}>+ Add next set</Text>
+        </Pressable>
+      )}
     </Section>
   )
 }

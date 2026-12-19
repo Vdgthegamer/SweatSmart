@@ -11,6 +11,7 @@ export function useWeights(userId: string) {
   const [history, setHistory] = useState<History | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [deleting, setDeleting] = useState(false)
   const [saving, setSaving] = useState(false)
 
   useFocusEffect(useCallback(() => {
@@ -61,5 +62,22 @@ export function useWeights(userId: string) {
     }
   }
 
-  return { history, failed, saving, save, retry: () => setAttempt(n => n + 1) }
+  async function removeWeight(row: Measurement) {
+    setDeleting(true)
+    try {
+      const { error } = await client.from('bodyweight_logs').delete()
+        .eq('user_id', userId).eq('measured_on', row.measured_on)
+        .eq('weight_kg', row.weight_kg).select('measured_on').single()
+      if (error) throw error
+      setHistory(current => {
+        if (!current) return null
+        const rows = current.rows.filter(r => r.measured_on !== row.measured_on)
+        return { ...current, rows, bodyweight_kg: rows[rows.length - 1]?.weight_kg ?? null }
+      })
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  return { history, failed, saving, save, deleting, removeWeight, retry: () => setAttempt(n => n + 1) }
 }
