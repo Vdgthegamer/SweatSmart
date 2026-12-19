@@ -1,12 +1,20 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
-import { ActivityIndicator, ScrollView, Switch, Text, Pressable, View } from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { Action } from '../../components/Action'
+import { SettingChoice } from '../../components/SettingChoice'
+import { AccountHeader, Appearance, SettingsGroup } from '../../components/SettingsGroup'
 import { useAuth } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
 import { useProfile } from '../../lib/useProfile'
-import { Action } from '../../components/Action'
-import { Choices } from '../../components/Choices'
-import { Section } from '../../components/Section'
+
+function duration(seconds: number) {
+  const minutes = Math.floor(seconds / 60)
+  const remainder = seconds % 60
+  if (!minutes) return seconds + ' sec'
+  return minutes + ' min' + (remainder ? ' ' + remainder + ' sec' : '')
+}
 
 export default function Settings() {
   const { session } = useAuth()
@@ -15,12 +23,13 @@ export default function Settings() {
 
 function SettingsForm({ userId }: { userId: string }) {
   const { client, session } = useAuth()
-  const { colors, dark, toggle } = useTheme()
+  const { colors } = useTheme()
   const form = useProfile(userId)
   const { profile } = form
   const [leaving, setLeaving] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const busy = leaving || form.saving
+  const controls = { editing: form.editing, disabled: busy }
 
   async function signOut() {
     setLeaving(true)
@@ -37,77 +46,65 @@ function SettingsForm({ userId }: { userId: string }) {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-6 px-5 py-6">
-        <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Settings</Text>
-        <Section title="Profile">
-          <View>
-            <Text style={{ color: colors.muted }}>Signed in as</Text>
-            <Text className="text-base font-semibold" style={{ color: colors.text }}>{session?.user.email}</Text>
-          </View>
-          {!profile && !!form.error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{form.error}</Text>}
-          {!profile ? form.error ? (
-            <Action label="Retry loading profile" disabled={busy} onPress={form.retry} />
-          ) : (
-            <ActivityIndicator accessibilityLabel="Loading profile" color={colors.accent} />
-          ) : form.editing ? (
-            <>
-              <Choices label="Sex" options={['Female', 'Male', 'Other', 'Prefer not to say']}
-                value={profile.sex} disabled={busy} onSelect={sex => form.edit({ sex })} />
-              <Choices label="Weight unit" options={['kg', 'lb'] as const}
-                value={profile.units} disabled={busy} onSelect={units => form.edit({ units })} />
-            </>
-          ) : (
-            <>
-              <Text style={{ color: colors.text }}>Sex: {profile.sex ?? 'Not set'}</Text>
-              <Text style={{ color: colors.text }}>Weight unit: {profile.units}</Text>
-            </>
-          )}
-        </Section>
-        {profile && (
-          <Section title="Workout preferences">
-            {form.editing ? (
+      <ScrollView contentContainerClassName="px-5 py-6">
+        <View className="w-full max-w-xl self-center gap-5">
+          <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Settings</Text>
+          <SettingsGroup title="Profile">
+            <AccountHeader email={session?.user.email ?? ''} />
+            {profile ? (
               <>
-                <Choices label="Workout split" disabled={busy} value={profile.split_type}
-                  options={['Push/Pull/Legs', 'Upper/Lower', 'Full Body', 'Bro Split', 'Custom Split']}
-                  onSelect={split_type => form.edit({ split_type })} />
-                <Choices label="Default rest between sets" disabled={busy} value={profile.rest_seconds + 's'}
-                  options={['15s', '30s', '45s', '60s', '90s', '120s', '180s', '240s', '300s']}
-                  onSelect={option => form.edit({ rest_seconds: parseInt(option, 10) })} />
+                <SettingChoice {...controls} divider icon="person-outline" label="Sex" value={profile.sex}
+                  options={['Female', 'Male', 'Other', 'Prefer not to say']} onSelect={sex => form.edit({ sex })} />
+                <SettingChoice {...controls} divider icon="scale-outline" label="Weight unit" value={profile.units}
+                  options={['kg', 'lb'] as const} onSelect={units => form.edit({ units })} />
               </>
             ) : (
-              <>
-                <Text style={{ color: colors.text }}>Workout split: {profile.split_type ?? 'Not set'}</Text>
-                <Text style={{ color: colors.text }}>Default rest: {profile.rest_seconds}s</Text>
-              </>
+              <View className="p-4">
+                {form.error ? <Action label="Retry loading profile" disabled={busy} onPress={form.retry} />
+                  : <ActivityIndicator accessibilityLabel="Loading profile" color={colors.accent} />}
+              </View>
             )}
-          </Section>
-        )}
-        {profile && (
-          <View className="gap-3">
-            {!!form.error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{form.error}</Text>}
-            {form.saved && <Text accessibilityRole="alert" style={{ color: colors.accent }}>Profile saved.</Text>}
-            {form.editing ? (
-              <>
+          </SettingsGroup>
+          {profile && (
+            <SettingsGroup title="Workout preferences">
+              <SettingChoice {...controls} icon="barbell-outline" label="Workout split" value={profile.split_type}
+                options={['Push/Pull/Legs', 'Upper/Lower', 'Full Body', 'Bro Split', 'Custom Split']}
+                onSelect={split_type => form.edit({ split_type })} />
+              <SettingChoice {...controls} divider icon="calendar-outline" label="Weekly goal" value={profile.weekly_goal}
+                options={[1, 2, 3, 4, 5, 6, 7]} format={days => days === 1 ? '1 day/week' : days + ' days/week'}
+                onSelect={weekly_goal => form.edit({ weekly_goal })} />
+              <SettingChoice {...controls} divider icon="timer-outline" label="Default rest" value={profile.rest_seconds}
+                options={[15, 30, 45, 60, 90, 120, 180, 240, 300]} format={duration}
+                onSelect={rest_seconds => form.edit({ rest_seconds })} />
+            </SettingsGroup>
+          )}
+          {(form.error || form.saved) && (
+            <Text accessibilityRole="alert" className="text-center font-medium"
+              style={{ color: form.error ? colors.error : colors.accent }}>{form.error || 'Settings saved.'}</Text>
+          )}
+          {profile && (form.editing ? (
+            <View className="flex-row items-stretch gap-3">
+              <Pressable accessibilityRole="button" disabled={busy} onPress={form.cancel}
+                className="flex-1 items-center justify-center rounded-xl border px-2 py-3 active:opacity-60"
+                style={{ backgroundColor: colors.card, borderColor: colors.border }}>
+                <Text className="text-base font-semibold" style={{ color: colors.text }}>Cancel</Text>
+              </Pressable>
+              <View style={{ flex: 1.6 }}>
                 <Action label={form.saving ? 'Saving…' : 'Save changes'} disabled={busy} onPress={form.save} />
-                <Pressable accessibilityRole="button" disabled={busy} onPress={form.cancel} className="items-center p-3">
-                  <Text style={{ color: colors.muted }}>Cancel</Text>
-                </Pressable>
-              </>
-            ) : <Action label="Edit" disabled={busy} onPress={() => form.edit({})} />}
-          </View>
-        )}
-        <Section title="Appearance">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-base font-semibold" style={{ color: colors.text }}>Dark mode</Text>
-            <Switch accessibilityLabel="Dark mode" value={dark} onValueChange={toggle}
-              trackColor={{ false: colors.border, true: colors.accent }} thumbColor={colors.onAccent} />
-          </View>
-        </Section>
-        <Section title="Account">
+              </View>
+            </View>
+          ) : (
+            <Pressable accessibilityRole="button" disabled={busy} onPress={() => form.edit({})}
+              className="min-h-12 flex-row items-center justify-center gap-2 rounded-xl border p-3 active:opacity-60"
+              style={{ borderColor: colors.accent, backgroundColor: colors.accent + '0D' }}>
+              <Ionicons name="create-outline" size={20} color={colors.accent} />
+              <Text className="text-base font-semibold" style={{ color: colors.accent }}>Edit</Text>
+            </Pressable>
+          ))}
+          <Appearance disabled={busy} />
           {!!logoutError && <Text accessibilityRole="alert" style={{ color: colors.error }}>{logoutError}</Text>}
           <Action destructive label={leaving ? 'Signing out…' : 'Sign out'} disabled={busy} onPress={signOut} />
-        </Section>
+        </View>
       </ScrollView>
     </SafeAreaView>
   )

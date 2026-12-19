@@ -1,3 +1,4 @@
+import { GoalSetup } from '../../components/WeeklyGoal'
 import { useState } from 'react'
 import { ActivityIndicator, Keyboard, ScrollView, Text, TextInput } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -71,7 +72,9 @@ function StatsDashboard({ userId }: { userId: string }) {
           {data && !trainingFailed ? <MuscleDistribution lifts={data.lifts} /> : fallback}
         </StatsCard>
         <StatsCard title="Workout consistency" icon="calendar-outline">
-          {data && !trainingFailed ? <Consistency days={data.days} /> : fallback}
+          {!data || trainingFailed ? fallback : data.goal === null
+            ? <GoalSetup onSaved={reload} />
+            : <Consistency days={data.days} goal={data.goal} />}
         </StatsCard>
         <StatsCard title="Personal records" icon="trophy-outline">
           {data && !trainingFailed ? <PersonalRecords lifts={data.lifts} unit={data.unit} /> : fallback}

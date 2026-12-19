@@ -2,22 +2,18 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { dayKey } from '../lib/dates'
-import { streaks } from '../lib/training'
+import { consistency } from '../lib/consistency'
 import { useTheme } from '../lib/theme'
 
-export function Consistency({ days }: { days: string[] }) {
+export function Consistency({ days, goal }: { days: string[]; goal: number }) {
   const { colors } = useTheme()
   const [offset, setOffset] = useState(0)
   const now = new Date()
   const today = dayKey(now)
-  const { current, best } = streaks(days, today)
+  const { count, streak, status } = consistency(days, today, goal)
   const first = new Date(now.getFullYear(), now.getMonth() + offset, 1)
   const month = dayKey(first).slice(0, 7)
   const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-  const counts = new Map<string, number>()
-  for (const day of days) {
-    if (day.startsWith(month) && day <= today) counts.set(day, (counts.get(day) ?? 0) + 1)
-  }
   function arrow(direction: -1 | 1) {
     const disabled = direction === 1 && offset === 0
     return (
@@ -30,7 +26,10 @@ export function Consistency({ days }: { days: string[] }) {
   }
   return (
     <>
-      <Text style={{ color: colors.text }}>Day streak · {current} current · {best} best</Text>
+      <View className="flex-row flex-wrap justify-between gap-2">
+        <Text className="font-semibold" style={{ color: colors.text }}>This week · {count}/{goal} days</Text>
+        <Text className="font-semibold" style={{ color: colors.accent }}>{streak} {streak === 1 ? 'week' : 'weeks'} in a row</Text>
+      </View>
       <View className="flex-row items-center justify-between">
         {arrow(-1)}
         <Text className="font-bold" style={{ color: colors.text }}>
@@ -45,13 +44,14 @@ export function Consistency({ days }: { days: string[] }) {
         {Array.from({ length: first.getDay() + length }, (_, i) => {
           const day = i - first.getDay() + 1
           const key = month + '-' + String(day).padStart(2, '0')
-          const n = counts.get(key) ?? 0
+          const state = day > 0 ? status(key) : 'open'
+          const fill = state === 'trained' ? colors.accent : state === 'rest' ? colors.support : null
+          const label = state === 'trained' ? 'workout' : state === 'rest' ? 'rest day' : state === 'missed' ? 'missed day' : ''
           return (
             <View key={i} className="p-0.5" style={{ width: '14.28%' }}>
               {day > 0 && (
-                <Text accessibilityLabel={key + ', ' + n + ' workouts'} className="rounded-md py-2 text-center"
-                  style={{ color: n > 1 ? colors.onAccent : colors.text,
-                    backgroundColor: n > 1 ? colors.accent : n ? colors.accent + '45' : colors.background }}>
+                <Text accessibilityLabel={label ? key + ', ' + label : key} className="rounded-md py-2 text-center"
+                  style={{ color: fill ? colors.onAccent : colors.text, backgroundColor: fill ?? colors.background }}>
                   {day}
                 </Text>
               )}
@@ -59,7 +59,6 @@ export function Consistency({ days }: { days: string[] }) {
           )
         })}
       </View>
-      <Text style={{ color: colors.muted }}>{counts.size} active days · Light green = 1 workout, solid = 2+</Text>
     </>
   )
 }

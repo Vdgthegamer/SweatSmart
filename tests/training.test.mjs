@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { distribution, streaks, records } from '../lib/training.ts'
+import { distribution, records } from '../lib/training.ts'
 
 const press = {
   exercise_id: 'press', weight_kg: 60, reps: 10,
@@ -25,11 +25,4 @@ test('records keep independent bests and use actual weight for singles', () => {
   const lifts = [press, { ...press, reps: 1, weight_kg: 79 }, { ...press, exercise_id: 'other' }]
   assert.equal(records(lifts).length, 2)
   assert.deepEqual(records(lifts)[0], { name: 'Press', weight: 79, reps: 10, max: 80 })
-})
-
-test('streaks ignore duplicate days and future dates and allow today to be incomplete', () => {
-  const days = ['2026-01-01', '2025-12-31', '2026-01-01', '2026-01-05']
-  assert.deepEqual(streaks(days, '2026-01-02'), { current: 2, best: 2 })
-  assert.deepEqual(streaks(days, '2026-01-03'), { current: 0, best: 2 })
-  assert.deepEqual(streaks([], '2026-01-02'), { current: 0, best: 0 })
 })

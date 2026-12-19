@@ -4,7 +4,7 @@ import { useAuth } from './auth'
 import type { Lift } from './training'
 import type { Unit } from './weight'
 
-type Training = { days: string[]; lifts: Lift[]; unit: Unit }
+type Training = { goal: number | null; days: string[]; lifts: Lift[]; unit: Unit }
 
 export async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
   const rows: T[] = []
@@ -33,10 +33,10 @@ export function useTraining(userId: string) {
           pages<Lift>(offset => client.from('sets')
             .select('exercise_id,weight_kg,reps,workouts!inner(performed_on),exercises!inner(name,primary_muscle,secondary_muscles)')
             .eq('workouts.user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal).returns<Lift[]>()),
-          client.from('profiles').select('units').eq('id', userId).abortSignal(signal).single<{ units: Unit }>(),
+          client.from('profiles').select('units,weekly_goal').eq('id', userId).abortSignal(signal).single<{ units: Unit; weekly_goal: number | null }>(),
         ])
         if (profile.error) throw profile.error
-        if (!signal.aborted) setData({ days: workouts.map(w => w.performed_on), lifts, unit: profile.data.units })
+        if (!signal.aborted) setData({ goal: profile.data.weekly_goal, days: workouts.map(w => w.performed_on), lifts, unit: profile.data.units })
       } catch {
         if (!signal.aborted) setFailed(true)
       }

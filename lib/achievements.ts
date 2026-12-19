@@ -1,3 +1,4 @@
+import { weekNumber } from './consistency.ts'
 import type { Lift } from './training'
 
 const goals = [
@@ -30,8 +31,7 @@ function weeklyMilestones(days: string[]) {
   let previous = -Infinity
   let streak = 0
   for (const day of days) {
-    // The Unix epoch was a Thursday. Shift three days for Monday-based weeks.
-    const week = Math.floor((Date.parse(day) / 86400000 + 3) / 7)
+    const week = weekNumber(day)
     if (week === previous) continue
     streak = week === previous + 1 ? streak + 1 : 1
     if (streak > dates.length) dates.push(day)

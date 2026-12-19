@@ -68,7 +68,7 @@ function Collection({ userId }: { userId: string }) {
             )}
             {visible.map(badge => <BadgeCard key={badge.title} badge={badge} />)}
             <Text style={{ color: colors.muted }}>
-              Badges reflect your saved workouts. Deleting a workout can change your progress. Weeks run Monday to Sunday.
+              Badges reflect your saved workouts. Deleting a workout can change your progress. Weeks run Sunday to Saturday.
             </Text>
           </>
         )}

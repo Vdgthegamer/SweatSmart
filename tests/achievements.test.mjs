@@ -34,8 +34,8 @@ test('sets count repeated lifts but exercise milestones require distinct IDs', (
   assert.equal(badge(badges, 'exercises', 10).progress, 3)
 })
 
-test('Monday weeks cross New Year, ignore repeats and preserve the best run after gaps', () => {
-  const days = ['2026-01-26', '2026-01-05', '2026-01-01', '2025-12-29', '2025-12-28', '2025-12-28']
+test('Sunday weeks cross New Year, ignore repeats and preserve the best run after gaps', () => {
+  const days = ['2026-01-26', '2026-01-05', '2026-01-01', '2025-12-29', '2025-12-27', '2025-12-27']
   const badges = achievements({ days, lifts: [] }, today)
   assert.equal(badge(badges, 'weeks', 2).earned, '2025-12-29')
   assert.equal(badge(badges, 'weeks', 4).progress, 3)

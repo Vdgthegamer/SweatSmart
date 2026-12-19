@@ -1,25 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useState } from 'react'
 import { useAuth } from './auth'
 import type { Unit } from './weight'
 
 type Profile = {
+  weekly_goal: number | null
   rest_seconds: number
   units: Unit
   sex: string | null
   split_type: string | null
 }
-const fields = 'units, sex, split_type, rest_seconds'
+const fields = 'units, sex, split_type, rest_seconds, weekly_goal'
 
 export function useProfile(userId: string) {
   const { client } = useAuth()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const [draft, setDraft] = useState<Profile | null>(null)
+  const [draft, setDraft] = useState<Partial<Profile> | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const controller = new AbortController()
     async function load() {
       try {
@@ -33,7 +35,7 @@ export function useProfile(userId: string) {
     }
     void load()
     return () => controller.abort()
-  }, [client, userId, attempt])
+  }, [client, userId, attempt]))
 
   function resetFeedback() {
     setError('')
@@ -42,17 +44,20 @@ export function useProfile(userId: string) {
 
   function edit(changes: Partial<Profile>) {
     resetFeedback()
-    if (profile) setDraft({ ...(draft ?? profile), ...changes })
+    if (profile) setDraft({ ...draft, ...changes })
   }
 
   async function save() {
     if (!draft || saving) return
+    if (!Object.keys(draft).length) {
+      setDraft(null)
+      return
+    }
     setSaving(true)
     setError('')
     try {
-      const { units, sex, split_type, rest_seconds } = draft
       const { data, error } = await client.from('profiles')
-        .update({ units, sex, split_type, rest_seconds })
+        .update(draft)
         .eq('id', userId).select(fields).single<Profile>()
       if (error) throw error
       setProfile(data)
@@ -66,7 +71,7 @@ export function useProfile(userId: string) {
   }
 
   return {
-    profile: draft ?? profile, editing: !!draft, saving, saved, error, edit, save,
+    profile: profile && draft ? { ...profile, ...draft } : profile, editing: !!draft, saving, saved, error, edit, save,
     cancel() {
       resetFeedback()
       setDraft(null)

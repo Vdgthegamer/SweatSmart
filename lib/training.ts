@@ -72,18 +72,3 @@ export function records(lifts: Lift[]) {
   }
   return [...best.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
-
-export function streaks(days: string[], today: string) {
-  const unique = [...new Set(days.filter(d => d <= today))].sort()
-  let last = -Infinity
-  let current = 0
-  let best = 0
-  for (const day of unique) {
-    const n = Date.parse(day) / 86400000
-    current = n === last + 1 ? current + 1 : 1
-    best = Math.max(best, current)
-    last = n
-  }
-  if (Date.parse(today) / 86400000 - last > 1) current = 0
-  return { current, best }
-}
