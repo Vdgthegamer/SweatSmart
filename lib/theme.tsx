@@ -71,3 +71,19 @@ export function AppTheme({ children }: { children: ReactNode }) {
 }
 
 export const heat = ['#2667DB', '#359AE7', '#38C4CA', '#F4D154', '#FB913D', '#F45232', '#DC202C']
+
+
+export const badgeColors = {
+  ink: '#111B33', shine: '#FFFFFF',
+  metals: {
+    Bronze: ['#FFE2B8', '#ED9458', '#944526'],
+    Silver: ['#FFFFFF', '#C7DDF7', '#6380AA'],
+    Gold: ['#FFF9B0', '#FFC636', '#BB6408'],
+  },
+  enamel: {
+    workouts: ['#28ECD2', '#00575D'],
+    sets: ['#6CCFFF', '#1938AC'],
+    exercises: ['#D692FF', '#5620A8'],
+    weeks: ['#FFAE38', '#C01D39'],
+  },
+} as const
