@@ -1,0 +1,83 @@
+export type Lift = {
+  exercise_id: string
+  weight_kg: number
+  reps: number
+  workouts: { performed_on: string }
+  exercises: { name: string; primary_muscle: string; secondary_muscles: string[] }
+}
+
+export const aliases = {
+  Chest: ['pectorals', 'pecs', 'upper chest', 'lower chest', 'pectoralis major'],
+  Shoulders: ['delts', 'deltoids', 'front delts', 'side delts', 'rear delts', 'anterior deltoid', 'posterior deltoid'],
+  Biceps: ['biceps brachii', 'bicep', 'brachialis'],
+  Triceps: ['triceps brachii', 'tricep'],
+  Forearms: ['forearm', 'brachioradialis'],
+  Abs: ['core', 'abdominals', 'rectus abdominis'],
+  Obliques: ['obliques', 'external obliques'],
+  Traps: ['trapezius', 'upper traps'],
+  'Upper back': ['upper back', 'middle back', 'mid back', 'rhomboids'],
+  Lats: ['latissimus dorsi', 'back'],
+  'Lower back': ['spinal erectors', 'erector spinae'],
+  Glutes: ['gluteus maximus', 'gluteus medius', 'gluteals', 'glute'],
+  Quads: ['quadriceps', 'quadriceps femoris'],
+  Hamstrings: ['hamstring'],
+  Adductors: ['inner thighs', 'hip adductors'],
+  Abductors: ['outer thighs', 'hip abductors'],
+  Calves: ['gastrocnemius', 'soleus', 'calf'],
+  Shins: ['tibialis anterior'],
+  Neck: ['sternocleidomastoid'],
+  'Hip flexors': ['iliopsoas'],
+  Serratus: ['serratus anterior'],
+}
+export type Muscle = keyof typeof aliases
+export const muscles = Object.keys(aliases) as Muscle[]
+const lookup = new Map<string, Muscle>()
+for (const muscle of muscles) {
+  for (const label of [muscle, ...aliases[muscle]]) lookup.set(label.toLowerCase(), muscle)
+}
+
+export function distribution(lifts: Lift[], start: string, end: string) {
+  const counts = new Map<string, number>()
+  let sets = 0
+  for (const { workouts, exercises } of lifts) {
+    if (workouts.performed_on < start || workouts.performed_on > end) continue
+    sets++
+    const groups = [exercises.primary_muscle, ...exercises.secondary_muscles].map(label => {
+      const key = label.toLowerCase().trim().replace(/[-_\s]+/g, ' ')
+      return lookup.get(key) ?? key
+    })
+    for (const group of new Set(groups)) counts.set(group, (counts.get(group) ?? 0) + 1)
+  }
+  const peak = Math.max(0, ...muscles.map(m => counts.get(m) ?? 0))
+  return { counts, peak, sets }
+}
+
+export function records(lifts: Lift[]) {
+  const best = new Map<string, { name: string; weight: number; reps: number; max: number }>()
+  for (const { exercise_id, exercises, reps, weight_kg } of lifts) {
+    const old = best.get(exercise_id)
+    const estimate = reps === 1 ? weight_kg : weight_kg * (1 + reps / 30)
+    best.set(exercise_id, {
+      name: exercises.name,
+      weight: Math.max(old?.weight ?? 0, weight_kg),
+      reps: Math.max(old?.reps ?? 0, reps),
+      max: Math.max(old?.max ?? 0, estimate),
+    })
+  }
+  return [...best.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
+
+export function streaks(days: string[], today: string) {
+  const unique = [...new Set(days.filter(d => d <= today))].sort()
+  let last = -Infinity
+  let current = 0
+  let best = 0
+  for (const day of unique) {
+    const n = Date.parse(day) / 86400000
+    current = n === last + 1 ? current + 1 : 1
+    best = Math.max(best, current)
+    last = n
+  }
+  if (Date.parse(today) / 86400000 - last > 1) current = 0
+  return { current, best }
+}

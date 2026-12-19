@@ -8,17 +8,28 @@ import { useWeights } from '../../lib/useWeights'
 import { displayWeight, parseKg, type Unit } from '../../lib/weight'
 import { Action } from '../../components/Action'
 import { DateField } from '../../components/DateField'
-import { Section } from '../../components/Section'
+import { StatsCard } from '../../components/StatsCard'
+import { PersonalRecords } from '../../components/PersonalRecords'
+import { Consistency } from '../../components/Consistency'
+import { MuscleDistribution } from '../../components/MuscleDistribution'
+import { useTraining } from '../../lib/useTraining'
 import { WeightChart } from '../../components/WeightChart'
 
 export default function Stats() {
   const { session } = useAuth()
-  return session ? <WeightStats key={session.user.id} userId={session.user.id} /> : null
+  return session ? <StatsDashboard key={session.user.id} userId={session.user.id} /> : null
 }
 
-function WeightStats({ userId }: { userId: string }) {
+function StatsDashboard({ userId }: { userId: string }) {
   const { colors, dark } = useTheme()
   const { history, saving, save, failed, retry } = useWeights(userId)
+  const { data, failed: trainingFailed, retry: reload } = useTraining(userId)
+  const fallback = trainingFailed ? (
+    <>
+      <Text style={{ color: colors.error }}>Could not load your training history.</Text>
+      <Action label="Retry" disabled={false} onPress={reload} />
+    </>
+  ) : <ActivityIndicator accessibilityLabel="Loading workouts" color={colors.accent} />
   const [date, setDate] = useState(() => dayKey(new Date()))
   const [entry, setEntry] = useState<{ unit: Unit; text: string } | null>(null)
   const [error, setError] = useState('')
@@ -54,18 +65,27 @@ function WeightStats({ userId }: { userId: string }) {
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-6 px-5 py-6">
         <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Stats</Text>
-        {failed ? (
-          <Section title="Bodyweight">
-            <Text style={{ color: colors.error }}>Could not load your weight history. Check your connection and database setup.</Text>
-            <Action label="Retry" disabled={false} onPress={retry} />
-          </Section>
-        ) : !history ? (
-          <ActivityIndicator accessibilityLabel="Loading weights" color={colors.accent} />
-        ) : (
-          <>
-            <Section title="Bodyweight">
+        <StatsCard title="Muscle distribution" icon="body-outline">
+          {data && !trainingFailed ? <MuscleDistribution lifts={data.lifts} /> : fallback}
+        </StatsCard>
+        <StatsCard title="Workout consistency" icon="calendar-outline">
+          {data && !trainingFailed ? <Consistency days={data.days} /> : fallback}
+        </StatsCard>
+        <StatsCard title="Personal records" icon="trophy-outline">
+          {data && !trainingFailed ? <PersonalRecords lifts={data.lifts} unit={data.unit} /> : fallback}
+        </StatsCard>
+        <StatsCard title="Bodyweight tracking" icon="scale-outline">
+          {failed ? (
+            <>
+              <Text style={{ color: colors.error }}>Could not load your weight history. Check your connection and database setup.</Text>
+              <Action label="Retry" disabled={false} onPress={retry} />
+            </>
+          ) : !history ? (
+            <ActivityIndicator accessibilityLabel="Loading weights" color={colors.accent} />
+          ) : (
+            <>
               {history.bodyweight_kg !== null && (
-                <Text className="text-xl font-bold" style={{ color: colors.text }}>
+                <Text className="text-base font-semibold" style={{ color: colors.text }}>
                   {history.rows.length ? 'Latest' : 'Profile weight'} · {displayWeight(history.bodyweight_kg, unit)} {unit}
                 </Text>
               )}
@@ -85,10 +105,10 @@ function WeightStats({ userId }: { userId: string }) {
               {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
               {saved && <Text accessibilityRole="alert" style={{ color: colors.accent }}>Weight saved for {date}.</Text>}
               <Action label={saving ? 'Saving…' : existing ? 'Update weight' : 'Save weight'} disabled={saving} onPress={submit} />
-            </Section>
-            <WeightChart rows={history.rows} unit={unit} />
-          </>
-        )}
+              <WeightChart rows={history.rows} unit={unit} />
+            </>
+          )}
+        </StatsCard>
       </ScrollView>
     </SafeAreaView>
   )

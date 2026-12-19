@@ -6,7 +6,6 @@ import { displayWeight, type Unit } from '../lib/weight'
 import { useTheme } from '../lib/theme'
 import { Choices } from './Choices'
 import { DateField } from './DateField'
-import { Section } from './Section'
 
 export function WeightChart({ rows, unit }: { rows: Measurement[]; unit: Unit }) {
   const { colors } = useTheme()
@@ -29,7 +28,8 @@ export function WeightChart({ rows, unit }: { rows: Measurement[]; unit: Unit })
   const latest = points[points.length - 1]
 
   return (
-    <Section title="Weight history">
+    <View className="mt-2 gap-4 border-t pt-5" style={{ borderTopColor: colors.border }}>
+      <Text accessibilityRole="header" className="text-lg font-bold" style={{ color: colors.text }}>Weight history</Text>
       <Choices label="Time range" options={ranges} value={range} disabled={false} onSelect={setRange} />
       {range === 'Custom' && (
         <View>
@@ -68,6 +68,6 @@ export function WeightChart({ rows, unit }: { rows: Measurement[]; unit: Unit })
           </View>
         </View>
       )}
-    </Section>
+    </View>
   )
 }

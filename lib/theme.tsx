@@ -69,3 +69,5 @@ export function AppTheme({ children }: { children: ReactNode }) {
     </Theme.Provider>
   )
 }
+
+export const heat = ['#2667DB', '#359AE7', '#38C4CA', '#F4D154', '#FB913D', '#F45232', '#DC202C']
