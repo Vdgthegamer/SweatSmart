@@ -42,7 +42,7 @@ export default function RootLayout() {
     <AuthContext.Provider value={{ client, session }}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={!!session}>
-          <Stack.Screen name="index" />
+          <Stack.Screen name="(tabs)" />
         </Stack.Protected>
         <Stack.Protected guard={!session}>
           <Stack.Screen name="login" />
