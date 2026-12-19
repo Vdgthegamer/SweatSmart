@@ -67,11 +67,19 @@ function SettingsForm({ userId }: { userId: string }) {
         {profile && (
           <Section title="Workout preferences">
             {form.editing ? (
-              <Choices label="Workout split" disabled={busy} value={profile.split_type}
-              options={['Push/Pull/Legs', 'Upper/Lower', 'Full Body', 'Bro Split', 'Custom Split']}
-              onSelect={split_type => form.edit({ split_type })} />
+              <>
+                <Choices label="Workout split" disabled={busy} value={profile.split_type}
+                  options={['Push/Pull/Legs', 'Upper/Lower', 'Full Body', 'Bro Split', 'Custom Split']}
+                  onSelect={split_type => form.edit({ split_type })} />
+                <Choices label="Default rest between sets" disabled={busy} value={profile.rest_seconds + 's'}
+                  options={['15s', '30s', '45s', '60s', '90s', '120s', '180s', '240s', '300s']}
+                  onSelect={option => form.edit({ rest_seconds: parseInt(option, 10) })} />
+              </>
             ) : (
-              <Text style={{ color: colors.text }}>Workout split: {profile.split_type ?? 'Not set'}</Text>
+              <>
+                <Text style={{ color: colors.text }}>Workout split: {profile.split_type ?? 'Not set'}</Text>
+                <Text style={{ color: colors.text }}>Default rest: {profile.rest_seconds}s</Text>
+              </>
             )}
           </Section>
         )}

@@ -11,9 +11,9 @@ import { Action } from './Action'
 import { Choices } from './Choices'
 import { DateField } from './DateField'
 
-type Props = { exercises: Exercise[]; split_type: string | null; units: Unit }
+type Props = { exercises: Exercise[]; split_type: string | null; units: Unit; restSeconds: number }
 
-export function WorkoutSetup({ exercises, split_type, units }: Props) {
+export function WorkoutSetup({ exercises, split_type, units, restSeconds }: Props) {
   const { colors } = useTheme()
   const router = useRouter()
   const { start } = useActiveWorkout()
@@ -40,7 +40,7 @@ export function WorkoutSetup({ exercises, split_type, units }: Props) {
           {type && !choices.length && <Text style={{ color: colors.error }}>No exercises available for this day.</Text>}
           <Action label={type ? 'Begin ' + type : 'Begin workout'} disabled={!choices.length} onPress={() => {
             if (!type || !choices.length) return
-            start({ type, date, exercises: choices, unit: units })
+            start({ type, date, exercises: choices, unit: units, restSeconds })
             router.push('/workout')
           }} />
           <Pressable accessibilityRole="button" className="items-center py-2" onPress={() => setOpen(false)}>

@@ -1,25 +1,103 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Alert, AppState } from 'react-native'
 import { randomUUID } from 'expo-crypto'
-import type { Draft, Exercise } from './workout'
+import * as Haptics from 'expo-haptics'
+import { useAuth } from './auth'
+import { adjustRest, begin, restore, updateBlocks, workoutStorage, type Setup, type WorkoutSession } from './workoutSession'
 
-type Session = Draft & { exercises: Exercise[] }
-type Setup = Omit<Session, 'id' | 'blocks'>
+const storage = workoutStorage(AsyncStorage)
 
 function useSessionState() {
-  const [draft, setDraft] = useState<Session | null>(null)
+  const userId = useAuth().session?.user.id
+  // Undefined means the device read is pending. Never overwrite a draft during startup.
+  const [draft, setDraft] = useState<WorkoutSession | null>()
   const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [storageError, setStorageError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const persisted = useRef<WorkoutSession | null | undefined>(undefined)
+
+  useEffect(() => {
+    if (!userId || (draft !== undefined && draft === persisted.current)) return
+    let current = true
+    if (draft === undefined) {
+      storage.load(userId).then(raw => {
+        if (!current) return
+        const session = restore(raw, Date.now())
+        persisted.current = session
+        setDraft(session)
+        if (raw && !session) setMessage('The local workout was damaged and could not be restored.')
+      }).catch(() => {
+        if (current) setStorageError('Could not read your unfinished workout.')
+      })
+    } else {
+      persisted.current = undefined
+      storage.write(userId, draft).then(() => {
+        if (!current) return
+        persisted.current = draft
+        setStorageError('')
+      }).catch(() => {
+        if (current) setStorageError(draft ? 'Changes may be lost if you close the app.' : 'Could not clear the local workout.')
+      })
+    }
+    return () => { current = false }
+  }, [userId, draft, attempt])
+
+  const deadline = draft?.restUntil
+  useEffect(() => {
+    if (deadline == null) return
+    let timer: ReturnType<typeof setTimeout>
+    let finished = false
+    function check() {
+      clearTimeout(timer)
+      if (finished || deadline == null || AppState.currentState === 'background') return
+      const delay = deadline - Date.now()
+      if (delay > 0) {
+        timer = setTimeout(check, delay)
+        return
+      }
+      finished = true
+      setDraft(current => current?.restUntil === deadline ? { ...current, restUntil: null } : current)
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
+    }
+    const subscription = AppState.addEventListener('change', check)
+    check()
+    return () => {
+      clearTimeout(timer)
+      subscription.remove()
+    }
+  }, [deadline])
+
+  function exit(result: string) {
+    setMessage(result)
+    setDraft(null)
+  }
+
   return {
-    draft, message, setMessage,
+    draft, message, setMessage, exit, saving, setSaving, storageError,
+    retryStorage() {
+      setStorageError('')
+      setAttempt(n => n + 1)
+    },
     start(setup: Setup) {
+      if (draft !== null) return
       setMessage('')
-      setDraft({ ...setup, id: randomUUID(), blocks: [] })
+      setDraft(begin(setup, randomUUID(), Date.now()))
     },
-    update(blocks: Draft['blocks']) {
-      setDraft(current => current && { ...current, blocks })
+    update(blocks: WorkoutSession['blocks'], completed = false) {
+      const now = Date.now()
+      setDraft(current => current && updateBlocks(current, blocks, completed, now))
     },
-    exit(result: string) {
-      setMessage(result)
-      setDraft(null)
+    adjust(seconds: -15 | 15 | 'skip') {
+      const now = Date.now()
+      setDraft(current => current && { ...current, restUntil: adjustRest(current.restUntil, seconds, now) })
+    },
+    discard() {
+      Alert.alert('Discard workout?', 'All unsaved exercises and sets will be permanently removed from this device.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Discard', style: 'destructive', onPress: () => exit('') },
+      ])
     },
   }
 }

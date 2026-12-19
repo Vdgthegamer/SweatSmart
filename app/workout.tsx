@@ -1,3 +1,4 @@
+import { WorkoutTimers } from '../components/WorkoutTimers'
 import { Redirect, useRouter } from 'expo-router'
 import { Pressable, ScrollView, Text } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -13,6 +14,7 @@ export default function Workout() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <WorkoutTimers key={draft.restUntil ?? 0} />
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 pb-8">
         <Pressable accessibilityRole="button" className="self-start py-3" onPress={() => router.back()}>

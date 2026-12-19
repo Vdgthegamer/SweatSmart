@@ -8,7 +8,13 @@ export type Exercise = {
   movement_type: string
 }
 export type DraftSet = { weight: string; reps: string; feel: number }
-export type Block = { exercise: Exercise; sets: DraftSet[]; closed?: boolean; finished?: boolean }
+export type Block = {
+  exercise: Exercise
+  sets: DraftSet[]
+  closed?: boolean
+  finished?: boolean
+  editing?: { index: number; value: DraftSet }
+}
 export type Draft = {
   id: string
   date: string

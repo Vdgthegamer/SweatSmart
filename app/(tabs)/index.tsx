@@ -1,4 +1,6 @@
 import { DeleteButton } from '../../components/DeleteButton'
+import { workoutOptions } from '../../lib/workout'
+import { StorageWarning } from '../../components/StorageWarning'
 import { useRouter } from 'expo-router'
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -18,7 +20,7 @@ export default function Home() {
 function WorkoutHome({ userId }: { userId: string }) {
   const { colors } = useTheme()
   const { data, error, reload, deleting, removeWorkout } = useWorkoutHome(userId)
-  const { draft, message, setMessage } = useActiveWorkout()
+  const { draft, message, setMessage, discard, saving, storageError } = useActiveWorkout()
   const router = useRouter()
 
   return (
@@ -30,10 +32,16 @@ function WorkoutHome({ userId }: { userId: string }) {
           Home
         </Text>
         {!!message && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{message}</Text>}
-        {draft ? (
-          <Section title="In progress">
+        <StorageWarning />
+        {draft === undefined ? (
+          !storageError && <ActivityIndicator accessibilityLabel="Checking for unfinished workouts" color={colors.accent} />
+        ) : draft ? (
+          <Section title="Resume workout">
             <Text style={{ color: colors.text }}>{draft.type} · {draft.date}</Text>
-            <Action label="Resume workout" disabled={false} onPress={() => router.push('/workout')} />
+            <Text style={{ color: colors.muted }}>{workoutOptions(draft).active?.exercise.name ?? 'Workout overview'}</Text>
+            <Action label={saving ? 'Saving…' : 'Resume'} disabled={saving}
+              onPress={() => router.push(workoutOptions(draft).active ? '/exercise' : '/workout')} />
+            <Action label="Discard" destructive disabled={saving} onPress={discard} />
           </Section>
         ) : error || (data && !data.exercises.length) ? (
           <Section title="Workout setup">
@@ -44,7 +52,7 @@ function WorkoutHome({ userId }: { userId: string }) {
           <ActivityIndicator accessibilityLabel="Loading workouts" color={colors.accent} />
         ) : (
           <>
-            <WorkoutSetup key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
+            <WorkoutSetup restSeconds={data.rest_seconds} key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
             <Section title="Recent workouts">
               {!data.recent.length && <Text style={{ color: colors.muted }}>Your first saved workout will appear here.</Text>}
               {data.recent.map(workout => {

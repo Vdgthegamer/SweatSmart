@@ -1,3 +1,4 @@
+import { WorkoutTimers } from '../components/WorkoutTimers'
 import { useEffect } from 'react'
 import { useRouter } from 'expo-router'
 import { Pressable, ScrollView, Text } from 'react-native'
@@ -17,18 +18,19 @@ export default function Exercise() {
   }, [active, draft, router])
   if (!draft || !active) return null
 
-  function change(next: Block) {
+  function change(next: Block, completed = false) {
     if (!draft) return
     update(next.sets.length
       ? draft.blocks.map(block => block === active ? next : block)
-      : draft.blocks.filter(block => block !== active))
+      : draft.blocks.filter(block => block !== active), completed)
   }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <WorkoutTimers key={draft.restUntil ?? 0} />
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 pb-8">
-        <Pressable accessibilityRole="button" className="self-start py-3" onPress={() => router.back()}>
+        <Pressable accessibilityRole="button" className="self-start py-3" onPress={() => router.dismissTo('/workout')}>
           <Text className="font-semibold" style={{ color: colors.accent }}>‹ {draft.type} workout</Text>
         </Pressable>
         <Text style={{ color: colors.muted }}>Use 0 {draft.unit} for exercises without added weight.</Text>

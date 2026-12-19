@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
-import { Alert, Keyboard, Pressable, Text } from 'react-native'
+import { Keyboard, Pressable, Text } from 'react-native'
 import { useAuth } from '../lib/auth'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
@@ -14,12 +14,11 @@ type Props = { draft: Draft & { exercises: Exercise[] } }
 export function WorkoutEditor({ draft }: Props) {
   const { client } = useAuth()
   const { colors } = useTheme()
-  const { update, exit: onExit } = useActiveWorkout()
+  const { update, exit: onExit, discard, saving, setSaving } = useActiveWorkout()
   const router = useRouter()
   const { active, remaining, canFinish } = workoutOptions(draft)
   const [picking, setPicking] = useState(false)
   const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
   const inFlight = useRef(false)
   const count = draft.blocks.reduce((n, block) => n + block.sets.length, 0)
 
@@ -62,14 +61,6 @@ export function WorkoutEditor({ draft }: Props) {
       inFlight.current = false
       setSaving(false)
     }
-  }
-
-  function discard() {
-    if (!count) return onExit('')
-    Alert.alert('Discard workout?', 'Your unsaved sets will be lost.', [
-      { text: 'Keep logging', style: 'cancel' },
-      { text: 'Discard', style: 'destructive', onPress: () => onExit('') },
-    ])
   }
 
   return (

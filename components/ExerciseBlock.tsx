@@ -13,14 +13,17 @@ type Props = {
   unit: Unit
   date: string
   onFinish: () => void
-  onChange: (block: Block) => void
+  onChange: (block: Block, completed?: boolean) => void
 }
 
 export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) {
   const { colors } = useTheme()
   const { sets, exercise, closed } = block
   const { rows, failed } = usePreviousSets(exercise.id, date)
-  const [editing, setEditing] = useState<{ index: number; value: DraftSet } | null>(null)
+  const editing = block.editing ?? null
+  function setEditing(value: Block['editing']) {
+    onChange({ ...block, editing: value })
+  }
   const [error, setError] = useState('')
   const completed = closed ? sets.length : sets.length - 1
   const index = editing?.index ?? completed
@@ -39,15 +42,14 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
       setError('Set ' + (index + 1) + ' ' + result.error)
       return
     }
-    onChange(editing ? changeSet(block, index, entry) : { ...block, closed: true })
-    setEditing(null)
+    if (editing) onChange({ ...changeSet(block, index, entry), editing: undefined })
+    else onChange({ ...block, closed: true }, true)
     setError('')
   }
 
   function remove() {
-    setEditing(null)
     setError('')
-    onChange(removeSet(block, index))
+    onChange({ ...removeSet(block, index), editing: undefined })
   }
 
   return (
@@ -88,7 +90,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {editing && (
             <Pressable accessibilityRole="button" className="items-center py-2"
-              onPress={() => { setError(''); setEditing(null) }}>
+              onPress={() => { setError(''); setEditing(undefined) }}>
               <Text style={{ color: colors.muted }}>Cancel edit</Text>
             </Pressable>
           )}

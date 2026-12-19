@@ -3,11 +3,12 @@ import { useAuth } from './auth'
 import type { Unit } from './weight'
 
 type Profile = {
+  rest_seconds: number
   units: Unit
   sex: string | null
   split_type: string | null
 }
-const fields = 'units, sex, split_type'
+const fields = 'units, sex, split_type, rest_seconds'
 
 export function useProfile(userId: string) {
   const { client } = useAuth()
@@ -49,9 +50,9 @@ export function useProfile(userId: string) {
     setSaving(true)
     setError('')
     try {
-      const { units, sex, split_type } = draft
+      const { units, sex, split_type, rest_seconds } = draft
       const { data, error } = await client.from('profiles')
-        .update({ units, sex, split_type })
+        .update({ units, sex, split_type, rest_seconds })
         .eq('id', userId).select(fields).single<Profile>()
       if (error) throw error
       setProfile(data)

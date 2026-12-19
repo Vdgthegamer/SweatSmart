@@ -5,7 +5,7 @@ import type { Unit } from './weight'
 import type { Exercise } from './workout'
 
 type Recent = { id: string; day_type: string; performed_on: string; sets: { exercise_id: string }[] }
-type HomeData = { exercises: Exercise[]; recent: Recent[]; units: Unit; split_type: string | null }
+type HomeData = { rest_seconds: number; exercises: Exercise[]; recent: Recent[]; units: Unit; split_type: string | null }
 
 export function useWorkoutHome(userId: string) {
   const { client } = useAuth()
@@ -20,8 +20,8 @@ export function useWorkoutHome(userId: string) {
       setError('')
       try {
         const [profile, exercises, recent] = await Promise.all([
-          client.from('profiles').select('units,split_type').eq('id', userId)
-            .abortSignal(signal).single<Pick<HomeData, 'units' | 'split_type'>>(),
+          client.from('profiles').select('units,split_type,rest_seconds').eq('id', userId)
+            .abortSignal(signal).single<Pick<HomeData, 'units' | 'split_type' | 'rest_seconds'>>(),
           client.from('exercises').select('id,name,primary_muscle,equipment,movement_type')
             .order('name').abortSignal(signal).returns<Exercise[]>(),
           client.from('workouts').select('id,day_type,performed_on,sets(exercise_id)').eq('user_id', userId)
