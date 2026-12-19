@@ -21,3 +21,13 @@
 ## Workflow
 - Work in small steps. After each step, run the typecheck and tell me how to see the change on my phone.
 - Explain any non-obvious decision briefly.
+
+## Product
+SweatSmart (placeholder name): workout tracking app. Tabs: Achievements, Learn, Home (center, default), Stats, Settings.
+
+## Data rules
+- Store all weights in kg in the database. Convert to lb in the UI based on profiles.units ('kg' | 'lb').
+- Supabase schema changes go in supabase/schema.sql. I run them manually in the Supabase SQL editor.
+
+## Approved dependencies
+@expo/vector-icons, react-native-svg, moti, expo-secure-store, @supabase/supabase-js, react-native-gifted-charts
