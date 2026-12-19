@@ -42,3 +42,34 @@ test('linked demos take priority and missing or unsafe links use a labeled searc
     assert.equal(new URL(demo.url).searchParams.get('search_query'), 'Barbell Bench press exercise proper form')
   }
 })
+
+test('the expanded library adds 153 distinct exercises with specific guides and mapped muscles', () => {
+  const read = file => readFileSync(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8')
+  const names = new Set([...read('004_workout_logging.sql').matchAll(/^  \('([^']+)'/gm)].map(m => m[1].toLowerCase()))
+  const sql = read('008_exercise_library.sql').split('insert into public.exercises')[1]
+  const additions = [...sql.matchAll(/^  \('([^']+)', '([^']+)', array\[([^\]]*)\](?:::text\[\])?, '([^']+)', '(push|pull|legs|other)'\)/gm)]
+  assert.equal(additions.length, 153)
+  const guides = new Set()
+  for (const [, name, primary, secondary] of additions) {
+    names.add(name.toLowerCase().trim())
+    const guide = formGuide(name)
+    assert.equal(guide?.length, 3, name)
+    assert.ok(guide.every(step => step.trim().length > 0), name)
+    guides.add(guide.join(' '))
+    for (const muscle of [primary, ...Array.from(secondary.matchAll(/'([^']*)'/g), m => m[1])]) {
+      assert.ok(muscles.includes(muscleName(muscle)), name + ' / ' + muscle)
+    }
+  }
+  assert.equal(names.size, 185)
+  assert.equal(guides.size, 153)
+})
+
+test('equipment and primary muscle filters combine with search without admitting secondary matches', () => {
+  const incline = { ...press, equipment: 'Dumbbells', name: 'Incline dumbbell press', primary_muscle: 'Upper chest' }
+  assert.ok(matchesSearch(incline, 'triceps', 'Push', 'Dumbbells', 'Chest'))
+  assert.ok(matchesSearch({ ...incline, equipment: 'Dumbbell' }, '', 'All', 'Dumbbells'))
+  assert.equal(matchesSearch(incline, '', 'All', 'Barbell'), false)
+  assert.equal(matchesSearch(incline, '', 'All', 'Dumbbells', 'Triceps'), false)
+  assert.ok(matchesSearch({ ...press, name: 'Leg curl', equipment: 'Machine' }, 'lying leg curl', 'All', 'Machine'))
+  assert.ok(matchesSearch({ ...press, name: 'Captain’s chair leg raise' }, "captain's", 'All'))
+})

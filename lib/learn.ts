@@ -4,13 +4,30 @@ import { muscleName } from './training.ts'
 export type LibraryExercise = Exercise & { secondary_muscles: string[]; media_url: string | null }
 
 function normalize(value: string) {
-  return value.toLowerCase().replace(/[-_\s]+/g, '')
+  return value.toLowerCase().replace(/[-_’'\s]+/g, '')
 }
 
-export function matchesSearch(exercise: LibraryExercise, query: string, movement: string) {
+export function equipmentGroup(value: string | null) {
+  const label = value?.trim()
+  if (!label) return 'Other'
+  return /^dumbbells?$/i.test(label) ? 'Dumbbells' : label
+}
+
+// Match familiar variant names without renaming entries in existing workout histories.
+const variants = new Map([
+  ['Leg curl', 'lying prone'], ['Calf raise', 'standing'], ['Triceps pushdown', 'straight bar'],
+  ['Deadlift', 'conventional'], ['Dip', 'upright triceps dips'], ['Chest fly', 'mid height'],
+  ['Lat pulldown', 'shoulder width overhand'], ['Overhead press', 'standing military press'],
+])
+
+export function matchesSearch(exercise: Exercise, query: string, movement: string,
+  equipment = 'All', muscle = 'All') {
   if (movement !== 'All' && movement.toLowerCase() !== exercise.movement_type) return false
-  const muscles = [exercise.primary_muscle, ...exercise.secondary_muscles]
-  const fields = [exercise.name, exercise.equipment ?? '', exercise.movement_type, ...muscles,
+  if (equipment !== 'All' && equipmentGroup(exercise.equipment) !== equipment) return false
+  if (muscle !== 'All' && muscleName(exercise.primary_muscle) !== muscle) return false
+  if (!query.trim()) return true
+  const muscles = [exercise.primary_muscle, ...(exercise.secondary_muscles ?? [])]
+  const fields = [exercise.name, variants.get(exercise.name) ?? '', equipmentGroup(exercise.equipment), exercise.movement_type, ...muscles,
     ...muscles.map(muscleName)].map(normalize)
   return query.trim().split(/\s+/).every(word => {
     const term = normalize(word)
@@ -23,6 +40,8 @@ export function demoLink(exercise: LibraryExercise) {
   if (url && /^https:\/\//i.test(url)) {
     return { url, label: 'Open demonstration' }
   }
-  const query = [exercise.equipment, exercise.name, 'exercise proper form'].filter(Boolean).join(' ')
+  const equipment = exercise.equipment?.replace(/^Dumbbells$/, 'Dumbbell')
+  const prefix = equipment && !normalize(exercise.name).includes(normalize(equipment)) ? equipment : ''
+  const query = [prefix, exercise.name, 'exercise proper form'].filter(Boolean).join(' ')
   return { url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query), label: 'Find demos on YouTube' }
 }

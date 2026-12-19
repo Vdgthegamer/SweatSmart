@@ -28,7 +28,7 @@ export function ExerciseFilters({ search, setSearch, placeholder, options, selec
           </Pressable>
         )}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+      {options.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-2">
         {options.map(option => (
           <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: selected === option }}
@@ -38,7 +38,7 @@ export function ExerciseFilters({ search, setSearch, placeholder, options, selec
             <Text className="font-semibold" style={{ color: selected === option ? colors.onAccent : colors.text }}>{option}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </ScrollView>}
     </>
   )
 }

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useState } from 'react'
-import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native'
+import { LibraryFilters, useLibraryFilters } from './LibraryFilters'
+import { Action } from './Action'
+import { FlatList, Modal, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useTheme } from '../lib/theme'
 import type { Exercise } from '../lib/workout'
@@ -12,11 +13,8 @@ type Props = {
 }
 
 export function ExercisePicker({ exercises, onPick, onClose }: Props) {
-  const { colors, dark } = useTheme()
-  const [search, setSearch] = useState('')
-  const filtered = exercises.filter(e =>
-    [e.name, e.primary_muscle, e.equipment, e.movement_type].join(' ')
-      .toLowerCase().includes(search.trim().toLowerCase()))
+  const { colors } = useTheme()
+  const filters = useLibraryFilters(exercises)
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -27,14 +25,15 @@ export function ExercisePicker({ exercises, onPick, onClose }: Props) {
               <Text style={{ color: colors.accent }}>Cancel</Text>
             </Pressable>
           </View>
-          <TextInput value={search} onChangeText={setSearch} autoCorrect={false}
-            accessibilityLabel="Search exercises" placeholder="Exercise, muscle or equipment"
-            placeholderTextColor={colors.muted} keyboardAppearance={dark ? 'dark' : 'light'}
-            className="rounded-xl border px-4 py-3 text-base"
-            style={{ backgroundColor: colors.card, borderColor: colors.border, color: colors.text }} />
-          <FlatList data={filtered} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
+          <LibraryFilters filters={filters} />
+          <FlatList data={filters.results} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
             keyExtractor={item => item.id}
-            ListEmptyComponent={<Text style={{ color: colors.muted }}>No matching exercises.</Text>}
+            ListEmptyComponent={(
+              <View className="gap-3">
+                <Text style={{ color: colors.muted }}>No matching exercises.</Text>
+                <Action label="Clear filters" disabled={false} onPress={filters.reset} />
+              </View>
+            )}
             renderItem={({ item }) => (
               <Pressable accessibilityRole="button" onPress={() => onPick(item)}
                 className="flex-row items-center gap-3 border-b py-4" style={{ borderColor: colors.border }}>

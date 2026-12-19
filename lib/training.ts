@@ -7,11 +7,11 @@ export type Lift = {
 }
 
 export const aliases = {
-  Chest: ['pectorals', 'pecs', 'upper chest', 'lower chest', 'pectoralis major'],
+  Chest: ['pectorals', 'pecs', 'upper chest', 'middle chest', 'lower chest', 'pectoralis major'],
   Shoulders: ['delts', 'deltoids', 'front delts', 'side delts', 'rear delts', 'anterior deltoid', 'posterior deltoid'],
   Biceps: ['biceps brachii', 'bicep', 'brachialis'],
   Triceps: ['triceps brachii', 'tricep'],
-  Forearms: ['forearm', 'brachioradialis'],
+  Forearms: ['forearm', 'brachioradialis', 'wrist flexors', 'wrist extensors', 'finger flexors'],
   Abs: ['core', 'abdominals', 'rectus abdominis'],
   Obliques: ['obliques', 'external obliques'],
   Traps: ['trapezius', 'upper traps'],

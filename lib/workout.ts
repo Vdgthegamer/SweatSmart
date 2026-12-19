@@ -1,3 +1,4 @@
+import { muscleName } from './training.ts'
 import { displayWeight, parseLoad, type Unit } from './weight.ts'
 
 export type Exercise = {
@@ -5,6 +6,7 @@ export type Exercise = {
   name: string
   equipment: string | null
   primary_muscle: string
+  secondary_muscles?: string[]
   movement_type: string
 }
 export type DraftSet = { weight: string; reps: string; feel: number }
@@ -23,7 +25,8 @@ export type Draft = {
   blocks: Block[]
 }
 export function firstSet(exercise: Exercise): DraftSet {
-  return { weight: exercise.equipment === 'Bodyweight' ? '0' : '', reps: '', feel: 3 }
+  const unloaded = ['Bodyweight', 'Resistance band', 'Stability ball', 'Ab wheel', 'Roman chair', 'Glute-ham developer']
+  return { weight: unloaded.includes(exercise.equipment ?? '') ? '0' : '', reps: '', feel: 3 }
 }
 
 export function changeSet(block: Block, index: number, value: DraftSet): Block {
@@ -83,18 +86,18 @@ export function splitDays(split: string | null) {
 
 export function matchesDay(exercise: Exercise, day: string) {
   const movement = exercise.movement_type
-  const muscle = exercise.primary_muscle.toLowerCase().trim().replace(/[_-]/g, ' ')
-  const lowerBody = movement === 'legs' || ['glutes', 'quads', 'hamstrings', 'calves'].includes(muscle)
+  const muscle = muscleName(exercise.primary_muscle)
+  const lowerBody = movement === 'legs' || ['Glutes', 'Quads', 'Hamstrings', 'Calves', 'Shins', 'Adductors', 'Abductors'].includes(muscle)
   switch (day) {
     case 'Full Body': return true
     case 'Upper': return movement === 'push' || (movement === 'pull' && !lowerBody)
     case 'Lower': return lowerBody
     case 'Legs': return movement === 'legs'
-    case 'Chest': return ['chest', 'pecs', 'pectorals'].includes(muscle)
-    case 'Back': return ['back', 'upper back', 'lower back', 'lats', 'traps', 'rhomboids'].includes(muscle)
-    case 'Shoulders': return ['shoulders', 'delts', 'deltoids'].includes(muscle)
-    case 'Arms': return ['biceps', 'triceps', 'forearms'].includes(muscle)
-    case 'Core': return ['abs', 'abdominals', 'obliques', 'core'].includes(muscle)
+    case 'Chest': return muscle === 'Chest'
+    case 'Back': return ['Upper back', 'Lower back', 'Lats', 'Traps'].includes(muscle)
+    case 'Shoulders': return muscle === 'Shoulders'
+    case 'Arms': return ['Biceps', 'Triceps', 'Forearms'].includes(muscle)
+    case 'Core': return ['Abs', 'Obliques', 'Hip flexors'].includes(muscle)
     default: return movement === day.toLowerCase()
   }
 }

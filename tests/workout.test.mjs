@@ -108,3 +108,20 @@ test('only finished exercises unlock the workout summary and completed movements
   const { payload } = workoutPayload({ ...session, blocks: [done, last] })
   assert.deepEqual(payload.p_sets.map(set => set.exercise_id), [bench.id, push.id])
 })
+
+test('specific muscle labels stay in the right workout splits and completed IDs stay hidden', () => {
+  const incline = { ...press, primary_muscle: 'Upper chest', movement_type: 'push' }
+  const decline = { ...incline, id: 'c', primary_muscle: 'Lower chest' }
+  const fly = { ...incline, id: 'd', primary_muscle: 'Rear delts', movement_type: 'pull' }
+  assert.ok(matchesDay(fly, 'Shoulders'))
+  assert.ok(matchesDay(fly, 'Pull'))
+  assert.equal(matchesDay(fly, 'Push'), false)
+  assert.ok(matchesDay({ ...fly, primary_muscle: 'Wrist flexors' }, 'Arms'))
+  assert.ok(matchesDay({ ...fly, primary_muscle: 'Gluteus maximus' }, 'Lower'))
+  const { remaining } = workoutOptions({
+    ...session, type: 'Chest', exercises: [incline, decline, fly],
+    blocks: [{ exercise: incline, sets: [entry], finished: true }],
+  })
+  assert.deepEqual(remaining, [decline])
+  assert.equal(firstSet({ ...fly, equipment: 'Resistance band' }).weight, '0')
+})

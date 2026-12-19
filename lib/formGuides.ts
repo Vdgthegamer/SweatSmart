@@ -1,5 +1,8 @@
+import { expandedGuides } from './expandedGuides.ts'
+
 // Each guide covers setup, movement and a specific form check.
 const guides: Record<string, readonly [string, string, string]> = {
+  ...expandedGuides,
   'bench press': [
     'Use a spotter or safety arms. Lie with your eyes under the bar, feet planted and shoulder blades drawn together.',
     'Unrack over your shoulders. Lower to your mid-chest, then press up and slightly back over your shoulders.',
@@ -41,7 +44,7 @@ const guides: Record<string, readonly [string, string, string]> = {
     'Keep your neck relaxed. Reduce the weight if you need to swing your torso.',
   ],
   'triceps pushdown': [
-    'Face a high cable with elbows close to your ribs and forearms bent.',
+    'Grip a straight bar on a high cable with palms down, elbows close to your ribs and forearms bent.',
     'Straighten your elbows to move the handle toward your thighs. Let it rise slowly.',
     'Keep your upper arms still so your elbows do the work.',
   ],
@@ -56,7 +59,7 @@ const guides: Record<string, readonly [string, string, string]> = {
     'Keep your legs quiet and your wrists in line with your forearms.',
   ],
   'lat pulldown': [
-    'Secure the thigh pad and take a comfortable overhand grip. Sit tall with a small backward lean.',
+    'Secure the thigh pad and take a shoulder-width overhand grip. Sit tall with a small backward lean.',
     'Pull the bar toward your upper chest by bringing your elbows down. Return until your arms extend.',
     'Keep the bar in front of your head and avoid rocking backward.',
   ],
@@ -136,12 +139,12 @@ const guides: Record<string, readonly [string, string, string]> = {
     'Keep your hips against the seat and avoid kicking the pad upward.',
   ],
   'leg curl': [
-    'Line your knees up with the machine pivot and place the roller above the backs of your heels.',
+    'Lie face down, line your knees up with the machine pivot and place the roller above the backs of your heels.',
     'Bend your knees to draw your heels toward your hips. Return slowly to the starting position.',
     'Keep your hips against the support and avoid swinging the load.',
   ],
   'calf raise': [
-    'Set the machine supports and place the balls of your feet on the platform with heels free.',
+    'Stand under the shoulder pads and place the balls of your feet on the platform with heels free.',
     'Rise onto your toes, pause, then lower your heels through a comfortable stretch.',
     'Move at the ankles without bouncing or rolling onto the outer edges of your feet.',
   ],

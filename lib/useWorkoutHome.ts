@@ -22,7 +22,7 @@ export function useWorkoutHome(userId: string) {
         const [profile, exercises, recent] = await Promise.all([
           client.from('profiles').select('units,split_type,rest_seconds').eq('id', userId)
             .abortSignal(signal).single<Pick<HomeData, 'units' | 'split_type' | 'rest_seconds'>>(),
-          client.from('exercises').select('id,name,primary_muscle,equipment,movement_type')
+          client.from('exercises').select('id,name,primary_muscle,secondary_muscles,equipment,movement_type')
             .order('name').abortSignal(signal).returns<Exercise[]>(),
           client.from('workouts').select('id,day_type,performed_on,sets(exercise_id)').eq('user_id', userId)
             .order('performed_on', { ascending: false }).limit(5).abortSignal(signal).returns<Recent[]>(),

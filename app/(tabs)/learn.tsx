@@ -3,13 +3,11 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, Keyboard, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
-import { ExerciseFilters } from '../../components/ExerciseFilters'
+import { LibraryFilters, useLibraryFilters } from '../../components/LibraryFilters'
 import { ExerciseGuide } from '../../components/ExerciseGuide'
 import { useAuth } from '../../lib/auth'
-import { matchesSearch, type LibraryExercise } from '../../lib/learn'
+import type { LibraryExercise } from '../../lib/learn'
 import { useTheme } from '../../lib/theme'
-
-const movements = ['All', 'Push', 'Pull', 'Legs', 'Other']
 
 export default function Learn() {
   const { colors } = useTheme()
@@ -18,8 +16,7 @@ export default function Learn() {
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [search, setSearch] = useState('')
-  const [movement, setMovement] = useState('All')
+  const filters = useLibraryFilters(rows)
   const [selected, setSelected] = useState<LibraryExercise | null>(null)
 
   useEffect(() => {
@@ -44,14 +41,13 @@ export default function Learn() {
     return () => controller.abort()
   }, [client, attempt])
 
-  const results = rows.filter(item => matchesSearch(item, search, movement))
+  const { results } = filters
   const reload = () => setAttempt(n => n + 1)
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View className="gap-4 px-5 pt-6">
         <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Learn</Text>
-        <ExerciseFilters search={search} setSearch={setSearch} placeholder="Exercise, muscle or equipment"
-          options={movements} selected={movement} onSelect={setMovement} />
+        <LibraryFilters filters={filters} showMovements />
         <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.muted }}>
           Exercise library · {results.length}
         </Text>
@@ -69,10 +65,7 @@ export default function Learn() {
         ListEmptyComponent={loading ? <ActivityIndicator color={colors.accent} /> : failed ? undefined : (
           <View className="gap-3 py-6">
             <Text style={{ color: colors.muted }}>{rows.length ? 'No matching exercises.' : 'The exercise library is empty.'}</Text>
-            {rows.length > 0 && <Action label="Clear filters" disabled={false} onPress={() => {
-              setSearch('')
-              setMovement('All')
-            }} />}
+            {rows.length > 0 && <Action label="Clear filters" disabled={false} onPress={filters.reset} />}
           </View>
         )}
         renderItem={({ item }) => (
