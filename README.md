@@ -12,3 +12,13 @@ Run `npx tsc --noEmit` and `npx expo lint` for static checks.
 ## Bodyweight history
 
 After the base schema, run `supabase/migrations/003_bodyweight.sql` once in the Supabase SQL Editor. For an existing installation run only this migration. A profile's previous weight stays visible until you log a dated measurement. Saving the same date again updates that day. The most recent measurement by date sets the profile weight.
+
+## Log a workout
+
+Run `supabase/migrations/004_workout_logging.sql` in the Supabase SQL Editor after the base schema. This adds 32 starter exercises, skipping existing names, and an authenticated function that saves the workout and its sets in one transaction. No changes to existing workout rows are needed.
+
+On Home, tap **Start workout**, choose a date and training day, and tap **Add exercise**. Search by exercise, equipment, movement or primary muscle. Enter load and reps for each set and rate effort from 1 (easy) to 5 (maximum). Use 0 for an unweighted bodyweight movement. **Add set** copies the previous values for quick editing.
+
+The weight unit comes from Settings when you start the session. The app stores loads in kilograms. Drafts stay in memory while you switch tabs. Tap **Finish workout** before closing the app or signing out. Check Recent workouts and the Stats tab after saving.
+
+Run `node --test tests/*.mjs` on Node 24 for the calculation and input validation tests.

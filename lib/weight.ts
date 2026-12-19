@@ -1,6 +1,6 @@
 export type Unit = 'kg' | 'lb'
 export type Entry = { text: string; unit: Unit }
-const kgPerPound = 0.45359237
+export const kgPerPound = 0.45359237
 
 export function parseKg({ text, unit }: Entry): number | null {
   const value = text.trim().replace(',', '.')
@@ -20,4 +20,12 @@ export function weightUpdate(entry: Entry | null) {
   if (!entry) return {}
   const kg = parseKg(entry)
   return kg === null ? null : { bodyweight_kg: kg }
+}
+
+// Lifting loads allow zero (no added weight) and have no bodyweight bounds.
+export function parseLoad({ text, unit }: Entry) {
+  const value = text.trim().replace(',', '.')
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) return null
+  const kg = Number(value) * (unit === 'kg' ? 1 : kgPerPound)
+  return Number.isFinite(kg) ? kg : null
 }

@@ -1,0 +1,40 @@
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useState } from 'react'
+import { useAuth } from './auth'
+import type { Unit } from './weight'
+import type { Exercise } from './workout'
+
+type Recent = { id: string; day_type: string; performed_on: string; sets: { count: number }[] }
+type HomeData = { exercises: Exercise[]; recent: Recent[]; units: Unit; split_type: string | null }
+
+export function useWorkoutHome(userId: string) {
+  const { client } = useAuth()
+  const [data, setData] = useState<HomeData>()
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  useFocusEffect(useCallback(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    async function load() {
+      setError('')
+      try {
+        const [profile, exercises, recent] = await Promise.all([
+          client.from('profiles').select('units,split_type').eq('id', userId)
+            .abortSignal(signal).single<Pick<HomeData, 'units' | 'split_type'>>(),
+          client.from('exercises').select('id,name,primary_muscle,equipment,movement_type')
+            .order('name').abortSignal(signal).returns<Exercise[]>(),
+          client.from('workouts').select('id,day_type,performed_on,sets(count)').eq('user_id', userId)
+            .order('performed_on', { ascending: false }).limit(5).abortSignal(signal).returns<Recent[]>(),
+        ])
+        if (signal.aborted) return
+        if (profile.error || exercises.error || recent.error) throw new Error()
+        setData({ ...profile.data, exercises: exercises.data, recent: recent.data })
+      } catch {
+        if (!signal.aborted) setError('Could not load your workouts. Check your connection and try again.')
+      }
+    }
+    void load()
+    return () => controller.abort()
+  }, [attempt, client, userId]))
+  return { data, error, reload: () => setAttempt(n => n + 1) }
+}
