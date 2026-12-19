@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "SweatSmart",
+    "slug": "sweatsmart",
+    "scheme": "sweatsmart",
+    "version": "1.0.0",
+    "plugins": ["expo-router", "expo-secure-store"],
+    "userInterfaceStyle": "light"
+  }
+}

@@ -1,0 +1,10 @@
+# SweatSmart
+
+Use Node.js 24 and run `npm ci` from the repository root.
+
+1. Create a Supabase project. Under Authentication, enable the Email provider and allow new signups. No custom tables are needed.
+2. Copy `.env.example` to `.env` in this directory. Set `EXPO_PUBLIC_SUPABASE_URL` to the project URL and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to the publishable key or legacy anon key from the project’s Connect dialog or API settings. Expo bundles both values into the app. Never use a secret or service_role key.
+3. Start with `npx expo start` on a computer on the same network as your phone. Scan the QR code with Expo Go on Android or Camera on iOS using an Expo Go version compatible with the project SDK. Restart Expo after editing the environment file.
+4. Create an account. If email confirmation is enabled, set the Supabase Auth Site URL to a reachable page for the browser redirect. Follow the confirmation link, return to the app, and sign in manually. Close and reopen the app to verify the session persists. Sign out and verify the home screen is inaccessible.
+
+Run `npx tsc --noEmit` and `npx expo lint` for static checks.

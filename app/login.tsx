@@ -1,0 +1,87 @@
+import { useState } from 'react'
+import { Pressable, ScrollView, Text, TextInput } from 'react-native'
+import { Action } from '../components/Action'
+import { useAuth } from '../lib/auth'
+
+export default function Login() {
+  const { client } = useAuth()
+  const [register, setRegister] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const title = register ? 'Create account' : 'Sign in'
+
+  async function submit() {
+    if (busy) return
+    setBusy(true)
+    setMessage('')
+    const credentials = { email: email.trim(), password }
+    try {
+      const { data, error } = register
+        ? await client.auth.signUp(credentials)
+        : await client.auth.signInWithPassword(credentials)
+      if (error) {
+        setMessage(error.message)
+      } else if (register && !data.session) {
+        setRegister(false)
+        setPassword('')
+        setMessage('Check your email for a confirmation link, then return here to sign in.')
+      }
+    } catch {
+      setMessage('Check your connection and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <ScrollView
+      className="bg-slate-50"
+      contentContainerClassName="grow justify-center gap-4 px-7 py-14"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text className="font-bold uppercase tracking-widest text-teal-800">SweatSmart</Text>
+      <Text className="mb-3 text-3xl font-bold text-slate-950">{title}</Text>
+      <TextInput
+        accessibilityLabel="Email"
+        placeholder="Email"
+        keyboardType="email-address"
+        autoComplete="email"
+        autoCapitalize="none"
+        autoCorrect={false}
+        editable={!busy}
+        value={email}
+        onChangeText={setEmail}
+        className="rounded-xl border border-slate-300 bg-white p-4 text-base text-slate-950"
+      />
+      <TextInput
+        accessibilityLabel="Password"
+        placeholder="Password"
+        secureTextEntry
+        autoComplete={register ? 'new-password' : 'current-password'}
+        editable={!busy}
+        value={password}
+        onChangeText={setPassword}
+        className="rounded-xl border border-slate-300 bg-white p-4 text-base text-slate-950"
+      />
+      {message && <Text accessibilityRole="alert" className="text-slate-700">{message}</Text>}
+      <Action label={busy ? 'Please wait…' : title} disabled={busy || !email.trim() || !password} onPress={submit} />
+      <Pressable
+        accessibilityRole="button"
+        disabled={busy}
+        className="items-center py-3"
+        onPress={() => {
+          setRegister(!register)
+          setPassword('')
+          setMessage('')
+        }}
+      >
+        <Text className="font-semibold text-teal-800">
+          {register ? 'Already registered? Sign in' : 'New here? Create an account'}
+        </Text>
+      </Pressable>
+    </ScrollView>
+  )
+}

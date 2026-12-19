@@ -1,0 +1,53 @@
+import '../global.css'
+import { Stack } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, AppState, Text, View } from 'react-native'
+import type { Session } from '@supabase/supabase-js'
+import { AuthContext, client } from '../lib/auth'
+
+export default function RootLayout() {
+  // Wait for INITIAL_SESSION before deciding which screens are available.
+  const [session, setSession] = useState<Session | null>()
+
+  useEffect(() => {
+    if (!client) return
+    const { auth } = client
+    const { data } = auth.onAuthStateChange((_, next) => setSession(next))
+    function refresh(state: typeof AppState.currentState) {
+      if (state === 'active') void auth.startAutoRefresh()
+      else void auth.stopAutoRefresh()
+    }
+    refresh(AppState.currentState)
+    const listener = AppState.addEventListener('change', refresh)
+    return () => {
+      listener.remove()
+      data.subscription.unsubscribe()
+      void auth.stopAutoRefresh()
+    }
+  }, [])
+
+  if (!client || session === undefined) {
+    return (
+      <View className="flex-1 items-center justify-center bg-slate-50 px-7">
+        {!client ? (
+          <Text className="text-center text-base text-slate-800">
+            Set the Supabase URL and public key in .env using .env.example, then restart Expo.
+          </Text>
+        ) : <ActivityIndicator accessibilityLabel="Restoring session" />}
+      </View>
+    )
+  }
+
+  return (
+    <AuthContext.Provider value={{ client, session }}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={!!session}>
+          <Stack.Screen name="index" />
+        </Stack.Protected>
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
+      </Stack>
+    </AuthContext.Provider>
+  )
+}
