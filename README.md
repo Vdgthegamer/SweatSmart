@@ -8,3 +8,7 @@ Use Node.js 24 and run `npm ci` from the repository root.
 4. Create an account. If email confirmation is enabled, set the Supabase Auth Site URL to a reachable page for the browser redirect. Follow the confirmation link, return to the app, and sign in manually. Close and reopen the app to verify the session persists. Check that Home opens in the center of the five tabs. Open Settings, verify your email, and sign out. The tabs should disappear.
 
 Run `npx tsc --noEmit` and `npx expo lint` for static checks.
+
+## Bodyweight history
+
+After the base schema, run `supabase/migrations/003_bodyweight.sql` once in the Supabase SQL Editor. For an existing installation run only this migration. A profile's previous weight stays visible until you log a dated measurement. Saving the same date again updates that day. The most recent measurement by date sets the profile weight.

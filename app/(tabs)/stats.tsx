@@ -1,5 +1,95 @@
-import { Placeholder } from '../../components/Placeholder'
+import { useState } from 'react'
+import { ActivityIndicator, Keyboard, ScrollView, Text, TextInput } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { useAuth } from '../../lib/auth'
+import { dayKey } from '../../lib/dates'
+import { useTheme } from '../../lib/theme'
+import { useWeights } from '../../lib/useWeights'
+import { displayWeight, parseKg, type Unit } from '../../lib/weight'
+import { Action } from '../../components/Action'
+import { DateField } from '../../components/DateField'
+import { Section } from '../../components/Section'
+import { WeightChart } from '../../components/WeightChart'
 
 export default function Stats() {
-  return <Placeholder title="Stats" />
+  const { session } = useAuth()
+  return session ? <WeightStats key={session.user.id} userId={session.user.id} /> : null
+}
+
+function WeightStats({ userId }: { userId: string }) {
+  const { colors, dark } = useTheme()
+  const { history, saving, save, failed, retry } = useWeights(userId)
+  const [date, setDate] = useState(() => dayKey(new Date()))
+  const [entry, setEntry] = useState<{ unit: Unit; text: string } | null>(null)
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
+  const unit = history?.units ?? 'kg'
+  const text = entry?.unit === unit ? entry.text : ''
+  const existing = history?.rows.find(row => row.measured_on === date)
+
+  function reset() {
+    setError('')
+    setSaved(false)
+  }
+
+  async function submit() {
+    Keyboard.dismiss()
+    reset()
+    const kg = parseKg({ text, unit })
+    if (kg === null) {
+      setError(unit === 'kg' ? 'Enter a weight from 20 to 300 kg.' : 'Enter 44.10–661.38 lb at two decimal places.')
+      return
+    }
+    try {
+      await save({ measured_on: date, weight_kg: kg })
+      setEntry(null)
+      setSaved(true)
+    } catch {
+      setError('Could not save your weight. Check your connection and retry.')
+    }
+  }
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+        contentContainerClassName="gap-6 px-5 py-6">
+        <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Stats</Text>
+        {failed ? (
+          <Section title="Bodyweight">
+            <Text style={{ color: colors.error }}>Could not load your weight history. Check your connection and database setup.</Text>
+            <Action label="Retry" disabled={false} onPress={retry} />
+          </Section>
+        ) : !history ? (
+          <ActivityIndicator accessibilityLabel="Loading weights" color={colors.accent} />
+        ) : (
+          <>
+            <Section title="Bodyweight">
+              {history.bodyweight_kg !== null && (
+                <Text className="text-xl font-bold" style={{ color: colors.text }}>
+                  {history.rows.length ? 'Latest' : 'Profile weight'} · {displayWeight(history.bodyweight_kg, unit)} {unit}
+                </Text>
+              )}
+              <DateField label="Measurement date" value={date} disabled={saving}
+                onChange={value => { reset(); setDate(value) }} />
+              {existing && (
+                <Text style={{ color: colors.muted }}>
+                  Recorded {displayWeight(existing.weight_kg, unit)} {unit}. Saving replaces this entry.
+                </Text>
+              )}
+              <TextInput accessibilityLabel={`Bodyweight in ${unit}`} keyboardType="decimal-pad"
+                keyboardAppearance={dark ? 'dark' : 'light'} editable={!saving}
+                placeholder={`Weight (${unit})`} placeholderTextColor={colors.muted}
+                value={text} onChangeText={value => { reset(); setEntry({ text: value, unit }) }}
+                className="rounded-xl border p-4 text-lg"
+                style={{ color: colors.text, borderColor: colors.border, backgroundColor: colors.background }} />
+              {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
+              {saved && <Text accessibilityRole="alert" style={{ color: colors.accent }}>Weight saved for {date}.</Text>}
+              <Action label={saving ? 'Saving…' : existing ? 'Update weight' : 'Save weight'} disabled={saving} onPress={submit} />
+            </Section>
+            <WeightChart rows={history.rows} unit={unit} />
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  )
 }

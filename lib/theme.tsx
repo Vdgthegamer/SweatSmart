@@ -4,12 +4,15 @@ import { StatusBar } from 'expo-status-bar'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Alert, useColorScheme } from 'react-native'
 
+const danger = { danger: '#C82032', onDanger: '#FFFFFF' }
 const palettes = {
   light: {
+    ...danger,
     background: '#F5F7F6', card: '#FFFFFF', text: '#18231F', muted: '#52655D',
     accent: '#047857', onAccent: '#FFFFFF', border: '#CCD9D3', error: '#B42333',
   },
   dark: {
+    ...danger,
     background: '#0B100E', card: '#19211E', text: '#F8FAF9', muted: '#B3C4BC',
     accent: '#34D399', onAccent: '#062A20', border: '#394A43', error: '#FF959F',
   },

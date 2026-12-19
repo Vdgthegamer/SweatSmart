@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ActivityIndicator, ScrollView, Switch, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, ScrollView, Switch, Text, Pressable, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
@@ -50,36 +50,44 @@ function SettingsForm({ userId }: { userId: string }) {
             <Action label="Retry loading profile" disabled={busy} onPress={form.retry} />
           ) : (
             <ActivityIndicator accessibilityLabel="Loading profile" color={colors.accent} />
-          ) : (
+          ) : form.editing ? (
             <>
-              <View className="gap-2">
-                <Text className="font-semibold" style={{ color: colors.text }}>Bodyweight ({profile.units})</Text>
-                <TextInput
-                  accessibilityLabel={`Bodyweight in ${profile.units}`}
-                  value={form.weight}
-                  onChangeText={form.changeWeight}
-                  editable={!busy}
-                  keyboardType="decimal-pad"
-                  keyboardAppearance={dark ? 'dark' : 'light'}
-                  placeholder={profile.units === 'kg' ? 'e.g. 70' : 'e.g. 154.32'}
-                  placeholderTextColor={colors.muted}
-                  className="rounded-xl border p-3 text-lg"
-                  style={{ color: colors.text, borderColor: colors.border, backgroundColor: colors.background }}
-                />
-              </View>
               <Choices label="Sex" options={['Female', 'Male', 'Other', 'Prefer not to say']}
                 value={profile.sex} disabled={busy} onSelect={sex => form.edit({ sex })} />
               <Choices label="Weight unit" options={['kg', 'lb'] as const}
-                value={profile.units} disabled={busy} onSelect={form.changeUnit} />
+                value={profile.units} disabled={busy} onSelect={units => form.edit({ units })} />
+            </>
+          ) : (
+            <>
+              <Text style={{ color: colors.text }}>Sex: {profile.sex ?? 'Not set'}</Text>
+              <Text style={{ color: colors.text }}>Weight unit: {profile.units}</Text>
             </>
           )}
         </Section>
         {profile && (
           <Section title="Workout preferences">
-            <Choices label="Workout split" disabled={busy} value={profile.split_type}
+            {form.editing ? (
+              <Choices label="Workout split" disabled={busy} value={profile.split_type}
               options={['Push/Pull/Legs', 'Upper/Lower', 'Full Body', 'Bro Split', 'Custom Split']}
               onSelect={split_type => form.edit({ split_type })} />
+            ) : (
+              <Text style={{ color: colors.text }}>Workout split: {profile.split_type ?? 'Not set'}</Text>
+            )}
           </Section>
+        )}
+        {profile && (
+          <View className="gap-3">
+            {!!form.error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{form.error}</Text>}
+            {form.saved && <Text accessibilityRole="alert" style={{ color: colors.accent }}>Profile saved.</Text>}
+            {form.editing ? (
+              <>
+                <Action label={form.saving ? 'Saving…' : 'Save changes'} disabled={busy} onPress={form.save} />
+                <Pressable accessibilityRole="button" disabled={busy} onPress={form.cancel} className="items-center p-3">
+                  <Text style={{ color: colors.muted }}>Cancel</Text>
+                </Pressable>
+              </>
+            ) : <Action label="Edit" disabled={busy} onPress={() => form.edit({})} />}
+          </View>
         )}
         <Section title="Appearance">
           <View className="flex-row items-center justify-between">
@@ -89,11 +97,8 @@ function SettingsForm({ userId }: { userId: string }) {
           </View>
         </Section>
         <Section title="Account">
-          {profile && !!form.error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{form.error}</Text>}
-          {form.saved && <Text accessibilityRole="alert" style={{ color: colors.accent }}>Profile saved.</Text>}
-          {profile && <Action label={form.saving ? 'Saving…' : 'Save changes'} disabled={busy} onPress={form.save} />}
           {!!logoutError && <Text accessibilityRole="alert" style={{ color: colors.error }}>{logoutError}</Text>}
-          <Action secondary label={leaving ? 'Signing out…' : 'Sign out'} disabled={busy} onPress={signOut} />
+          <Action destructive label={leaving ? 'Signing out…' : 'Sign out'} disabled={busy} onPress={signOut} />
         </Section>
       </ScrollView>
     </SafeAreaView>

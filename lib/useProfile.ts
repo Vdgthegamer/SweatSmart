@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from './auth'
-import { displayWeight, parseKg, weightUpdate, type Entry, type Unit } from './weight'
+import type { Unit } from './weight'
 
 type Profile = {
   units: Unit
-  bodyweight_kg: number | null
   sex: string | null
   split_type: string | null
 }
-const fields = 'units, bodyweight_kg, sex, split_type'
+const fields = 'units, sex, split_type'
 
 export function useProfile(userId: string) {
   const { client } = useAuth()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const [entry, setEntry] = useState<Entry | null>(null)
+  const [draft, setDraft] = useState<Profile | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
@@ -42,43 +41,21 @@ export function useProfile(userId: string) {
 
   function edit(changes: Partial<Profile>) {
     resetFeedback()
-    if (profile) setProfile({ ...profile, ...changes })
-  }
-
-  const kg = entry ? parseKg(entry) : profile?.bodyweight_kg ?? null
-  const weight = entry && entry.unit === profile?.units
-    ? entry.text
-    : displayWeight(kg, profile?.units ?? 'kg')
-
-  function changeUnit(units: Unit) {
-    if (units === profile?.units) return
-    if (entry && kg === null && entry.text.trim()) {
-      setError('Enter a valid bodyweight or clear the field before switching units.')
-      return
-    }
-    edit({ units })
+    if (profile) setDraft({ ...(draft ?? profile), ...changes })
   }
 
   async function save() {
-    if (!profile || saving) return
-    setSaved(false)
-    const update = weightUpdate(entry)
-    if (!update || kg === null || kg < 20 || kg > 300) {
-      setError(profile.units === 'kg'
-        ? 'Enter a bodyweight between 20 and 300 kg.'
-        : 'Enter the equivalent of 20–300 kg. For two decimal places, use 44.10–661.38 lb.')
-      return
-    }
+    if (!draft || saving) return
     setSaving(true)
     setError('')
     try {
-      const { units, sex, split_type } = profile
+      const { units, sex, split_type } = draft
       const { data, error } = await client.from('profiles')
-        .update({ units, sex, split_type, ...update })
+        .update({ units, sex, split_type })
         .eq('id', userId).select(fields).single<Profile>()
       if (error) throw error
       setProfile(data)
-      setEntry(null)
+      setDraft(null)
       setSaved(true)
     } catch {
       setError('Could not save your profile. Check your connection and try again.')
@@ -88,15 +65,14 @@ export function useProfile(userId: string) {
   }
 
   return {
-    profile, saving, saved, error, weight, changeUnit, edit, save,
+    profile: draft ?? profile, editing: !!draft, saving, saved, error, edit, save,
+    cancel() {
+      resetFeedback()
+      setDraft(null)
+    },
     retry() {
       setError('')
       setAttempt(n => n + 1)
-    },
-    changeWeight(text: string) {
-      if (!profile) return
-      resetFeedback()
-      setEntry({ text, unit: profile.units })
     },
   }
 }
