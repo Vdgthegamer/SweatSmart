@@ -7,7 +7,7 @@
 
 ## Rules
 - Use TypeScript strictly; avoid `any`.
-- Do not add new dependencies without asking me first.
+- You may add dependencies the task needs, but list each one with a one-line reason in your final summary. Prefer packages from the approved list below.
 - Keep components small and in /components; screens live in /app.
 - Never hardcode secrets. Use environment variables (EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY).
 - Enable Row Level Security on every Supabase table and write policies so users only access their own data.
