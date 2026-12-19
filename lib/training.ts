@@ -54,11 +54,15 @@ export function distribution(lifts: Lift[], start: string, end: string) {
   return { counts, peak, sets }
 }
 
+export function estimatedMax(weight: number, reps: number) {
+  return reps === 1 ? weight : weight * (1 + reps / 30)
+}
+
 export function records(lifts: Lift[]) {
   const best = new Map<string, { name: string; weight: number; reps: number; max: number }>()
   for (const { exercise_id, exercises, reps, weight_kg } of lifts) {
     const old = best.get(exercise_id)
-    const estimate = reps === 1 ? weight_kg : weight_kg * (1 + reps / 30)
+    const estimate = estimatedMax(weight_kg, reps)
     best.set(exercise_id, {
       name: exercises.name,
       weight: Math.max(old?.weight ?? 0, weight_kg),

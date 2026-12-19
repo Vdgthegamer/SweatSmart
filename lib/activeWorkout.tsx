@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Alert, AppState } from 'react-native'
 import { randomUUID } from 'expo-crypto'
 import * as Haptics from 'expo-haptics'
+import { useWorkoutHistory } from './useWorkoutHistory'
 import { useAuth } from './auth'
 import { adjustRest, begin, restore, updateBlocks, workoutStorage, type Setup, type WorkoutSession } from './workoutSession'
 
@@ -12,6 +13,9 @@ function useSessionState() {
   const userId = useAuth().session?.user.id
   // Undefined means the device read is pending. Never overwrite a draft during startup.
   const [draft, setDraft] = useState<WorkoutSession | null>()
+  const [saved, setSaved] = useState<WorkoutSession | null>(null)
+  const [newSet, setNewSet] = useState(false)
+  const history = useWorkoutHistory(draft?.id ?? saved?.id)
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
   const [storageError, setStorageError] = useState('')
@@ -75,18 +79,26 @@ function useSessionState() {
   }
 
   return {
-    draft, message, setMessage, exit, saving, setSaving, storageError,
+    draft, saved, newSet, ...history, message, setMessage,
+    finish(result: string) {
+      setSaved(draft ?? null)
+      exit(result)
+    },
+    done() { setSaved(null) }, saving, setSaving, storageError,
     retryStorage() {
       setStorageError('')
       setAttempt(n => n + 1)
     },
     start(setup: Setup) {
       if (draft !== null) return
+      setSaved(null)
+      setNewSet(false)
       setMessage('')
       setDraft(begin(setup, randomUUID()))
     },
     update(blocks: WorkoutSession['blocks'], completed = false) {
       const now = Date.now()
+      setNewSet(completed)
       setDraft(current => current && updateBlocks(current, blocks, completed, now))
     },
     adjust(seconds: -15 | 15 | 'skip') {

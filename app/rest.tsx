@@ -1,6 +1,9 @@
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
+import { RecordCelebration } from '../components/RecordCelebration'
+import { setRecords } from '../lib/highlights'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AppState, BackHandler, Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../components/Action'
@@ -10,7 +13,7 @@ import { workoutOptions } from '../lib/workout'
 import { clock, remainingSeconds } from '../lib/workoutSession'
 
 export default function Rest() {
-  const { draft, adjust } = useActiveWorkout()
+  const { draft, adjust, history, newSet } = useActiveWorkout()
   const { colors } = useTheme()
   const router = useRouter()
   const { height } = useWindowDimensions()
@@ -40,31 +43,52 @@ export default function Rest() {
     }
   }, [deadline, draft, router])
 
-  const time = clock(remainingSeconds(deadline ?? null, now))
+  const seconds = remainingSeconds(deadline ?? null, now)
+  const time = clock(seconds)
+  const [shown, setShown] = useState(false)
+  const end = useCallback(() => setShown(true), [])
+  const wins = useMemo(() => {
+    if (!draft || !newSet || shown || !deadline) return []
+    const block = workoutOptions(draft).active
+    return block ? setRecords(block, draft, history).filter(r => r.index === block.sets.length - 1) : []
+  }, [draft, newSet, history, shown, deadline])
+  const scale = useSharedValue(1)
+  useEffect(() => {
+    if (seconds > 0 && seconds <= 3) {
+      scale.set(withSequence(withTiming(1.07, { duration: 140 }), withTiming(1, { duration: 300 })))
+    }
+  }, [seconds, scale])
+  const pulse = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }))
+
   return (
     <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24,
       backgroundColor: colors.background }}>
       <StatusBar hidden />
-      <View className="w-full max-w-sm gap-4">
-        <Text accessibilityRole="timer" accessibilityLabel={`Rest remaining ${time}`}
-          numberOfLines={1} adjustsFontSizeToFit className="mb-6 text-center font-bold"
-          style={{ color: colors.text, fontSize: Math.min(112, height * 0.21), fontVariant: ['tabular-nums'] }}>
-          {time}
-        </Text>
-        <View className="flex-row gap-4">
-          {([-15, 15] as const).map(seconds => (
-            <Pressable key={seconds} accessibilityRole="button" onPress={() => adjust(seconds)}
-              accessibilityLabel={seconds > 0 ? 'Add 15 seconds' : 'Subtract 15 seconds'}
-              className="flex-1 items-center rounded-xl border py-4 active:opacity-70"
-              style={{ backgroundColor: colors.card, borderColor: colors.border }}>
-              <Text className="text-xl font-bold" style={{ color: colors.accent }}>
-                {seconds > 0 ? '+15s' : '−15s'}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        <Action label="Skip" disabled={deadline == null} onPress={() => adjust('skip')} />
-      </View>
+      {wins.length ? <RecordCelebration records={wins} onEnd={end} /> : (
+        <Animated.View entering={FadeIn.duration(200)} style={{ width: '100%', maxWidth: 384, gap: 16 }}>
+          <Text accessibilityRole="header" className="text-center text-2xl font-semibold" style={{ color: colors.accent }}>
+            Rest
+          </Text>
+          <Animated.Text accessibilityRole="timer" accessibilityLabel={`Rest remaining ${time}`}
+            numberOfLines={1} adjustsFontSizeToFit
+            style={[pulse, { marginBottom: 24, textAlign: 'center', fontWeight: 'bold', color: colors.text, fontSize: Math.min(112, height * 0.21), fontVariant: ['tabular-nums'] }]}>
+            {time}
+          </Animated.Text>
+          <View className="flex-row gap-4">
+            {([-15, 15] as const).map(seconds => (
+              <Pressable key={seconds} accessibilityRole="button" onPress={() => adjust(seconds)}
+                accessibilityLabel={seconds > 0 ? 'Add 15 seconds' : 'Subtract 15 seconds'}
+                className="flex-1 items-center rounded-xl border py-4 active:opacity-70"
+                style={{ backgroundColor: colors.card, borderColor: colors.border }}>
+                <Text className="text-xl font-bold" style={{ color: colors.accent }}>
+                  {seconds > 0 ? '+15s' : '−15s'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <Action label="Skip" disabled={deadline == null} onPress={() => adjust('skip')} />
+        </Animated.View>
+      )}
     </SafeAreaView>
   )
 }

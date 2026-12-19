@@ -1,6 +1,10 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
+import Animated, { ZoomIn } from 'react-native-reanimated'
+import { useActiveWorkout } from '../lib/activeWorkout'
+import { setRecords } from '../lib/highlights'
 import { useState } from 'react'
 import { Keyboard, Pressable, Text, View } from 'react-native'
-import { useTheme } from '../lib/theme'
+import { badgeColors, useTheme } from '../lib/theme'
 import { changeSet, removeSet, firstSet, validateSet, type Block, type DraftSet } from '../lib/workout'
 import type { Unit } from '../lib/weight'
 import { usePreviousSets } from '../lib/usePreviousSets'
@@ -19,6 +23,8 @@ type Props = {
 export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) {
   const { colors } = useTheme()
   const { sets, exercise, closed } = block
+  const { history, historyFailed, retryHistory } = useActiveWorkout()
+  const wins = setRecords(block, { unit, date }, history)
   const { rows, failed } = usePreviousSets(exercise.id, date)
   const editing = block.editing ?? null
   function setEditing(value: Block['editing']) {
@@ -54,6 +60,9 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
 
   return (
     <Section title={exercise.name}>
+      {historyFailed && <Text accessibilityRole="button" onPress={retryHistory} style={{ color: colors.error }}>
+        Records unavailable. Tap to retry.
+      </Text>}
       {completed > 0 && (
         <View>
           <View className="flex-row pb-1">
@@ -64,7 +73,15 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
           </View>
           {sets.slice(0, completed).map((set, i) => (
             <View key={i} className="flex-row items-center border-b" style={{ borderColor: colors.border }}>
-              {[String(i + 1), set.weight, set.reps].map((value, column) => (
+              <View className="flex-1 flex-row items-center gap-2">
+                <Text className="font-semibold" style={{ color: colors.text }}>{i + 1}</Text>
+                {wins.some(record => record.index === i) && (
+                  <Animated.View entering={ZoomIn.springify().damping(9)}>
+                    <Ionicons name="trophy" accessibilityLabel="Personal record" size={18} color={badgeColors.metals.Gold[1]} />
+                  </Animated.View>
+                )}
+              </View>
+              {[set.weight, set.reps].map((value, column) => (
                 <Text key={column} className="flex-1 font-semibold" style={{ color: colors.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
               ))}
               <Pressable accessibilityRole="button" accessibilityLabel={'Edit set ' + (i + 1)}

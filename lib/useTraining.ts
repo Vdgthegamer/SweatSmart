@@ -6,7 +6,7 @@ import type { Unit } from './weight'
 
 type Training = { days: string[]; lifts: Lift[]; unit: Unit }
 
-async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
+export async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
   const rows: T[] = []
   while (true) {
     const { data, error } = await fetchPage(rows.length)

@@ -14,7 +14,7 @@ type Props = { draft: Draft & { exercises: Exercise[] } }
 export function WorkoutEditor({ draft }: Props) {
   const { client } = useAuth()
   const { colors } = useTheme()
-  const { update, exit: onExit, discard, saving, setSaving } = useActiveWorkout()
+  const { update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
   const router = useRouter()
   const { active, remaining, canFinish } = workoutOptions(draft)
   const [picking, setPicking] = useState(false)

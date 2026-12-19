@@ -1,3 +1,4 @@
+import { WorkoutSummary } from '../components/WorkoutSummary'
 import { StorageWarning } from '../components/StorageWarning'
 import { Redirect, useRouter } from 'expo-router'
 import { Pressable, ScrollView, Text } from 'react-native'
@@ -7,9 +8,15 @@ import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
 
 export default function Workout() {
-  const { draft } = useActiveWorkout()
+  const { draft, saved } = useActiveWorkout()
   const { colors } = useTheme()
   const router = useRouter()
+  if (saved) return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <StorageWarning />
+      <WorkoutSummary draft={saved} />
+    </SafeAreaView>
+  )
   if (!draft) return <Redirect href="/" />
 
   return (

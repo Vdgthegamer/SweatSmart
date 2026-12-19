@@ -33,14 +33,20 @@ function Emblem({ metric }: Pick<Badge, 'metric'>) {
   }
 }
 
-export function AchievementBadge({ metric, tier, earned }: Pick<Badge, 'metric' | 'tier' | 'earned'>) {
+type BadgeProps = Pick<Badge, 'metric' | 'tier' | 'earned'> & {
+  layer?: 'all' | 'face' | 'wings' | 'crown'
+  size?: number
+}
+
+export function AchievementBadge({ metric, tier, earned, layer = 'all', size = 84 }: BadgeProps) {
+  const face = layer === 'face' || layer === 'all'
   const [light, mid, shadow] = paint.metals[tier]
   const [bright, deep] = paint.enamel[metric]
-  const id = metric + tier
+  const id = metric + tier + layer
   const metal = `url(#${id}Metal)`
   const stars = tier === 'Gold' ? [44, 60, 76] : tier === 'Silver' ? [52, 68] : [60]
   return (
-    <Svg width={84} height={80} viewBox="0 0 120 114">
+    <Svg width={size} height={size * 114 / 120} viewBox="0 0 120 114">
       <Defs>
         <LinearGradient id={id + 'Metal'} x1="0%" y1="0%" x2="35%" y2="100%">
           <Stop offset="0%" stopColor={mid} />
@@ -55,24 +61,32 @@ export function AchievementBadge({ metric, tier, earned }: Pick<Badge, 'metric' 
         </LinearGradient>
       </Defs>
       <G opacity={earned ? 1 : 0.72} stroke={paint.ink} strokeWidth={3} strokeLinejoin="round">
-        {tier !== 'Bronze' && [false, true].map(right => (
+        {(layer === 'all' || layer === 'wings') && tier !== 'Bronze' && [false, true].map(right => (
           <G key={String(right)} transform={right ? 'translate(120 0) scale(-1 1)' : undefined}>
             <Path fill={metal} d="M37 38 L3 25 L10 45 L27 53 L10 50 L18 65 L37 73 Z" />
             {tier === 'Gold' && <Path fill={metal} d="M43 32 L10 9 L15 29 L40 41 Z" />}
           </G>
         ))}
-        <Path d={frames[metric]} fill={metal} />
-        <Path d={frames[metric]} transform="translate(60 54) scale(0.82) translate(-60 -54)"
-          fill={`url(#${id}Face)`} strokeWidth={2.5} />
-        {tier === 'Gold' && <Path d="M43 5 L53 12 L60 2 L67 12 L77 5 L73 21 H47 Z" fill={metal} />}
-        <G fill={paint.shine} strokeWidth={2.4}>
-          <Emblem metric={metric} />
-        </G>
-        <Path d="M29 81 H91 L85 91 L91 101 H29 L35 91 Z" fill={metal} />
-        {stars.map(x => (
-          <Path key={x} transform={`translate(${x} 91)`} fill={paint.ink} strokeWidth={1}
-            d="M0 -7 L2 -2 L7 -2 L3 1 L4 6 L0 3 L-4 6 L-3 1 L-7 -2 L-2 -2 Z" />
-        ))}
+        {face && (
+          <G>
+            <Path d={frames[metric]} fill={metal} />
+            <Path d={frames[metric]} transform="translate(60 54) scale(0.82) translate(-60 -54)"
+              fill={`url(#${id}Face)`} strokeWidth={2.5} />
+          </G>
+        )}
+        {(layer === 'all' || layer === 'crown') && tier === 'Gold' && <Path d="M43 5 L53 12 L60 2 L67 12 L77 5 L73 21 H47 Z" fill={metal} />}
+        {face && (
+          <G>
+            <G fill={paint.shine} strokeWidth={2.4}>
+              <Emblem metric={metric} />
+            </G>
+            <Path d="M29 81 H91 L85 91 L91 101 H29 L35 91 Z" fill={metal} />
+            {stars.map(x => (
+              <Path key={x} transform={`translate(${x} 91)`} fill={paint.ink} strokeWidth={1}
+                d="M0 -7 L2 -2 L7 -2 L3 1 L4 6 L0 3 L-4 6 L-3 1 L-7 -2 L-2 -2 Z" />
+            ))}
+          </G>
+        )}
       </G>
     </Svg>
   )
