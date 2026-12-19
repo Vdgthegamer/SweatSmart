@@ -38,29 +38,39 @@ const back: Region[] = [
 
 const outline = 'M60 3 Q46 3 50 20 L54 28 53 33 37 40 Q22 40 24 64 L18 86 Q12 92 11 102 L6 119 2 130 6 142 10 139 12 127 15 133 16 128 13 120 26 93 34 67 41 95 40 116 Q27 141 40 179 L40 189 Q36 200 44 232 L36 245 Q34 251 50 247 L50 231 Q59 206 54 185 L60 140Z'
 
+export function MuscleDiagram({ colorFor, height = 268 }: {
+  colorFor: (muscle: Muscle) => string
+  height?: number
+}) {
+  const { colors } = useTheme()
+  return (
+    <View className="flex-row">
+      {[front, back].map((regions, i) => (
+        <View key={i} className="flex-1 items-center gap-2">
+          <Svg width="100%" height={height} viewBox="0 0 120 254">
+            {[false, true].map(mirror => (
+              <G key={String(mirror)} transform={mirror ? 'translate(120 0) scale(-1 1)' : undefined}
+                stroke={colors.card} strokeWidth={0.9} strokeLinejoin="round">
+                <Path d={outline} fill={colors.border} stroke="none" />
+                {[...common, ...regions].map(([muscle, path]) => (
+                  <Path key={muscle} d={path} fill={colorFor(muscle)} />
+                ))}
+              </G>
+            ))}
+          </Svg>
+          <Text style={{ color: colors.muted }}>{i ? 'Back' : 'Front'}</Text>
+        </View>
+      ))}
+    </View>
+  )
+}
+
 export function MuscleMap({ counts, peak }: { counts: Map<string, number>; peak: number }) {
   const { colors } = useTheme()
   const color = (count: number) => heat[peak ? Math.ceil(count / peak * (heat.length - 1)) : 0]
   return (
     <View className="gap-3">
-      <View className="flex-row">
-        {[front, back].map((regions, i) => (
-          <View key={i} className="flex-1 items-center gap-2">
-            <Svg width="100%" height={268} viewBox="0 0 120 254">
-              {[false, true].map(mirror => (
-                <G key={String(mirror)} transform={mirror ? 'translate(120 0) scale(-1 1)' : undefined}
-                  stroke={colors.card} strokeWidth={0.9} strokeLinejoin="round">
-                  <Path d={outline} fill={colors.border} stroke="none" />
-                  {[...common, ...regions].map(([muscle, path]) => (
-                    <Path key={muscle} d={path} fill={color(counts.get(muscle) ?? 0)} />
-                  ))}
-                </G>
-              ))}
-            </Svg>
-            <Text style={{ color: colors.muted }}>{i ? 'Back' : 'Front'}</Text>
-          </View>
-        ))}
-      </View>
+      <MuscleDiagram colorFor={muscle => color(counts.get(muscle) ?? 0)} />
       <View className="flex-row overflow-hidden rounded-full">
         {heat.map(backgroundColor => <View key={backgroundColor} className="h-2 flex-1" style={{ backgroundColor }} />)}
       </View>

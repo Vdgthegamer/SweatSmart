@@ -36,16 +36,18 @@ for (const muscle of muscles) {
   for (const label of [muscle, ...aliases[muscle]]) lookup.set(label.toLowerCase(), muscle)
 }
 
+export function muscleName(label: string) {
+  const key = label.toLowerCase().trim().replace(/[-_\s]+/g, ' ')
+  return lookup.get(key) ?? key
+}
+
 export function distribution(lifts: Lift[], start: string, end: string) {
   const counts = new Map<string, number>()
   let sets = 0
   for (const { workouts, exercises } of lifts) {
     if (workouts.performed_on < start || workouts.performed_on > end) continue
     sets++
-    const groups = [exercises.primary_muscle, ...exercises.secondary_muscles].map(label => {
-      const key = label.toLowerCase().trim().replace(/[-_\s]+/g, ' ')
-      return lookup.get(key) ?? key
-    })
+    const groups = [exercises.primary_muscle, ...exercises.secondary_muscles].map(muscleName)
     for (const group of new Set(groups)) counts.set(group, (counts.get(group) ?? 0) + 1)
   }
   const peak = Math.max(0, ...muscles.map(m => counts.get(m) ?? 0))
