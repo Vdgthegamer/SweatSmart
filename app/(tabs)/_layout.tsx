@@ -1,3 +1,4 @@
+import { useTheme } from '../../lib/theme'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router'
 
@@ -12,12 +13,14 @@ const tabs = [
 ] as const
 
 export default function TabLayout() {
+  const { colors } = useTheme()
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#115e59',
-        tabBarInactiveTintColor: '#475569',
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontSize: 10 },
         tabBarLabelPosition: 'below-icon',
       }}

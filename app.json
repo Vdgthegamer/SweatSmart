@@ -5,6 +5,6 @@
     "scheme": "sweatsmart",
     "version": "1.0.0",
     "plugins": ["expo-router", "expo-secure-store"],
-    "userInterfaceStyle": "light"
+    "userInterfaceStyle": "automatic"
   }
 }

@@ -1,0 +1,68 @@
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router'
+import * as SecureStore from 'expo-secure-store'
+import { StatusBar } from 'expo-status-bar'
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import { Alert, useColorScheme } from 'react-native'
+
+const palettes = {
+  light: {
+    background: '#F5F7F6', card: '#FFFFFF', text: '#18231F', muted: '#52655D',
+    accent: '#047857', onAccent: '#FFFFFF', border: '#CCD9D3', error: '#B42333',
+  },
+  dark: {
+    background: '#0B100E', card: '#19211E', text: '#F8FAF9', muted: '#B3C4BC',
+    accent: '#34D399', onAccent: '#062A20', border: '#394A43', error: '#FF959F',
+  },
+}
+
+type Mode = keyof typeof palettes
+const key = 'sweatsmart.theme'
+const Theme = createContext<{
+  colors: typeof palettes.light
+  dark: boolean
+  toggle: (dark: boolean) => void
+} | null>(null)
+
+export function useTheme() {
+  const theme = useContext(Theme)
+  if (!theme) throw new Error('Theme provider missing')
+  return theme
+}
+
+// Read a single local preference before mounting even the session loading screen.
+function readMode(): Mode | null {
+  try {
+    const mode = SecureStore.getItem(key)
+    if (mode === 'light' || mode === 'dark') return mode
+  } catch {
+    // Device storage may be unavailable. Follow the system until the next toggle.
+  }
+  return null
+}
+
+export function AppTheme({ children }: { children: ReactNode }) {
+  const system = useColorScheme()
+  const [choice, setChoice] = useState(readMode)
+  const dark = (choice ?? system) === 'dark'
+  const colors = dark ? palettes.dark : palettes.light
+  const base = dark ? DarkTheme : DefaultTheme
+
+  function toggle(enabled: boolean) {
+    const mode = enabled ? 'dark' : 'light'
+    setChoice(mode)
+    try {
+      SecureStore.setItem(key, mode)
+    } catch {
+      Alert.alert('Theme changed for now', 'Could not save your choice on this device.')
+    }
+  }
+
+  return (
+    <Theme.Provider value={{ colors, dark, toggle }}>
+      <ThemeProvider value={{ ...base, colors: { ...colors, primary: colors.accent, notification: colors.error } }}>
+        <StatusBar style={dark ? 'light' : 'dark'} />
+        {children}
+      </ThemeProvider>
+    </Theme.Provider>
+  )
+}

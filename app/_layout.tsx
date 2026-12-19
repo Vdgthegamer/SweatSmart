@@ -4,8 +4,14 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, AppState, Text, View } from 'react-native'
 import type { Session } from '@supabase/supabase-js'
 import { AuthContext, client } from '../lib/auth'
+import { AppTheme, useTheme } from '../lib/theme'
 
 export default function RootLayout() {
+  return <AppTheme><Routes /></AppTheme>
+}
+
+function Routes() {
+  const { colors } = useTheme()
   // Wait for INITIAL_SESSION before deciding which screens are available.
   const [session, setSession] = useState<Session | null>()
 
@@ -28,12 +34,12 @@ export default function RootLayout() {
 
   if (!client || session === undefined) {
     return (
-      <View className="flex-1 items-center justify-center bg-slate-50 px-7">
+      <View style={{ backgroundColor: colors.background }} className="flex-1 items-center justify-center px-7">
         {!client ? (
-          <Text className="text-center text-base text-slate-800">
+          <Text className="text-center text-base" style={{ color: colors.text }}>
             Set the Supabase URL and public key in .env using .env.example, then restart Expo.
           </Text>
-        ) : <ActivityIndicator accessibilityLabel="Restoring session" />}
+        ) : <ActivityIndicator color={colors.accent} accessibilityLabel="Restoring session" />}
       </View>
     )
   }

@@ -1,9 +1,11 @@
+import { useTheme } from '../lib/theme'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, TextInput } from 'react-native'
 import { Action } from '../components/Action'
 import { useAuth } from '../lib/auth'
 
 export default function Login() {
+  const { colors } = useTheme()
   const { client } = useAuth()
   const [register, setRegister] = useState(false)
   const [email, setEmail] = useState('')
@@ -37,13 +39,13 @@ export default function Login() {
 
   return (
     <ScrollView
-      className="bg-slate-50"
+      style={{ backgroundColor: colors.background }}
       contentContainerClassName="grow justify-center gap-4 px-7 py-14"
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
     >
-      <Text className="font-bold uppercase tracking-widest text-teal-800">SweatSmart</Text>
-      <Text className="mb-3 text-3xl font-bold text-slate-950">{title}</Text>
+      <Text className="font-bold uppercase tracking-widest" style={{ color: colors.accent }}>SweatSmart</Text>
+      <Text className="mb-3 text-3xl font-bold" style={{ color: colors.text }}>{title}</Text>
       <TextInput
         accessibilityLabel="Email"
         placeholder="Email"
@@ -54,7 +56,9 @@ export default function Login() {
         editable={!busy}
         value={email}
         onChangeText={setEmail}
-        className="rounded-xl border border-slate-300 bg-white p-4 text-base text-slate-950"
+        placeholderTextColor={colors.muted}
+        style={{ color: colors.text, backgroundColor: colors.card, borderColor: colors.border }}
+        className="rounded-xl border p-4 text-base"
       />
       <TextInput
         accessibilityLabel="Password"
@@ -64,9 +68,11 @@ export default function Login() {
         editable={!busy}
         value={password}
         onChangeText={setPassword}
-        className="rounded-xl border border-slate-300 bg-white p-4 text-base text-slate-950"
+        placeholderTextColor={colors.muted}
+        style={{ color: colors.text, backgroundColor: colors.card, borderColor: colors.border }}
+        className="rounded-xl border p-4 text-base"
       />
-      {message && <Text accessibilityRole="alert" className="text-slate-700">{message}</Text>}
+      {message && <Text accessibilityRole="alert" style={{ color: colors.muted }}>{message}</Text>}
       <Action label={busy ? 'Please wait…' : title} disabled={busy || !email.trim() || !password} onPress={submit} />
       <Pressable
         accessibilityRole="button"
@@ -78,7 +84,7 @@ export default function Login() {
           setMessage('')
         }}
       >
-        <Text className="font-semibold text-teal-800">
+        <Text className="font-semibold" style={{ color: colors.accent }}>
           {register ? 'Already registered? Sign in' : 'New here? Create an account'}
         </Text>
       </Pressable>
