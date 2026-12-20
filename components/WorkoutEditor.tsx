@@ -1,6 +1,7 @@
+import { targetText, type Target } from '../lib/routines'
 import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
-import { Keyboard, Pressable, Text } from 'react-native'
+import { Keyboard, Pressable, Text, View } from 'react-native'
 import { useAuth } from '../lib/auth'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
@@ -9,12 +10,12 @@ import { Action } from './Action'
 import { Section } from './Section'
 import { ExercisePicker } from './ExercisePicker'
 
-type Props = { draft: Draft & { exercises: Exercise[] } }
+type Props = { draft: Draft & { exercises: Exercise[]; plan?: Target[] } }
 
 export function WorkoutEditor({ draft }: Props) {
   const { client } = useAuth()
   const { colors } = useTheme()
-  const { update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
+  const { skip, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
   const router = useRouter()
   const { active, remaining, canFinish } = workoutOptions(draft)
   const [picking, setPicking] = useState(false)
@@ -82,6 +83,20 @@ export function WorkoutEditor({ draft }: Props) {
               ))}
             </Section>
           )}
+          {draft.plan?.map(t => {
+            const exercise = remaining.find(e => e.id === t.exercise_id)
+            return exercise && (
+              <View key={exercise.id} className="flex-row items-center gap-2">
+                <Pressable disabled={saving} className="flex-1 py-2" onPress={() => openExercise(exercise)}>
+                  <Text className="font-bold" style={{ color: colors.accent }}>▶ {exercise.name}</Text>
+                  <Text style={{ color: colors.muted }}>{targetText(t)}</Text>
+                </Pressable>
+                <Pressable disabled={saving} className="p-3" onPress={() => skip(exercise.id)}>
+                  <Text style={{ color: colors.muted }}>Skip</Text>
+                </Pressable>
+              </View>
+            )
+          })}
           {remaining.length ? (
             <Pressable accessibilityRole="button" disabled={saving} onPress={() => setPicking(true)}
               className="items-center rounded-xl border p-4" style={{ borderColor: colors.accent }}>

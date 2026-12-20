@@ -101,6 +101,9 @@ function useSessionState() {
       setNewSet(completed)
       setDraft(current => current && updateBlocks(current, blocks, completed, now))
     },
+    skip(id: string) {
+      setDraft(current => current && { ...current, plan: current.plan?.filter(t => t.exercise_id !== id) })
+    },
     adjust(seconds: -15 | 15 | 'skip') {
       const now = Date.now()
       setDraft(current => current && { ...current, restUntil: adjustRest(current.restUntil, seconds, now) })

@@ -1,3 +1,4 @@
+import { targetText } from '../lib/routines'
 import { suggest } from '../lib/suggestions'
 import { displayWeight } from '../lib/weight'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -25,7 +26,8 @@ type Props = {
 export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) {
   const { colors } = useTheme()
   const { sets, exercise, closed } = block
-  const { history, historyFailed, retryHistory } = useActiveWorkout()
+  const { draft, history, historyFailed, retryHistory } = useActiveWorkout()
+  const target = draft?.plan?.find(t => t.exercise_id === exercise.id)
   const wins = setRecords(block, { unit, date }, history)
   const { rows, failed } = usePreviousSets(exercise.id, date)
   const editing = block.editing ?? null
@@ -68,6 +70,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
 
   return (
     <Section title={exercise.name}>
+      {target && <Text style={{ color: colors.accent }}>Target · {targetText(target)}</Text>}
       {historyFailed && <Text accessibilityRole="button" onPress={retryHistory} style={{ color: colors.error }}>
         Records unavailable. Tap to retry.
       </Text>}

@@ -1,6 +1,7 @@
+import { validTarget, type Target } from './routines.ts'
 import type { Draft, Exercise, DraftSet, Block } from './workout'
 
-export type Setup = Pick<Draft, 'date' | 'unit' | 'type'> & { exercises: Exercise[]; restSeconds: number }
+export type Setup = Pick<Draft, 'date' | 'unit' | 'type'> & { exercises: Exercise[]; restSeconds: number; plan?: Target[] }
 export type WorkoutSession = Draft & Setup & { restUntil: number | null }
 
 export function begin(setup: Setup, id: string): WorkoutSession {
@@ -58,7 +59,8 @@ export function restore(raw: string | null, now: number): WorkoutSession | null 
       || !Array.isArray(d.exercises) || !d.exercises.every(isExercise)
       || !Array.isArray(d.blocks) || !d.blocks.every(isBlock)) return null
     const { id, type, date, unit, exercises, blocks, restSeconds, restUntil } = d
-    return { id, type, date, unit, exercises, blocks, restSeconds,
+    if (d.plan && (!Array.isArray(d.plan) || !d.plan.every(validTarget))) return null
+    return { ...(d.plan && { plan: d.plan }), id, type, date, unit, exercises, blocks, restSeconds,
       restUntil: remainingSeconds(restUntil, now) ? restUntil : null }
   } catch {
     return null

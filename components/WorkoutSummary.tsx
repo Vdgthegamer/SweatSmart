@@ -1,3 +1,5 @@
+import { RoutineEditor } from './RoutineEditor'
+import { fromWorkout } from '../lib/routines'
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import Animated, { FadeInDown, FadeInUp, useAnimatedProps, useReducedMotion, ZoomIn } from 'react-native-reanimated'
@@ -73,6 +75,8 @@ function Totals({ draft }: { draft: Draft }) {
 
 export function WorkoutSummary({ draft }: { draft: Draft }) {
   const { colors } = useTheme()
+  const [editing, edit] = useState(false)
+  const [savedRoutine, mark] = useState(false)
   const { history, historyFailed, retryHistory, done } = useActiveWorkout()
   const [intro, setIntro] = useState(true)
   const results = useMemo(() => history && highlights(draft, history, dayKey(new Date())), [draft, history])
@@ -123,6 +127,9 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
             )}
           </>
         )}
+        <Action label={savedRoutine ? 'Routine saved' : 'Save as routine'} disabled={savedRoutine} onPress={() => edit(true)} />
+        {editing && <RoutineEditor initial={fromWorkout(draft)} exercises={draft.blocks.map(b => b.exercise)}
+          close={saved => { edit(false); mark(saved) }} />}
       </ScrollView>
       <View className="px-5 py-3">
         <Action label="Done" disabled={false} onPress={done} />

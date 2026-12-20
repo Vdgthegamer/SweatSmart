@@ -1,3 +1,4 @@
+import type { Target } from './routines'
 import { muscleName } from './training.ts'
 import { displayWeight, parseLoad, type Unit } from './weight.ts'
 
@@ -115,10 +116,10 @@ export function quickPicks(previous: PreviousSet[], unit: Unit) {
 
 
 // Completing a set closes its inputs. Finishing the exercise returns to the workout overview.
-export function workoutOptions(draft: Draft & { exercises: Exercise[] }) {
+export function workoutOptions(draft: Draft & { exercises: Exercise[]; plan?: Target[] }) {
   const active = draft.blocks.find(block => !block.finished)
   const used = new Set(draft.blocks.map(block => block.exercise.id))
   const remaining = draft.exercises.filter(exercise =>
-    matchesDay(exercise, draft.type) && !used.has(exercise.id))
+    (draft.plan || matchesDay(exercise, draft.type)) && !used.has(exercise.id))
   return { active, remaining, canFinish: !active && draft.blocks.length > 0 }
 }
