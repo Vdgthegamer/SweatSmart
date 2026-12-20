@@ -9,3 +9,14 @@ expo-env.d.ts
 .DS_Store
 /android
 /ios
+
+# Local signing credentials
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.key
+google-services.json
+GoogleService-Info.plist

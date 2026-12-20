@@ -4,7 +4,7 @@ Use Node.js 24 and run `npm ci` from the repository root.
 
 1. Create a Supabase project. Under Authentication, enable the Email provider and allow new signups. Under **Authentication → Sign In / Providers → User Signups**, turn off **Confirm email** and save for immediate sign-in. This skips email ownership verification for the whole project. In the Supabase SQL Editor, run the full contents of `supabase/schema.sql` once. This creates the six tables, access policies, and signup trigger and adds profiles for existing accounts. Apply the SQL files in `supabase/migrations/` in numerical order. On an existing installation run only pending migrations.
 2. Copy `.env.example` to `.env` in this directory. Set `EXPO_PUBLIC_SUPABASE_URL` to the project URL and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to the publishable key or legacy anon key from the project’s Connect dialog or API settings. Expo bundles both values into the app. Never use a secret or service_role key.
-3. Start with `npx expo start` on a computer on the same network as your phone. Scan the QR code with Expo Go on Android or Camera on iOS using an Expo Go version compatible with the project SDK. Restart Expo after editing the environment file.
+3. Start with `npx expo start --go` on a computer on the same network as your phone. Scan the QR code with Expo Go on Android or Camera on iOS using an Expo Go version compatible with the project SDK. Restart Expo after editing the environment file.
 4. Create an account with a fresh email and password. Onboarding opens immediately when Supabase returns a session. Enter a first name or nickname on the welcome screen and tap Next. Migration `016_display_name.sql` saves this optional name on the profile for the Home greeting. Existing users can set or change it under Settings → Profile → Edit. Close and reopen the app to verify the session persists. Check that Home opens in the center of the five tabs. Open Settings, verify your email, and sign out. The tabs should disappear.
 
 Run `npx tsc --noEmit` and `npx expo lint` for static checks.
@@ -32,3 +32,21 @@ Run `node --test tests/*.mjs` on Node 24 for the calculation and input validatio
 After the bodyweight migration, run `supabase/migrations/005_delete_bodyweight.sql` in the Supabase SQL Editor. In Stats → Bodyweight tracking, select a measurement date to see its delete button. Deleting the latest measurement restores the previous recorded weight or clears the profile weight if none remain.
 
 In Home → Recent workouts, tap the trash icon beside a workout to remove it and all of its sets. Both actions require confirmation and are permanent.
+
+## Android internal distribution and OTA updates
+
+The development and preview profiles both produce internal APKs for `com.vdgthegamer.sweatsmart`. Development includes Expo Dev Client for use with `npx expo start --dev-client`. Preview runs standalone and receives compatible updates on the preview channel.
+
+Before the first build, run these commands from the project root after `npm ci`. Select the correct Expo account and link or create the sweatsmart project.
+
+```cmd
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest update:configure
+```
+
+Verify that app.json contains the linked project's `extra.eas.projectId` and matching `updates.url` of the form `https://u.expo.dev/<project-id>`. Keep the appVersion runtime policy and both internal APK profiles. Commit the linked configuration.
+
+In the Expo dashboard, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` for both development and preview. Use the public publishable or anon key only. These values are embedded in the client. Keep .env local for Metro.
+
+For future preview OTA releases, use the preview channel and pass `--environment preview` to EAS Update. Increment expo.version and create a new APK whenever the native runtime changes. Only publish compatible JavaScript and asset updates to an existing runtime.
