@@ -1,3 +1,4 @@
+import { useNotifications } from '../lib/notifications'
 import { useState } from 'react'
 import { Text } from 'react-native'
 import { useAuth } from '../lib/auth'
@@ -15,6 +16,7 @@ export function WeeklyGoal({ goal, disabled, onSelect }: Props) {
 }
 
 export function GoalSetup({ onSaved }: { onSaved: () => void }) {
+  const notifications = useNotifications()
   const { client, session } = useAuth()
   const { colors } = useTheme()
   const [goal, setGoal] = useState<number | null>(null)
@@ -29,6 +31,7 @@ export function GoalSetup({ onSaved }: { onSaved: () => void }) {
       const { error } = await client.from('profiles').update({ weekly_goal: goal })
         .eq('id', session.user.id).select('weekly_goal').single()
       if (error) throw error
+      notifications.refresh()
       onSaved()
     } catch {
       setFailed(true)

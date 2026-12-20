@@ -1,3 +1,4 @@
+import { useNotifications } from '../lib/notifications'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { useAuth } from './auth'
@@ -13,6 +14,7 @@ type Profile = {
 const fields = 'units, sex, split_type, rest_seconds, weekly_goal'
 
 export function useProfile(userId: string) {
+  const notifications = useNotifications()
   const { client } = useAuth()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -62,6 +64,7 @@ export function useProfile(userId: string) {
       if (error) throw error
       setProfile(data)
       setDraft(null)
+      notifications.refresh()
       setSaved(true)
     } catch {
       setError('Could not save your profile. Check your connection and try again.')

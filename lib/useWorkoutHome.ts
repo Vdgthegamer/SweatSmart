@@ -1,3 +1,4 @@
+import { useNotifications } from '../lib/notifications'
 import { useActiveWorkout } from './activeWorkout'
 import { useGoals } from '../lib/goalState'
 import { useFocusEffect } from 'expo-router'
@@ -10,6 +11,7 @@ type Recent = { id: string; day_type: string; performed_on: string; sets: { exer
 type HomeData = { rest_seconds: number; exercises: Exercise[]; recent: Recent[]; units: Unit; split_type: string | null }
 
 export function useWorkoutHome(userId: string) {
+  const notifications = useNotifications()
   const goals = useGoals()
   const { retryHistory } = useActiveWorkout()
   const { client } = useAuth()
@@ -47,6 +49,7 @@ export function useWorkoutHome(userId: string) {
       const { error } = await client.from('workouts').delete()
         .eq('user_id', userId).eq('id', id).select('id').single()
       if (error) throw error
+      notifications.refresh()
       void goals.reload()
       retryHistory()
       setData(current => current && { ...current, recent: current.recent.filter(w => w.id !== id) })

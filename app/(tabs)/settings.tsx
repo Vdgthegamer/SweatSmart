@@ -1,3 +1,4 @@
+import { NotificationSettings } from '../../components/NotificationSettings'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
@@ -101,6 +102,7 @@ function SettingsForm({ userId }: { userId: string }) {
               <Text className="text-base font-semibold" style={{ color: colors.accent }}>Edit</Text>
             </Pressable>
           ))}
+          <NotificationSettings />
           <Appearance disabled={busy} />
           {!!logoutError && <Text accessibilityRole="alert" style={{ color: colors.error }}>{logoutError}</Text>}
           <Action destructive label={leaving ? 'Signing out…' : 'Sign out'} disabled={busy} onPress={signOut} />

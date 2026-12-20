@@ -1,3 +1,4 @@
+import { NotificationProvider } from '../lib/notifications'
 import { GoalProvider } from '../lib/goalState'
 import '../global.css'
 import { Stack } from 'expo-router'
@@ -49,24 +50,26 @@ function Routes() {
   return (
     <AuthContext.Provider value={{ client, session }}>
       <WorkoutProvider key={session?.user.id}>
-        <GoalProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={!!session}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="history" />
-            <Stack.Screen name="records" />
-            <Stack.Screen name="progress" />
-            <Stack.Screen name="goals" />
-            <Stack.Screen name="recovery" />
-            <Stack.Screen name="workout" />
-            <Stack.Screen name="exercise" />
-            <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: 'fade' }} />
-          </Stack.Protected>
-          <Stack.Protected guard={!session}>
-            <Stack.Screen name="login" />
-          </Stack.Protected>
-        </Stack>
-        </GoalProvider>
+        <NotificationProvider>
+          <GoalProvider>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Protected guard={!!session}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="history" />
+                <Stack.Screen name="records" />
+                <Stack.Screen name="progress" />
+                <Stack.Screen name="goals" />
+                <Stack.Screen name="recovery" />
+                <Stack.Screen name="workout" />
+                <Stack.Screen name="exercise" />
+                <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: 'fade' }} />
+              </Stack.Protected>
+              <Stack.Protected guard={!session}>
+                <Stack.Screen name="login" />
+              </Stack.Protected>
+            </Stack>
+          </GoalProvider>
+        </NotificationProvider>
       </WorkoutProvider>
     </AuthContext.Provider>
   )

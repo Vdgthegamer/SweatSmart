@@ -1,3 +1,4 @@
+import { useNotifications } from '../lib/notifications'
 import { duration } from '../lib/history'
 import { useGoals } from '../lib/goalState'
 import { targetText, type Target } from '../lib/routines'
@@ -15,6 +16,7 @@ import { ExercisePicker } from './ExercisePicker'
 type Props = { draft: Draft & { exercises: Exercise[]; beganAt?: number; plan?: Target[] } }
 
 export function WorkoutEditor({ draft }: Props) {
+  const notifications = useNotifications()
   const goals = useGoals()
   const { client } = useAuth()
   const { colors } = useTheme()
@@ -58,6 +60,7 @@ export function WorkoutEditor({ draft }: Props) {
         return
       }
       if (error || data !== draft.id) throw new Error()
+      notifications.refresh()
       void goals.reload(true)
       onExit(draft.type + ' saved · ' + count + (count === 1 ? ' set' : ' sets'))
     } catch {
