@@ -1,4 +1,4 @@
-import { useCompactLayout } from '../lib/useCompactLayout'
+import { RoutineRow } from './RoutineRow'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
@@ -52,7 +52,6 @@ export function Routines({ exercises, units, rest_seconds, split_type, display_n
 
 function SavedRoutines({ exercises, onStart }: { exercises: Exercise[]; onStart: (routine: Routine) => void }) {
   const { client } = useAuth()
-  const compact = useCompactLayout()
   const { colors } = useTheme()
   const [editing, edit] = useState<Routine>()
   const [rows, set] = useState<Routine[]>()
@@ -80,19 +79,16 @@ function SavedRoutines({ exercises, onStart }: { exercises: Exercise[]; onStart:
         : !rows ? <ActivityIndicator color={colors.accent} />
         : !rows.length ? <Text style={{ color: colors.muted }}>Plan your first routine or save one after training.</Text>
         : rows.map(r => (
-          <View key={r.id} className="flex-row flex-wrap items-center gap-2">
-            <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
-              style={compact ? { width:'100%' } : { flex:1 }} onPress={() => edit(r)}>
-              <Text className="font-bold" style={{ color: colors.text }}>{r.name}</Text>
-              <Text style={{ color: colors.muted }}>{r.items.length} {r.items.length === 1 ? 'exercise' : 'exercises'} · Edit</Text>
+          <RoutineRow key={r.id} routine={r} exercises={exercises} onStart={() => onStart(r)}>
+            <Pressable accessibilityRole="button" className="min-h-[44px] items-center justify-center" onPress={() => edit(r)}>
+              <Text className="font-bold" style={{ color: colors.accent }}>Edit routine</Text>
             </Pressable>
-            <Action label="Start" disabled={!r.items.length} onPress={() => onStart(r)} />
-            <DeleteButton iconOnly label="Delete routine" description={r.name} disabled={false} onConfirm={async () => {
+            <DeleteButton label="Delete routine" description={r.name} disabled={false} onConfirm={async () => {
               const { error } = await client.from('routines').delete().eq('id',r.id)
               if (error) Alert.alert('Could not delete routine')
               reload()
             }} />
-          </View>
+          </RoutineRow>
         ))}
       <Pressable className="min-h-[44px] justify-center py-2" onPress={() => edit({ name: '', items: [] })}>
         <Text className="font-semibold" style={{ color: colors.accent }}>+ Create routine</Text>

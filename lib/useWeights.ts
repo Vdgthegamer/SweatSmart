@@ -65,23 +65,29 @@ export function useWeights(userId: string) {
     }
   }
 
-  async function removeWeight(row: Measurement) {
+  async function removeWeights(selected: Measurement[]) {
+    if (!selected.length) return
     setDeleting(true)
     try {
-      const { error } = await client.from('bodyweight_logs').delete()
-        .eq('user_id', userId).eq('measured_on', row.measured_on)
-        .eq('weight_kg', row.weight_kg).select('measured_on').single()
-      if (error) throw error
-      void goals.reload()
+      // Bound the request URL and protect entries edited on another device.
+      for (let i = 0; i < selected.length; i += 30) {
+        const batch = selected.slice(i, i + 30)
+        const filters = batch.map(row => `and(measured_on.eq.${row.measured_on},weight_kg.eq.${row.weight_kg})`)
+        const { data, error } = await client.from('bodyweight_logs').delete()
+          .eq('user_id', userId).or(filters.join(',')).select('measured_on')
+        if (error || data.length !== batch.length) throw new Error('Could not confirm all deletions')
+      }
+      const deleted = new Set(selected.map(row => row.measured_on))
       setHistory(current => {
         if (!current) return null
-        const rows = current.rows.filter(r => r.measured_on !== row.measured_on)
-        return { ...current, rows, bodyweight_kg: rows[rows.length - 1]?.weight_kg ?? null }
+        const rows = current.rows.filter(row => !deleted.has(row.measured_on))
+        return { ...current, rows, bodyweight_kg: rows.at(-1)?.weight_kg ?? null }
       })
     } finally {
+      void goals.reload()
       setDeleting(false)
     }
   }
 
-  return { history, failed, saving, save, deleting, removeWeight, retry: () => setAttempt(n => n + 1) }
+  return { history, failed, saving, save, deleting, removeWeights, retry: () => setAttempt(n => n + 1) }
 }

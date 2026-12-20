@@ -18,7 +18,7 @@ import { RecordsLink, StatsCard } from '../../components/StatsCard'
 import { Consistency } from '../../components/Consistency'
 import { MuscleDistribution } from '../../components/MuscleDistribution'
 import { useTraining } from '../../lib/useTraining'
-import { DeleteButton } from '../../components/DeleteButton'
+import { WeightHistory } from '../../components/WeightHistory'
 import { WeightChart } from '../../components/WeightChart'
 
 export default function Stats() {
@@ -28,7 +28,7 @@ export default function Stats() {
 
 function StatsDashboard({ userId }: { userId: string }) {
   const { colors, dark } = useTheme()
-  const { history, saving, save, failed, retry, deleting, removeWeight } = useWeights(userId)
+  const { history, saving, save, failed, retry, deleting, removeWeights } = useWeights(userId)
   const { data, failed: trainingFailed, retry: reload } = useTraining(userId)
   const fallback = trainingFailed ? (
     <>
@@ -123,20 +123,18 @@ function StatsDashboard({ userId }: { userId: string }) {
                 {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
                 {!!notice && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{notice}</Text>}
                 <Action label={saving ? 'Saving…' : existing ? 'Update weight' : 'Save weight'} disabled={busy} onPress={submit} />
-                {existing && (
-                  <DeleteButton label="Delete weight entry" disabled={busy}
-                    description={`This will delete your ${displayWeight(existing.weight_kg, unit)} ${unit} measurement from ${date}.`}
-                    onConfirm={async () => {
-                      reset()
-                      try {
-                        await removeWeight(existing)
-                        setEntry(null)
-                        setNotice(`Weight deleted for ${date}.`)
-                      } catch {
-                        setError('Could not confirm deletion. Refresh your history and try again.')
-                        retry()
-                      }
-                    }} />
+                {!!history.rows.length && (
+                  <WeightHistory rows={history.rows} unit={unit} busy={busy} remove={async selected => {
+                    reset()
+                    try {
+                      await removeWeights(selected)
+                      if (selected.some(row => row.measured_on === date)) setEntry(null)
+                      setNotice(selected.length === 1 ? 'Measurement deleted.' : selected.length + ' measurements deleted.')
+                    } catch {
+                      setError('Some deletions could not be confirmed. Check the refreshed history before trying again.')
+                      retry()
+                    }
+                  }} />
                 )}
                 <WeightChart rows={history.rows} unit={unit} />
               </>
