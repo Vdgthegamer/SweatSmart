@@ -1,3 +1,5 @@
+import { WeeklySchedule } from '../../components/WeeklySchedule'
+import { useRoutineSchedule } from '../../lib/useRoutineSchedule'
 import { Ready } from '../../components/Ready'
 import { GoalSummary } from '../../components/GoalSummary'
 import { Routines } from '../../components/Routines'
@@ -29,6 +31,7 @@ function WorkoutHome({ userId }: { userId: string }) {
   const { data, error, reload, deleting, removeWorkout } = useWorkoutHome(userId)
   const { draft, message, setMessage, discard, saving, storageError } = useActiveWorkout()
   const router = useRouter()
+  const schedule = useRoutineSchedule(userId)
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -58,10 +61,13 @@ function WorkoutHome({ userId }: { userId: string }) {
           <ActivityIndicator accessibilityLabel="Loading workouts" color={colors.accent} />
         ) : (
           <>
+            <WeeklySchedule schedule={schedule} exercises={data.exercises} split={data.split_type}
+              onStart={routine => schedule.launch(routine, data)} />
             <WorkoutSetup restSeconds={data.rest_seconds} key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
             <GoalSummary unit={data.units} />
             <Ready key={data.recent.map(w => w.id).join()} userId={userId} exercises={data.exercises} split={data.split_type} />
-            <Routines {...data} />
+            <Routines {...data} rows={schedule.rows} failed={schedule.failed} reload={schedule.reload}
+              onStart={routine => schedule.launch(routine, data)} />
             <Link href="/history" className="min-h-[44px] py-3 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
             <View className="gap-3">
               <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>
