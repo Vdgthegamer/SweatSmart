@@ -33,7 +33,20 @@
     "updates": {
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
-    }
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/fbe59e95-a355-4e4f-8655-1789ba638c06"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fbe59e95-a355-4e4f-8655-1789ba638c06"
+      }
+    },
+    "owner": "vdgthegamer",
+    "ios": {}
   }
 }
