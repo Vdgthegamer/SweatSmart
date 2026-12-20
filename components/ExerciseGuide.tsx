@@ -1,3 +1,4 @@
+import { ProgressLink } from './ProgressLink'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Alert, Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -39,6 +40,7 @@ export function ExerciseGuide({ exercise, onClose }: Props) {
               {[exercise.movement_type, exercise.equipment].filter(Boolean).join(' · ')}
             </Text>
           </View>
+          <ProgressLink id={exercise.id} name={exercise.name} close={onClose} />
           <Section title="Muscles worked">
             <MuscleDiagram height={205} colorFor={m =>
               m === primary ? colors.accent : secondary.includes(m) ? colors.support : colors.border} />

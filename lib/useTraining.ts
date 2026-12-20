@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { useAuth } from './auth'
-import type { Lift } from './training'
+import type { LoggedLift as Lift } from './progression'
 import type { Unit } from './weight'
 
 type Training = { goal: number | null; days: string[]; lifts: Lift[]; unit: Unit }
@@ -31,7 +31,7 @@ export function useTraining(userId: string) {
           pages<{ performed_on: string }>(offset => client.from('workouts').select('performed_on')
             .eq('user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal)),
           pages<Lift>(offset => client.from('sets')
-            .select('exercise_id,weight_kg,reps,workouts!inner(performed_on),exercises!inner(name,primary_muscle,secondary_muscles)')
+            .select('exercise_id,workout_id,feel,created_at,weight_kg,reps,workouts!inner(performed_on),exercises!inner(name,primary_muscle,secondary_muscles)')
             .eq('workouts.user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal).returns<Lift[]>()),
           client.from('profiles').select('units,weekly_goal').eq('id', userId).abortSignal(signal).single<{ units: Unit; weekly_goal: number | null }>(),
         ])

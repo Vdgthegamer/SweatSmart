@@ -1,3 +1,4 @@
+import { ProgressLink } from './ProgressLink'
 import { targetText } from '../lib/routines'
 import { suggest } from '../lib/suggestions'
 import { displayWeight } from '../lib/weight'
@@ -70,6 +71,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
 
   return (
     <Section title={exercise.name}>
+      <ProgressLink id={exercise.id} name={exercise.name} />
       {target && <Text style={{ color: colors.accent }}>Target · {targetText(target)}</Text>}
       {historyFailed && <Text accessibilityRole="button" onPress={retryHistory} style={{ color: colors.error }}>
         Records unavailable. Tap to retry.

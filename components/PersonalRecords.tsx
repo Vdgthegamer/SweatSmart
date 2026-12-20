@@ -1,3 +1,4 @@
+import { ProgressLink } from './ProgressLink'
 import { useMemo, useState } from 'react'
 import { SectionList, Text, View } from 'react-native'
 import { recordGroups, records, type ExerciseRecord, type Lift } from '../lib/training'
@@ -24,6 +25,7 @@ function RecordRow({ record, unit }: { record: ExerciseRecord; unit: Unit }) {
           </View>
         ))}
       </View>
+      <ProgressLink id={record.id} name={record.name} />
     </View>
   )
 }
