@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useNotifications } from '../lib/notifications'
 import { duration } from '../lib/history'
 import { useGoals } from '../lib/goalState'
@@ -99,11 +100,16 @@ export function WorkoutEditor({ draft }: Props) {
             const exercise = remaining.find(e => e.id === t.exercise_id)
             return exercise && (
               <View key={exercise.id} className="flex-row items-center gap-2">
-                <Pressable disabled={saving} className="min-h-[44px] flex-1 justify-center py-2" onPress={() => openExercise(exercise)}>
-                  <Text className="font-bold" style={{ color: colors.accent }}>▶ {exercise.name}</Text>
-                  <Text style={{ color: colors.muted }}>{targetText(t)}</Text>
+                <Pressable accessibilityRole="button" disabled={saving} onPress={() => openExercise(exercise)}
+                  className="min-h-[44px] flex-1 flex-row items-center gap-2 py-2">
+                  <Ionicons name="play" size={16} color={colors.accent} />
+                  <View className="flex-1 gap-1">
+                    <Text className="font-bold" style={{ color: colors.accent }}>{exercise.name}</Text>
+                    <Text style={{ color: colors.muted }}>{targetText(t)}</Text>
+                  </View>
                 </Pressable>
-                <Pressable disabled={saving} className="min-h-[44px] justify-center p-3" onPress={() => skip(exercise.id)}>
+                <Pressable accessibilityRole="button" accessibilityLabel={'Skip ' + exercise.name}
+                  disabled={saving} className="min-h-[44px] justify-center p-3" onPress={() => skip(exercise.id)}>
                   <Text style={{ color: colors.muted }}>Skip</Text>
                 </Pressable>
               </View>

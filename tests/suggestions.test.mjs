@@ -32,3 +32,16 @@ test('bodyweight only changes reps', () => {
     assert.equal(next.reps,reps)
   }
 })
+
+test('routine suggestions respect the rep target without forcing a missed minimum', () => {
+  const bench = { target_reps_min: 6, target_reps_max: 10 }
+  assert.equal(suggest(bar, 'kg', [], [set(10, 2)], bench).reps, 10)
+  assert.equal(suggest(bar, 'kg', [set(7, 2)], [], bench).reps, 8)
+  assert.equal(suggest(bar, 'kg', [set(5, 5)], [], bench), null)
+  const raises = { target_reps_min: 12, target_reps_max: 15 }
+  assert.equal(suggest(bar, 'kg', [], [set(12, 2)], raises).reps, 13)
+  assert.equal(suggest(bar, 'kg', [set(15, 2)], [], raises).reps, 12)
+  const body = { equipment: 'Bodyweight' }
+  assert.equal(suggest(body, 'lb', [set(10, 2)], [], bench).reps, 10)
+  assert.equal(suggest(body, 'lb', [set(6, 5)], [], bench), null)
+})

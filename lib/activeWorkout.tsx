@@ -17,6 +17,7 @@ function useSessionState() {
   const [saved, setSaved] = useState<WorkoutSession | null>(null)
   const [newSet, setNewSet] = useState(false)
   const history = useWorkoutHistory(draft?.id ?? saved?.id)
+  const [intro, setIntro] = useState('')
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
   const [storageError, setStorageError] = useState('')
@@ -80,7 +81,7 @@ function useSessionState() {
   }
 
   return {
-    draft, saved, newSet, ...history, message, setMessage,
+    draft, saved, intro, newSet, ...history, message, setMessage,
     finish(result: string) {
       setSaved(draft ?? null)
       exit(result)
@@ -90,9 +91,10 @@ function useSessionState() {
       setStorageError('')
       setAttempt(n => n + 1)
     },
-    start(setup: Setup) {
+    start(setup: Setup, greeting = '') {
       if (draft !== null) return
       setSaved(null)
+      setIntro(greeting)
       setNewSet(false)
       setMessage('')
       setDraft(begin(setup, randomUUID()))

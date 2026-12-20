@@ -1,14 +1,15 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { WorkoutSummary } from '../components/WorkoutSummary'
 import { StorageWarning, WorkoutLoading } from '../components/StorageWarning'
 import { Redirect, useRouter } from 'expo-router'
-import { Pressable, ScrollView, Text } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { WorkoutEditor } from '../components/WorkoutEditor'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
 
 export default function Workout() {
-  const { draft, saved } = useActiveWorkout()
+  const { draft, saved, intro } = useActiveWorkout()
   const { colors } = useTheme()
   const router = useRouter()
   if (saved) return (
@@ -32,6 +33,12 @@ export default function Workout() {
           {draft.type}
         </Text>
         <Text style={{ color: colors.muted }}>{draft.date} · {draft.unit}</Text>
+        {!!intro && !draft.blocks.length && !!draft.plan?.length && (
+          <View className="flex-row items-start gap-3 rounded-2xl p-4" style={{ backgroundColor: colors.accent + '15' }}>
+            <Ionicons name="sparkles" size={20} color={colors.accent} />
+            <Text className="flex-1 text-base font-medium leading-6" style={{ color: colors.text }}>{intro}</Text>
+          </View>
+        )}
         <WorkoutEditor draft={draft} />
       </ScrollView>
     </SafeAreaView>

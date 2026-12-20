@@ -8,7 +8,7 @@ import type { Unit } from './weight'
 import type { Exercise } from './workout'
 
 type Recent = { id: string; day_type: string; performed_on: string; sets: { exercise_id: string }[] }
-type HomeProfile = { display_name: string | null; rest_seconds: number; units: Unit; split_type: string | null }
+export type HomeProfile = { display_name: string | null; rest_seconds: number; units: Unit; split_type: string | null }
 type HomeData = HomeProfile & { exercises: Exercise[]; recent: Recent[] }
 
 export function useWorkoutHome(userId: string) {

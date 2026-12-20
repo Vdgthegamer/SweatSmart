@@ -5,21 +5,55 @@ import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useAuth } from '../lib/auth'
 import { dayKey } from '../lib/dates'
+import { routineIntro, type SuggestedRoutine } from '../lib/routineTemplates'
 import type { Routine } from '../lib/routines'
 import { useTheme } from '../lib/theme'
-import type { Exercise } from '../lib/workout'
-import type { Unit } from '../lib/weight'
+import { matchesDay, type Exercise } from '../lib/workout'
+import type { HomeProfile } from '../lib/useWorkoutHome'
 import { Action } from './Action'
 import { DeleteButton } from './DeleteButton'
 import { RoutineEditor } from './RoutineEditor'
 import { Section } from './Section'
+import { SuggestedRoutines } from './SuggestedRoutines'
 
-export function Routines({ exercises, units, rest_seconds }: { exercises: Exercise[]; units: Unit; rest_seconds: number }) {
-  const { client } = useAuth()
-  const compact = useCompactLayout()
+export function Routines({ exercises, units, rest_seconds, split_type, display_name }: HomeProfile & { exercises: Exercise[] }) {
   const { colors } = useTheme()
   const { start } = useActiveWorkout()
   const router = useRouter()
+  const [tab, select] = useState('For you')
+
+  function launch(routine: Routine | SuggestedRoutine) {
+    const preset = 'day' in routine ? routine : null
+    const choices = preset ? exercises.filter(e => matchesDay(e, preset.day)) : exercises
+    start({
+      type: routine.name, date: dayKey(new Date()), exercises: choices, plan: routine.items,
+      restSeconds: rest_seconds, unit: units,
+    }, preset ? routineIntro(preset, display_name) : '')
+    router.push('/workout')
+  }
+
+  return (
+    <Section title="Routines">
+      <View accessibilityRole="tablist" className="flex-row gap-1 rounded-xl p-1" style={{ backgroundColor: colors.background }}>
+        {['For you', 'My routines'].map(label => (
+          <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected: tab === label }}
+            onPress={() => select(label)} className="min-h-[44px] flex-1 items-center justify-center rounded-lg px-2 py-2"
+            style={{ backgroundColor: tab === label ? colors.card : colors.background }}>
+            <Text className="text-center font-bold" style={{ color: tab === label ? colors.accent : colors.muted }}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {tab === 'For you'
+        ? <SuggestedRoutines key={split_type} split={split_type} exercises={exercises} onStart={launch} />
+        : <SavedRoutines exercises={exercises} onStart={launch} />}
+    </Section>
+  )
+}
+
+function SavedRoutines({ exercises, onStart }: { exercises: Exercise[]; onStart: (routine: Routine) => void }) {
+  const { client } = useAuth()
+  const compact = useCompactLayout()
+  const { colors } = useTheme()
   const [editing, edit] = useState<Routine>()
   const [rows, set] = useState<Routine[]>()
   const [error, fail] = useState(false)
@@ -41,7 +75,7 @@ export function Routines({ exercises, units, rest_seconds }: { exercises: Exerci
     return () => { live = false }
   }, [attempt, client]))
   return (
-    <Section title="My routines">
+    <>
       {error ? <Action label="Couldn’t load routines · Retry" onPress={reload} disabled={false} />
         : !rows ? <ActivityIndicator color={colors.accent} />
         : !rows.length ? <Text style={{ color: colors.muted }}>Plan your first routine or save one after training.</Text>
@@ -52,10 +86,7 @@ export function Routines({ exercises, units, rest_seconds }: { exercises: Exerci
               <Text className="font-bold" style={{ color: colors.text }}>{r.name}</Text>
               <Text style={{ color: colors.muted }}>{r.items.length} {r.items.length === 1 ? 'exercise' : 'exercises'} · Edit</Text>
             </Pressable>
-            <Action label="Start" disabled={!r.items.length} onPress={() => {
-              start({ type: r.name, date: dayKey(new Date()), exercises, plan: r.items, restSeconds: rest_seconds, unit: units })
-              router.push('/workout')
-            }} />
+            <Action label="Start" disabled={!r.items.length} onPress={() => onStart(r)} />
             <DeleteButton iconOnly label="Delete routine" description={r.name} disabled={false} onConfirm={async () => {
               const { error } = await client.from('routines').delete().eq('id',r.id)
               if (error) Alert.alert('Could not delete routine')
@@ -70,6 +101,6 @@ export function Routines({ exercises, units, rest_seconds }: { exercises: Exerci
         edit(undefined)
         if (saved) reload()
       }} />}
-    </Section>
+    </>
   )
 }

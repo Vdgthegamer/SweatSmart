@@ -45,7 +45,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
     sets.slice(0, completed).flatMap(set => {
       const values = validateSet(set, unit).values
       return values ? [{ ...values, feel: set.feel }] : []
-    }), rows ?? [])
+    }), rows ?? [], target)
 
   function update(value: DraftSet) {
     setError('')
