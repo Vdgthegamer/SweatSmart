@@ -1,3 +1,5 @@
+import { suggest } from '../lib/suggestions'
+import { displayWeight } from '../lib/weight'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import Animated, { ZoomIn } from 'react-native-reanimated'
 import { useActiveWorkout } from '../lib/activeWorkout'
@@ -34,6 +36,12 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
   const completed = closed ? sets.length : sets.length - 1
   const index = editing?.index ?? completed
   const entry = editing?.value ?? sets[index]
+
+  const suggestion = !editing && entry && suggest(exercise, unit,
+    sets.slice(0, completed).flatMap(set => {
+      const values = validateSet(set, unit).values
+      return values ? [{ ...values, feel: set.feel }] : []
+    }), rows ?? [])
 
   function update(value: DraftSet) {
     setError('')
@@ -103,6 +111,17 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
               <Text style={{ color: colors.error }}>{sets.length === 1 ? 'Remove exercise' : 'Remove set'}</Text>
             </Pressable>
           </View>
+          {suggestion && (
+            <Pressable accessibilityRole="button" className="rounded-xl p-3 active:opacity-70"
+              style={{ backgroundColor: colors.accent + '18' }}
+              onPress={() => update({ ...entry, reps: entry.reps || String(suggestion.reps),
+                weight: entry.weight || displayWeight(suggestion.weightKg, unit) || '0' })}>
+              <Text className="font-bold" style={{ color: colors.accent }}>
+                Suggested · {suggestion.weightKg !== null && displayWeight(suggestion.weightKg, unit) + ' ' + unit + ' × '}{suggestion.reps} reps
+              </Text>
+              <Text style={{ color: colors.muted }}>{suggestion.reason} · Fill blanks</Text>
+            </Pressable>
+          )}
           <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={false} onChange={update} />
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {editing && (

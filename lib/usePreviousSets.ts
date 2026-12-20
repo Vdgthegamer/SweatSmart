@@ -5,7 +5,7 @@ import type { PreviousSet } from './workout'
 export function usePreviousSets(exerciseId: string, date: string) {
   const { session, client } = useAuth()
   const userId = session?.user.id
-  const [rows, setRows] = useState<PreviousSet[] | null>(null)
+  const [rows, setRows] = useState<(PreviousSet & { feel: number })[] | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (!userId) return
@@ -14,12 +14,12 @@ export function usePreviousSets(exerciseId: string, date: string) {
     async function load() {
       try {
         const { data, error } = await client.from('sets')
-          .select('weight_kg,reps,workouts!inner(performed_on)')
+          .select('weight_kg,reps,feel,workouts!inner(performed_on)')
           .eq('exercise_id', exerciseId).eq('workouts.user_id', userId)
           .lte('workouts.performed_on', date)
           .order('workouts(performed_on)', { ascending: false })
           .order('created_at', { ascending: false }).order('id')
-          .limit(100).abortSignal(signal).returns<PreviousSet[]>()
+          .limit(100).abortSignal(signal).returns<(PreviousSet & { feel: number })[]>()
         if (error) throw error
         if (!signal.aborted) setRows(data)
       } catch {
