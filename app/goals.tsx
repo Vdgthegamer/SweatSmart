@@ -67,7 +67,7 @@ export default function Goals() {
           <View key={g.id} className="gap-2 rounded-2xl p-4" style={{ backgroundColor: colors.card }}>
             <GoalBar goal={g} unit={unit} />
             <View className="flex-row items-center justify-between">
-              <Pressable className="py-3" onPress={() => open(g)}><Text style={{ color: colors.accent }}>Edit goal</Text></Pressable>
+              <Pressable className="min-h-[44px] justify-center py-3" onPress={() => open(g)}><Text style={{ color: colors.accent }}>Edit goal</Text></Pressable>
               <DeleteButton label="Delete goal" description="This removes the goal and keeps your training history." disabled={busy}
                 onConfirm={async () => {
                   const { error } = await client.from('goals').delete().eq('id',g.id)
@@ -86,12 +86,12 @@ export default function Goals() {
           onPick={e => { select(e.id); pick(false) }} />}
         <FormInput label={'Target (' + unit + ')'} keyboardType="decimal-pad" value={text} onChangeText={change} />
         {date && <DateField allowFuture label="Target date" value={date} onChange={setDate} />}
-        <Pressable className="py-2" onPress={() => setDate(date ? null : dayKey(new Date()))}>
+        <Pressable className="min-h-[44px] justify-center py-2" onPress={() => setDate(date ? null : dayKey(new Date()))}>
           <Text style={{ color: colors.accent }}>{date ? 'Remove date' : '+ Optional target date'}</Text>
         </Pressable>
         {!!error && <Text style={{ color: colors.error }}>{error}</Text>}
         <Action label={busy ? 'Saving…' : 'Save goal'} disabled={busy} onPress={save} />
-        <Pressable disabled={busy} className="py-3" onPress={() => edit(undefined)}><Text style={{ color: colors.muted }}>Cancel</Text></Pressable>
+        <Pressable disabled={busy} className="min-h-[44px] justify-center py-3" onPress={() => edit(undefined)}><Text style={{ color: colors.muted }}>Cancel</Text></Pressable>
       </>}
     </DetailScreen>
   )

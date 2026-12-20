@@ -5,7 +5,7 @@ import { Action } from '../components/Action'
 import { useAuth } from '../lib/auth'
 
 export default function Login() {
-  const { colors } = useTheme()
+  const { colors, dark } = useTheme()
   const { client } = useAuth()
   const [register, setRegister] = useState(false)
   const [email, setEmail] = useState('')
@@ -40,12 +40,12 @@ export default function Login() {
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
-      contentContainerClassName="grow justify-center gap-4 px-7 py-14"
+      contentContainerClassName="w-full max-w-xl grow self-center justify-center gap-4 px-6 py-14"
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
     >
       <Text className="font-bold uppercase tracking-widest" style={{ color: colors.accent }}>SweatSmart</Text>
-      <Text className="mb-3 text-3xl font-bold" style={{ color: colors.text }}>{title}</Text>
+      <Text accessibilityRole="header" className="mb-3 text-3xl font-bold" style={{ color: colors.text }}>{title}</Text>
       <TextInput
         accessibilityLabel="Email"
         placeholder="Email"
@@ -56,6 +56,7 @@ export default function Login() {
         editable={!busy}
         value={email}
         onChangeText={setEmail}
+        keyboardAppearance={dark ? 'dark' : 'light'}
         placeholderTextColor={colors.muted}
         style={{ color: colors.text, backgroundColor: colors.card, borderColor: colors.border }}
         className="rounded-xl border p-4 text-base"
@@ -68,6 +69,7 @@ export default function Login() {
         editable={!busy}
         value={password}
         onChangeText={setPassword}
+        keyboardAppearance={dark ? 'dark' : 'light'}
         placeholderTextColor={colors.muted}
         style={{ color: colors.text, backgroundColor: colors.card, borderColor: colors.border }}
         className="rounded-xl border p-4 text-base"
@@ -77,14 +79,14 @@ export default function Login() {
       <Pressable
         accessibilityRole="button"
         disabled={busy}
-        className="items-center py-3"
+        className="min-h-[44px] items-center justify-center py-3"
         onPress={() => {
           setRegister(!register)
           setPassword('')
           setMessage('')
         }}
       >
-        <Text className="font-semibold" style={{ color: colors.accent }}>
+        <Text className="text-center font-semibold" style={{ color: colors.accent }}>
           {register ? 'Already registered? Sign in' : 'New here? Create an account'}
         </Text>
       </Pressable>

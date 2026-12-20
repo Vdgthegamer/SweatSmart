@@ -51,10 +51,10 @@ function Collection({ userId }: { userId: string }) {
                 </Text>
               </View>
             </View>
-            <View className="flex-row gap-2">
+            <View className="flex-row flex-wrap gap-2">
               {filters.map(option => (
                 <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: filter === option }}
-                  onPress={() => setFilter(option)} className="min-h-11 flex-1 items-center justify-center rounded-full border"
+                  onPress={() => setFilter(option)} className="min-h-[44px] min-w-[70px] grow items-center px-3 py-2 justify-center rounded-full border"
                   style={{ backgroundColor: filter === option ? colors.accent : colors.card,
                     borderColor: filter === option ? colors.accent : colors.border }}>
                   <Text className="font-semibold" style={{ color: filter === option ? colors.onAccent : colors.text }}>{option}</Text>

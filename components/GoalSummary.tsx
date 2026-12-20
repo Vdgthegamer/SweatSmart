@@ -31,7 +31,7 @@ export function GoalSummary({ unit }: { unit?: Unit }) {
       <Pressable className="gap-3 rounded-3xl border p-4" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
         <Text className="text-base font-bold" style={{ color: colors.accent }}>Goals ›</Text>
         {failed || !rows || !unit || !goal
-          ? <Text style={{ color: colors.muted }}>{failed ? 'Couldn’t load goals · Open to retry' : !rows || !unit ? 'Loading…' : 'Set a strength or bodyweight target'}</Text>
+          ? <Text style={{ color: colors.muted }}>{failed ? 'Couldn’t load goals · Open to retry' : !rows ? 'Loading…' : !unit ? 'View your goals' : 'Set a strength or bodyweight target'}</Text>
           : <GoalBar goal={goal} unit={unit} />}
       </Pressable>
     </Link>

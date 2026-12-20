@@ -37,7 +37,7 @@ type Props = { title: string; detail: string; onPress: () => void; resume?: bool
 
 export function TrainingBanner({ title, detail, onPress, resume, saving }: Props) {
   const { width, fontScale } = useWindowDimensions()
-  const showArt = width / fontScale >= 330
+  const showArt = width / fontScale >= 360
   return (
     <View className="overflow-hidden rounded-3xl p-5" style={{ backgroundColor: ink.forest }}>
       {showArt && (
@@ -45,7 +45,7 @@ export function TrainingBanner({ title, detail, onPress, resume, saving }: Props
           <Dumbbell />
         </View>
       )}
-      <View className="min-h-28 gap-1 pb-4" style={{ paddingRight: showArt ? 122 : 0 }}>
+      <View className="gap-1 pb-4" style={{ paddingRight: showArt ? 128 : 0, minHeight: showArt ? 112 : 0 }}>
         <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: ink.mint }}>
           {resume ? 'In progress' : 'Your workout'}
         </Text>

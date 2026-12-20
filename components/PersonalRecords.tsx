@@ -17,9 +17,9 @@ function RecordRow({ record, unit }: { record: ExerciseRecord; unit: Unit }) {
   return (
     <View className="mb-3 gap-3 rounded-2xl border p-4" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
       <Text className="text-lg font-semibold" style={{ color: colors.text }}>{record.name}</Text>
-      <View className="flex-row gap-2">
+      <View className="flex-row flex-wrap gap-2">
         {values.map(([label, value]) => (
-          <View key={label} className="flex-1 gap-1">
+          <View key={label} className="min-w-[88px] flex-1 gap-1">
             <Text className="text-sm" style={{ color: colors.muted }}>{label}</Text>
             <Text className="text-base font-bold" style={{ color: colors.accent }}>{value}</Text>
           </View>

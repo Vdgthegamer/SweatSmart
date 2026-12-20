@@ -71,10 +71,10 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
   }
 
   return (
-    <Section title={exercise.name}>
+    <Section title={exercise.name} heading>
       <ProgressLink id={exercise.id} name={exercise.name} />
       {target && <Text style={{ color: colors.accent }}>Target · {targetText(target)}</Text>}
-      {historyFailed && <Text accessibilityRole="button" onPress={retryHistory} style={{ color: colors.error }}>
+      {historyFailed && <Text accessibilityRole="button" onPress={retryHistory} className="min-h-[44px] py-3" style={{ color: colors.error }}>
         Records unavailable. Tap to retry.
       </Text>}
       {completed > 0 && (
@@ -83,7 +83,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
             {['Set', 'Weight (' + unit + ')', 'Reps'].map(label => (
               <Text key={label} className="flex-1 text-xs font-semibold" style={{ color: colors.muted }}>{label}</Text>
             ))}
-            <View className="w-12" />
+            <View className="w-[50px]" />
           </View>
           {sets.slice(0, completed).map((set, i) => (
             <View key={i} className="flex-row items-center border-b" style={{ borderColor: colors.border }}>
@@ -99,7 +99,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
                 <Text key={column} className="flex-1 font-semibold" style={{ color: colors.text, fontVariant: ['tabular-nums'] }}>{value}</Text>
               ))}
               <Pressable accessibilityRole="button" accessibilityLabel={'Edit set ' + (i + 1)}
-                disabled={editing !== null} className="w-12 items-end py-3 disabled:opacity-40"
+                disabled={editing !== null} className="min-h-[44px] w-[50px] items-end justify-center py-3 disabled:opacity-40"
                 onPress={() => { setError(''); setEditing({ index: i, value: set }) }}>
                 <Text className="text-sm font-semibold" style={{ color: colors.accent }}>Edit</Text>
               </Pressable>
@@ -109,11 +109,11 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
       )}
       {entry ? (
         <>
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
             <Text className="font-semibold" style={{ color: colors.text }}>
               {editing === null ? 'Set ' : 'Editing set '}{index + 1}
             </Text>
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={remove}>
+            <Pressable accessibilityRole="button" className="min-h-[44px] justify-center" onPress={remove}>
               <Text style={{ color: colors.error }}>{sets.length === 1 ? 'Remove exercise' : 'Remove set'}</Text>
             </Pressable>
           </View>
@@ -132,7 +132,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
           <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={false} onChange={update} />
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {editing && (
-            <Pressable accessibilityRole="button" className="items-center py-2"
+            <Pressable accessibilityRole="button" className="min-h-[44px] items-center justify-center py-2"
               onPress={() => { setError(''); setEditing(undefined) }}>
               <Text style={{ color: colors.muted }}>Cancel edit</Text>
             </Pressable>
@@ -141,7 +141,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
         </>
       ) : (
         <>
-          <Pressable accessibilityRole="button" className="items-center py-2"
+          <Pressable accessibilityRole="button" className="min-h-[44px] items-center justify-center py-2"
             onPress={() => onChange({ ...block, closed: false, sets: [...sets, firstSet(exercise)] })}>
             <Text className="font-semibold" style={{ color: colors.accent }}>+ Add next set</Text>
           </Pressable>

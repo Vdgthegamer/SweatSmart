@@ -45,24 +45,26 @@ export default function Learn() {
   const reload = () => setAttempt(n => n + 1)
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <View className="gap-4 px-5 pt-6">
-        <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Learn</Text>
-        <LibraryFilters filters={filters} showMovements />
-        <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.muted }}>
-          Exercise library · {results.length}
-        </Text>
-        {failed && (
-          <>
-            <Text accessibilityRole="alert" style={{ color: colors.error }}>Could not load the exercise library.</Text>
-            <Action label="Retry" disabled={loading} onPress={reload} />
-          </>
-        )}
-      </View>
       <FlatList data={results} keyExtractor={item => item.id}
         onRefresh={reload} refreshing={loading && rows.length > 0}
         keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
-        contentContainerClassName="gap-3 px-5 pb-6 pt-3"
-        ListEmptyComponent={loading ? <ActivityIndicator color={colors.accent} /> : failed ? undefined : (
+        contentContainerClassName="gap-3 px-5 py-6"
+        ListHeaderComponent={(
+          <View className="gap-4 pb-1">
+            <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Learn</Text>
+            <LibraryFilters filters={filters} showMovements />
+            <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.muted }}>
+              Exercise library · {results.length}
+            </Text>
+            {failed && (
+              <>
+                <Text accessibilityRole="alert" style={{ color: colors.error }}>Could not load the exercise library.</Text>
+                <Action label="Retry" disabled={loading} onPress={reload} />
+              </>
+            )}
+          </View>
+        )}
+        ListEmptyComponent={loading ? <ActivityIndicator accessibilityLabel="Loading exercises" color={colors.accent} /> : failed ? undefined : (
           <View className="gap-3 py-6">
             <Text style={{ color: colors.muted }}>{rows.length ? 'No matching exercises.' : 'The exercise library is empty.'}</Text>
             {rows.length > 0 && <Action label="Clear filters" disabled={false} onPress={filters.reset} />}

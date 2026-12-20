@@ -1,3 +1,4 @@
+import { useCompactLayout } from '../../lib/useCompactLayout'
 import { useTheme } from '../../lib/theme'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router'
@@ -13,6 +14,7 @@ const tabs = [
 ] as const
 
 export default function TabLayout() {
+  const compact = useCompactLayout()
   const { colors } = useTheme()
   return (
     <Tabs
@@ -31,6 +33,8 @@ export default function TabLayout() {
           name={name}
           options={{
             title,
+            tabBarAccessibilityLabel: title,
+            tabBarLabel: name === 'achievements' && compact ? 'Badges' : title,
             tabBarIcon: ({ color, size, focused }) => (
               <Ionicons name={focused ? icon : `${icon}-outline`} color={typeof color === 'string' ? color : undefined} size={size} />
             ),

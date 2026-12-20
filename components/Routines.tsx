@@ -1,3 +1,4 @@
+import { useCompactLayout } from '../lib/useCompactLayout'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
@@ -15,6 +16,7 @@ import { Section } from './Section'
 
 export function Routines({ exercises, units, rest_seconds }: { exercises: Exercise[]; units: Unit; rest_seconds: number }) {
   const { client } = useAuth()
+  const compact = useCompactLayout()
   const { colors } = useTheme()
   const { start } = useActiveWorkout()
   const router = useRouter()
@@ -44,10 +46,11 @@ export function Routines({ exercises, units, rest_seconds }: { exercises: Exerci
         : !rows ? <ActivityIndicator color={colors.accent} />
         : !rows.length ? <Text style={{ color: colors.muted }}>Plan your first routine or save one after training.</Text>
         : rows.map(r => (
-          <View key={r.id} className="flex-row items-center gap-2">
-            <Pressable className="flex-1" onPress={() => edit(r)}>
+          <View key={r.id} className="flex-row flex-wrap items-center gap-2">
+            <Pressable accessibilityRole="button" className="min-h-[44px] justify-center"
+              style={compact ? { width:'100%' } : { flex:1 }} onPress={() => edit(r)}>
               <Text className="font-bold" style={{ color: colors.text }}>{r.name}</Text>
-              <Text style={{ color: colors.muted }}>{r.items.length} exercises · Edit</Text>
+              <Text style={{ color: colors.muted }}>{r.items.length} {r.items.length === 1 ? 'exercise' : 'exercises'} · Edit</Text>
             </Pressable>
             <Action label="Start" disabled={!r.items.length} onPress={() => {
               start({ type: r.name, date: dayKey(new Date()), exercises, plan: r.items, restSeconds: rest_seconds, unit: units })
@@ -60,7 +63,7 @@ export function Routines({ exercises, units, rest_seconds }: { exercises: Exerci
             }} />
           </View>
         ))}
-      <Pressable className="py-2" onPress={() => edit({ name: '', items: [] })}>
+      <Pressable className="min-h-[44px] justify-center py-2" onPress={() => edit({ name: '', items: [] })}>
         <Text className="font-semibold" style={{ color: colors.accent }}>+ Create routine</Text>
       </Pressable>
       {editing && <RoutineEditor initial={editing} exercises={exercises} close={saved => {

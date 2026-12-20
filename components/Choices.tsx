@@ -24,13 +24,13 @@ export function Choices<T extends string>({ label, options, value, onSelect, dis
               accessibilityState={{ checked: selected }}
               disabled={disabled}
               onPress={() => onSelect(option)}
-              className="min-h-11 justify-center rounded-xl border px-4"
+              className="min-h-[44px] min-w-[44px] max-w-full items-center justify-center py-2 rounded-xl border px-4"
               style={{
                 backgroundColor: selected ? colors.accent : colors.card,
                 borderColor: selected ? colors.accent : colors.border,
               }}
             >
-              <Text className="font-semibold" style={{ color: selected ? colors.onAccent : colors.text }}>
+              <Text className="text-center font-semibold" style={{ color: selected ? colors.onAccent : colors.text }}>
                 {option}
               </Text>
             </Pressable>

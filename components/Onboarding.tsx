@@ -61,7 +61,7 @@ export function Onboarding({ initial, done }: { initial: SetupProfile; done: () 
     <SafeAreaView style={{ flex:1, backgroundColor:colors.background }}>
       <ScrollView key={step} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="grow px-6 py-5">
-        <View className="w-full max-w-xl flex-1 self-center gap-6">
+        <View className="w-full max-w-xl grow self-center gap-6">
           <View className="flex-row flex-wrap items-center justify-between gap-3">
             <View accessible accessibilityLabel={step < 6 ? 'Step ' + (step+1) + ' of 6' : 'Setup complete'} className="flex-row gap-2">
               {pages.slice(0,6).map((page,i) => (

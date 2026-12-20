@@ -1,3 +1,4 @@
+import { useCompactLayout } from '../lib/useCompactLayout'
 import { RoutineEditor } from './RoutineEditor'
 import { fromWorkout } from '../lib/routines'
 import { useEffect, useMemo, useState } from 'react'
@@ -59,12 +60,13 @@ function UnlockSequence({ badges }: { badges: Badge[] }) {
 
 function Totals({ draft }: { draft: Draft }) {
   const { colors } = useTheme()
+  const compact = useCompactLayout()
   const sets = draft.blocks.flatMap(b => b.sets)
   const totals = { Exercises: draft.blocks.length, Sets: sets.length, Reps: sets.reduce((sum, s) => sum + Number(s.reps), 0) }
   return (
-    <View className="flex-row rounded-2xl border py-5" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
+    <View className={compact ? "gap-4 rounded-2xl border py-5" : "flex-row rounded-2xl border py-5"} style={{ backgroundColor: colors.card, borderColor: colors.border }}>
       {Object.entries(totals).map(([label, value], i) => (
-        <Animated.View key={label} entering={FadeInDown.delay(360 + i * 110)} style={{ flex: 1, paddingHorizontal: 4 }}>
+        <Animated.View key={label} entering={FadeInDown.delay(360 + i * 110)} style={{ flex: compact ? undefined : 1, paddingHorizontal: 4 }}>
           <CountUp value={value} delay={410 + i * 110} />
           <Text className="text-center text-sm" style={{ color: colors.muted }}>{label}</Text>
         </Animated.View>

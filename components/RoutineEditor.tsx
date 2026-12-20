@@ -58,7 +58,7 @@ export function RoutineEditor({ initial, exercises, close }: {
                 {['↑ Up','↓ Down','Remove'].map((label,n) => {
                   const dest = i + (n ? 1 : -1)
                   return (
-                    <Pressable key={label} disabled={n < 2 && !items[dest]} className="py-3 disabled:opacity-30"
+                    <Pressable key={label} disabled={n < 2 && !items[dest]} className="min-h-[44px] min-w-[44px] justify-center py-3 disabled:opacity-30"
                       onPress={() => {
                         const next = items.filter(t => t !== item)
                         if (n < 2) next.splice(dest,0,item)
@@ -78,7 +78,7 @@ export function RoutineEditor({ initial, exercises, close }: {
           }} />}
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           <Action label={busy ? 'Saving…' : 'Save routine'} disabled={busy} onPress={save} />
-          <Pressable className="items-center py-3" disabled={busy} onPress={() => close(false)}>
+          <Pressable className="min-h-[44px] items-center justify-center py-3" disabled={busy} onPress={() => close(false)}>
             <Text style={{ color: colors.muted }}>Cancel</Text>
           </Pressable>
         </ScrollView>

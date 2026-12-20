@@ -21,7 +21,7 @@ function RecordsScreen({ userId }: { userId: string }) {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <View className="px-5 pb-4">
         <Pressable accessibilityRole="button" accessibilityLabel="Back to Stats" onPress={() => router.dismissTo('/stats')}
-          className="min-h-11 flex-row items-center gap-1 self-start">
+          className="min-h-[44px] flex-row items-center gap-1 self-start">
           <Ionicons name="chevron-back" size={20} color={colors.accent} />
           <Text className="text-base font-semibold" style={{ color: colors.accent }}>Stats</Text>
         </Pressable>

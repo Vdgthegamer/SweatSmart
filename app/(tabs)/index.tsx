@@ -44,14 +44,14 @@ function WorkoutHome({ userId }: { userId: string }) {
             <TrainingBanner resume saving={saving} title={draft.type}
               detail={[draft.date, workoutOptions(draft).active?.exercise.name].filter(Boolean).join(' · ')}
               onPress={() => router.push(workoutOptions(draft).active ? '/exercise' : '/workout')} />
-            <Pressable accessibilityRole="button" className="min-h-12 items-center justify-center"
+            <Pressable accessibilityRole="button" className="min-h-[44px] items-center justify-center"
               disabled={saving} onPress={discard}>
               <Text className="font-semibold" style={{ color: colors.error }}>Discard workout</Text>
             </Pressable>
           </View>
         ) : error || (data && !data.exercises.length) ? (
           <Section title="Workout setup">
-            <Text style={{ color: colors.error }}>{error || 'No exercises available. Run 004_workout_logging.sql in the Supabase SQL Editor to add the starter library.'}</Text>
+            <Text style={{ color: colors.error }}>{error || 'The exercise library is empty. Try again after exercises have been added.'}</Text>
             <Action label="Retry" disabled={false} onPress={reload} />
           </Section>
         ) : !data ? (
@@ -62,7 +62,7 @@ function WorkoutHome({ userId }: { userId: string }) {
             <GoalSummary unit={data.units} />
             <Ready key={data.recent.map(w => w.id).join()} userId={userId} exercises={data.exercises} split={data.split_type} />
             <Routines {...data} />
-            <Link href="/history" className="py-2 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
+            <Link href="/history" className="min-h-[44px] py-3 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
             <View className="gap-3">
               <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>
               <View className="rounded-3xl border pl-4 pr-1" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
@@ -95,7 +95,7 @@ function WorkoutHome({ userId }: { userId: string }) {
                           {date.getFullYear() !== new Date().getFullYear() ? date.getFullYear() + ' · ' : ''}
                           {ids.size} {ids.size === 1 ? 'exercise' : 'exercises'} · {summary}
                         </Text>
-                        {!!names && <Text numberOfLines={1} style={{ color: colors.muted }}>{names}</Text>}
+                        {!!names && <Text numberOfLines={2} style={{ color: colors.muted }}>{names}</Text>}
                       </View>
                       <DeleteButton iconOnly label="Delete workout" disabled={deleting}
                         description={`This will delete the ${workout.day_type} workout on ${workout.performed_on} and its ${summary}.

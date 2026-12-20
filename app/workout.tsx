@@ -1,5 +1,5 @@
 import { WorkoutSummary } from '../components/WorkoutSummary'
-import { StorageWarning } from '../components/StorageWarning'
+import { StorageWarning, WorkoutLoading } from '../components/StorageWarning'
 import { Redirect, useRouter } from 'expo-router'
 import { Pressable, ScrollView, Text } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -17,6 +17,7 @@ export default function Workout() {
       <WorkoutSummary draft={saved} />
     </SafeAreaView>
   )
+  if (draft === undefined) return <WorkoutLoading />
   if (!draft) return <Redirect href="/" />
 
   return (
@@ -24,7 +25,7 @@ export default function Workout() {
       <StorageWarning />
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 pb-8">
-        <Pressable accessibilityRole="button" className="self-start py-3" onPress={() => router.back()}>
+        <Pressable accessibilityRole="button" className="min-h-[44px] self-start justify-center py-3" onPress={() => router.back()}>
           <Text className="font-semibold" style={{ color: colors.accent }}>‹ Home</Text>
         </Pressable>
         <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>

@@ -44,7 +44,7 @@ export function WorkoutSetup({ exercises, split_type, units, restSeconds }: Prop
         start({ type, date, exercises: choices, unit: units, restSeconds })
         router.push('/workout')
       }} />
-      <Pressable accessibilityRole="button" className="items-center py-2" onPress={() => setOpen(false)}>
+      <Pressable accessibilityRole="button" className="min-h-[44px] items-center justify-center py-2" onPress={() => setOpen(false)}>
         <Text style={{ color: colors.muted }}>Cancel</Text>
       </Pressable>
     </Section>

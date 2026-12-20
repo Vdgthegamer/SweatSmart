@@ -50,7 +50,7 @@ function StatsDashboard({ userId }: { userId: string }) {
   const exerciseCount = useMemo(() => new Set(training?.lifts.map(lift => lift.exercise_id)).size, [training])
   const streak = useMemo(() => training?.goal
     ? consistency(training.days, today, training.goal).streak : 0, [training, today])
-  const weightSummary = !failed && history && history.bodyweight_kg !== null
+  const weightSummary = failed ? 'History unavailable · Open to retry' : !history ? 'Loading weights…' : history.bodyweight_kg !== null
     ? (history.rows.length ? 'Latest' : 'Profile weight') + ' · ' + displayWeight(history.bodyweight_kg, unit) + ' ' + unit
     : 'Log weight and view trends'
 
@@ -81,6 +81,7 @@ function StatsDashboard({ userId }: { userId: string }) {
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 py-6">
         <DashboardHeader stats />
+        {!training && fallback}
         {training && <TrainingWeek days={training.days} goal={training.goal} today={today} />}
         <View className="rounded-3xl border px-4" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
           <RecordsLink summary={exerciseCount
@@ -142,7 +143,7 @@ function StatsDashboard({ userId }: { userId: string }) {
             )}
           </StatsCard>
         </View>
-        <Link href="/history" className="py-2 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
+        <Link href="/history" className="min-h-[44px] py-3 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
         <GoalSummary unit={history?.units ?? data?.unit} />
       </ScrollView>
     </SafeAreaView>

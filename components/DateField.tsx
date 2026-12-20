@@ -18,7 +18,7 @@ export function DateField({ label, value, onChange, disabled, allowFuture }: Pro
   return (
     <View>
       <Pressable accessibilityRole="button" disabled={disabled} onPress={() => setOpen(!open)}
-        className="flex-row items-center justify-between py-3">
+        className="min-h-[44px] flex-row flex-wrap items-center justify-between gap-2 py-3">
         <Text style={{ color: colors.text }}>{label}</Text>
         <Text className="font-semibold" style={{ color: colors.accent }}>{value} ▾</Text>
       </Pressable>

@@ -77,14 +77,19 @@ export function WorkoutEditor({ draft }: Props) {
         <Action label={'Resume ' + active.exercise.name} disabled={false} onPress={() => router.push('/exercise')} />
       ) : (
         <>
+          {!canFinish && !draft.plan?.length && remaining.length > 0 && (
+            <Text style={{ color:colors.muted }}>Add your first exercise to start logging sets.</Text>
+          )}
           {canFinish && (
             <Section title="Completed exercises">
               {draft.blocks.map(({ exercise, sets }) => (
                 <Pressable key={exercise.id} accessibilityRole="button" disabled={saving}
                   accessibilityLabel={'Edit ' + exercise.name} onPress={() => openExercise(exercise)}
-                  className="flex-row items-center gap-3 py-2">
-                  <Text className="flex-1 font-semibold" style={{ color: colors.text }}>{exercise.name}</Text>
-                  <Text style={{ color: colors.muted }}>{sets.length} {sets.length === 1 ? 'set' : 'sets'}</Text>
+                  className="min-h-[44px] flex-row items-center gap-3 py-2">
+                  <View className="flex-1 gap-1">
+                    <Text className="font-semibold" style={{ color: colors.text }}>{exercise.name}</Text>
+                    <Text style={{ color: colors.muted }}>{sets.length} {sets.length === 1 ? 'set' : 'sets'}</Text>
+                  </View>
                   <Text style={{ color: colors.accent }}>Edit</Text>
                 </Pressable>
               ))}
@@ -94,11 +99,11 @@ export function WorkoutEditor({ draft }: Props) {
             const exercise = remaining.find(e => e.id === t.exercise_id)
             return exercise && (
               <View key={exercise.id} className="flex-row items-center gap-2">
-                <Pressable disabled={saving} className="flex-1 py-2" onPress={() => openExercise(exercise)}>
+                <Pressable disabled={saving} className="min-h-[44px] flex-1 justify-center py-2" onPress={() => openExercise(exercise)}>
                   <Text className="font-bold" style={{ color: colors.accent }}>▶ {exercise.name}</Text>
                   <Text style={{ color: colors.muted }}>{targetText(t)}</Text>
                 </Pressable>
-                <Pressable disabled={saving} className="p-3" onPress={() => skip(exercise.id)}>
+                <Pressable disabled={saving} className="min-h-[44px] justify-center p-3" onPress={() => skip(exercise.id)}>
                   <Text style={{ color: colors.muted }}>Skip</Text>
                 </Pressable>
               </View>
@@ -120,7 +125,7 @@ export function WorkoutEditor({ draft }: Props) {
           )}
         </>
       )}
-      <Pressable accessibilityRole="button" disabled={saving} onPress={discard} className="items-center py-3">
+      <Pressable accessibilityRole="button" disabled={saving} onPress={discard} className="min-h-[44px] items-center justify-center py-3">
         <Text style={{ color: colors.error }}>Discard workout</Text>
       </Pressable>
     </>

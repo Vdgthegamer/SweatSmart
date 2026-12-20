@@ -6,7 +6,7 @@ export function ProgressLink({ id, name, close }: { id: string; name: string; cl
   const router = useRouter()
   const { colors } = useTheme()
   return (
-    <Pressable accessibilityRole="link" className="min-h-11 justify-center" onPress={() => {
+    <Pressable accessibilityRole="link" className="min-h-[44px] justify-center" onPress={() => {
       close?.()
       router.push({ pathname: '/progress', params: { id, name } })
     }}>

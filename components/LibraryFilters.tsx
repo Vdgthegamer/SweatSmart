@@ -1,3 +1,4 @@
+import { useCompactLayout } from '../lib/useCompactLayout'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useMemo, useState } from 'react'
 import { Keyboard, Modal, Pressable, ScrollView, Text, View } from 'react-native'
@@ -36,6 +37,7 @@ export function LibraryFilters({ filters, showMovements = false }: {
   filters: ReturnType<typeof useLibraryFilters>
   showMovements?: boolean
 }) {
+  const compact = useCompactLayout()
   const { colors } = useTheme()
   const { bottom } = useSafeAreaInsets()
   const [open, setOpen] = useState<Selector | null>(null)
@@ -46,18 +48,18 @@ export function LibraryFilters({ filters, showMovements = false }: {
   const active = open && selectors[open]
   return (
     <>
-      <ExerciseFilters search={filters.search} setSearch={filters.setSearch} placeholder="Exercise, muscle or equipment"
+      <ExerciseFilters search={filters.search} setSearch={filters.setSearch} placeholder="Find an exercise"
         options={showMovements ? ['All', 'Push', 'Pull', 'Legs', 'Other'] : []}
         selected={filters.movement} onSelect={filters.setMovement} />
-      <View className="flex-row gap-2">
+      <View className={compact ? "gap-2" : "flex-row gap-2"}>
         {(['Primary muscle', 'Equipment'] as const).map(label => {
           const { value } = selectors[label]
           const filtered = value !== 'All'
           return (
             <Pressable key={label} accessibilityRole="button" accessibilityLabel={label + ', ' + value}
               onPress={() => { Keyboard.dismiss(); setOpen(label) }}
-              className="min-h-11 flex-1 flex-row items-center gap-1 rounded-xl border px-3 py-2"
-              style={{ backgroundColor: colors.card, borderColor: filtered ? colors.accent : colors.border }}>
+              className="min-h-[44px] flex-row items-center gap-1 rounded-xl border px-3 py-2"
+              style={{ flex:compact ? undefined : 1, backgroundColor: colors.card, borderColor: filtered ? colors.accent : colors.border }}>
               <Text className="flex-1 font-semibold" style={{ color: filtered ? colors.accent : colors.text }}>
                 {filtered ? value : label}
               </Text>
@@ -73,8 +75,8 @@ export function LibraryFilters({ filters, showMovements = false }: {
             <View className="rounded-t-3xl px-5 pt-2"
               style={{ maxHeight: '80%', backgroundColor: colors.card, paddingBottom: Math.max(bottom, 16) }}>
               <View className="flex-row items-center justify-between">
-                <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>{open}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel="Close" className="p-3" onPress={() => setOpen(null)}>
+                <Text accessibilityRole="header" className="flex-1 text-xl font-bold" style={{ color: colors.text }}>{open}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel="Close" className="h-[44px] w-[44px] items-center justify-center" onPress={() => setOpen(null)}>
                   <Ionicons name="close" size={22} color={colors.text} />
                 </Pressable>
               </View>
@@ -82,8 +84,8 @@ export function LibraryFilters({ filters, showMovements = false }: {
                 {active.options.map(option => (
                   <Pressable key={option} accessibilityRole="radio" accessibilityState={{ checked: active.value === option }}
                     onPress={() => { active.select(option); setOpen(null) }}
-                    className="min-h-12 flex-row items-center justify-between border-b" style={{ borderColor: colors.border }}>
-                    <Text className="text-base" style={{ color: colors.text }}>{option}</Text>
+                    className="min-h-[44px] flex-row items-center justify-between border-b" style={{ borderColor: colors.border }}>
+                    <Text className="flex-1 text-base" style={{ color: colors.text }}>{option}</Text>
                     {active.value === option && <Ionicons name="checkmark-circle" size={21} color={colors.accent} />}
                   </Pressable>
                 ))}

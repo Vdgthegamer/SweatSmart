@@ -1,6 +1,8 @@
+import { useCompactLayout } from '../lib/useCompactLayout'
+import { Toggle } from './Toggle'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { type ComponentProps, type ReactNode } from 'react'
-import { StyleSheet, Switch, Text, useWindowDimensions, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { useTheme } from '../lib/theme'
 
 export function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -40,8 +42,7 @@ export function SettingRow({ icon, label, divider, children }: {
   icon: SettingIcon; label: string; divider?: boolean; children: ReactNode
 }) {
   const { colors } = useTheme()
-  const { width, fontScale } = useWindowDimensions()
-  const stacked = width / fontScale < 350
+  const stacked = useCompactLayout()
   return (
     <View className="mx-4 min-h-14 flex-row items-center gap-3 py-2.5"
       style={{ borderTopWidth: divider ? StyleSheet.hairlineWidth : 0, borderColor: colors.border }}>
@@ -58,12 +59,11 @@ export function SettingRow({ icon, label, divider, children }: {
 }
 
 export function Appearance({ disabled }: { disabled: boolean }) {
-  const { colors, dark, toggle } = useTheme()
+  const { dark, toggle } = useTheme()
   return (
     <SettingsGroup title="Appearance">
       <SettingRow icon={dark ? 'moon-outline' : 'sunny-outline'} label="Dark mode">
-        <Switch accessibilityLabel="Dark mode" value={dark} onValueChange={toggle} disabled={disabled}
-          trackColor={{ false: colors.border, true: colors.accent }} thumbColor={colors.onAccent} />
+        <Toggle label="Dark mode" value={dark} onChange={toggle} disabled={disabled} />
       </SettingRow>
     </SettingsGroup>
   )

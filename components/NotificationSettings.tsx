@@ -1,6 +1,7 @@
+import { Toggle } from './Toggle'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { useState } from 'react'
-import { ActivityIndicator, Linking, Platform, Pressable, Switch, Text, View } from 'react-native'
+import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from 'react-native'
 import { useNotifications } from '../lib/notifications'
 import { weekdays } from '../lib/reminders'
 import { useTheme } from '../lib/theme'
@@ -24,11 +25,10 @@ export function NotificationSettings() {
           time.setHours(Math.floor(p[field]/60),p[field]%60,0,0)
           return (
             <View key={key} className="py-2">
-              <View className="min-h-12 flex-row items-center gap-2">
+              <View className="min-h-[44px] flex-row items-center gap-2">
                 <Text className="flex-1 text-base font-semibold" style={{ color:colors.text }}>{labels[key]}</Text>
-                <Switch accessibilityLabel={labels[key]} disabled={busy} value={p[key]}
-                  trackColor={{true:colors.accent,false:colors.border}}
-                  onValueChange={value => { set(undefined); void change({...p,[key]:value},value) }} />
+                <Toggle label={labels[key]} disabled={busy} value={p[key]}
+                  onChange={value => { set(undefined); void change({...p,[key]:value},value) }} />
               </View>
               {p[key] && key !== 'rest' && <>
                 {key !== 'summary' && (
@@ -38,7 +38,7 @@ export function NotificationSettings() {
                       return (
                         <Pressable key={label} accessibilityRole="button" accessibilityState={{selected}}
                           disabled={busy || (key === 'workout' && selected && p.days.length === 1)}
-                          className="min-h-11 justify-center rounded-xl px-3"
+                          className="min-h-[44px] min-w-[44px] items-center justify-center rounded-xl px-3"
                           style={{ backgroundColor:selected ? colors.accent : colors.background }}
                           onPress={() => void change(key === 'goal' ? {...p,evening:i}
                             : {...p,days:selected ? p.days.filter(d=>d!==i) : [...p.days,i]})}>
@@ -48,7 +48,7 @@ export function NotificationSettings() {
                     })}
                   </View>
                 )}
-                <Pressable disabled={busy} className="py-3" onPress={() => set(open === field ? undefined : field)}>
+                <Pressable disabled={busy} className="min-h-[44px] justify-center py-3" onPress={() => set(open === field ? undefined : field)}>
                   <Text style={{ color:colors.accent }}>Time · {time.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })} ▾</Text>
                 </Pressable>
                 {open === field && <DateTimePicker mode="time" value={time} themeVariant={dark ? 'dark':'light'}
@@ -63,8 +63,8 @@ export function NotificationSettings() {
         })}
         {!!error && <View>
           <Text accessibilityRole="alert" style={{ color:colors.error }}>{error}</Text>
-          <Pressable disabled={busy} className="py-3" onPress={retry}><Text style={{ color:colors.accent }}>Retry</Text></Pressable>
-          <Pressable className="py-3" onPress={() => Linking.openSettings()}><Text style={{ color:colors.accent }}>Open phone settings</Text></Pressable>
+          <Pressable disabled={busy} className="min-h-[44px] justify-center py-3" onPress={retry}><Text style={{ color:colors.accent }}>Retry</Text></Pressable>
+          <Pressable className="min-h-[44px] justify-center py-3" onPress={() => Linking.openSettings()}><Text style={{ color:colors.accent }}>Open phone settings</Text></Pressable>
         </View>}
       </View>
     </SettingsGroup>

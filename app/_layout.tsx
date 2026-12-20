@@ -54,7 +54,7 @@ function Destination({ session }: { session: Session | null }) {
     return (
       <View style={{ backgroundColor: colors.background }} className="flex-1 items-center justify-center px-7">
         <Text className="text-center text-base" style={{ color: colors.text }}>
-            Set the Supabase URL and public key in .env using .env.example, then restart Expo.
+          Set the Supabase URL and public key in .env using .env.example, then restart Expo.
         </Text>
       </View>
     )

@@ -13,7 +13,7 @@ export function DetailScreen({ title, failed, retry, loading, children }: {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 px-5 pb-8">
-        <Pressable className="py-3" onPress={() => router.canGoBack() ? router.back() : router.replace('/')}>
+        <Pressable accessibilityRole="button" className="min-h-[44px] justify-center py-3" onPress={() => router.canGoBack() ? router.back() : router.replace('/')}>
           <Text className="font-semibold" style={{ color: colors.accent }}>‹ Back</Text>
         </Pressable>
         <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>{title}</Text>

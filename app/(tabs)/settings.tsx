@@ -98,7 +98,7 @@ function SettingsForm({ userId }: { userId: string }) {
             </View>
           ) : (
             <Pressable accessibilityRole="button" disabled={busy} onPress={() => form.edit({})}
-              className="min-h-12 flex-row items-center justify-center gap-2 rounded-xl border p-3 active:opacity-60"
+              className="min-h-[44px] flex-row items-center justify-center gap-2 rounded-xl border p-3 active:opacity-60"
               style={{ borderColor: colors.accent, backgroundColor: colors.accent + '0D' }}>
               <Ionicons name="create-outline" size={20} color={colors.accent} />
               <Text className="text-base font-semibold" style={{ color: colors.accent }}>Edit</Text>

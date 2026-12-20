@@ -1,3 +1,4 @@
+import { useCompactLayout } from '../lib/useCompactLayout'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, View } from 'react-native'
 import type { Badge } from '../lib/achievements'
@@ -6,13 +7,14 @@ import { useTheme } from '../lib/theme'
 import { AchievementBadge } from './AchievementBadge'
 
 export function BadgeCard({ badge }: { badge: Badge }) {
+  const compact = useCompactLayout()
   const { colors } = useTheme()
   const { title, description, earned, metric, progress, target } = badge
   return (
-    <View className="flex-row items-center gap-2 rounded-2xl border py-4 pl-2 pr-4"
+    <View className={compact ? "gap-3 rounded-2xl border p-4" : "flex-row items-center gap-2 rounded-2xl border py-4 pl-2 pr-4"}
       style={{ backgroundColor: colors.card, borderColor: colors.border }}>
       <AchievementBadge metric={metric} tier={badge.tier} earned={earned} />
-      <View className="flex-1 gap-1">
+      <View className={compact ? "gap-1" : "flex-1 gap-1"}>
         <Text className="text-xs font-bold uppercase tracking-wider" style={{ color: colors.muted }}>
           {badge.tier} · {metric === 'weeks' ? 'Weekly streak' : metric}
         </Text>

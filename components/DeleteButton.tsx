@@ -24,7 +24,7 @@ export function DeleteButton({ label, description, disabled, onConfirm, iconOnly
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label + '. ' + description}
       disabled={disabled} onPress={confirm}
-      className="min-h-12 min-w-12 flex-row items-center justify-center gap-2 disabled:opacity-40">
+      className="min-h-[44px] min-w-[44px] flex-row items-center justify-center gap-2 disabled:opacity-40">
       <Ionicons name="trash-outline" size={20} color={colors.error} />
       {!iconOnly && <Text className="font-semibold" style={{ color: colors.error }}>{label}</Text>}
     </Pressable>

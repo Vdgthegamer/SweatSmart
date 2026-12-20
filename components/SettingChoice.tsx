@@ -51,7 +51,7 @@ export function SettingChoice<T extends string | number>({
               <View className="mb-3 flex-row items-center justify-between gap-3">
                 <Text accessibilityRole="header" className="flex-1 text-xl font-bold" style={{ color: colors.text }}>{label}</Text>
                 <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close}
-                  className="h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: colors.background }}>
+                  className="h-[44px] w-[44px] items-center justify-center rounded-full" style={{ backgroundColor: colors.background }}>
                   <Ionicons name="close" size={23} color={colors.muted} />
                 </Pressable>
               </View>
@@ -61,7 +61,7 @@ export function SettingChoice<T extends string | number>({
                   return (
                     <Pressable key={option} accessibilityRole="radio" accessibilityState={{ checked: selected }}
                       onPress={() => { onSelect(option); close() }}
-                      className="min-h-12 flex-row items-center gap-3 rounded-xl px-4 py-3 active:opacity-60"
+                      className="min-h-[44px] flex-row items-center gap-3 rounded-xl px-4 py-3 active:opacity-60"
                       style={{ backgroundColor: selected ? colors.accent + '18' : colors.card }}>
                       <Text className="flex-1 text-base font-medium" style={{ color: selected ? colors.accent : colors.text }}>
                         {format(option)}

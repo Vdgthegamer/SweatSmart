@@ -29,7 +29,7 @@ export function ExerciseGuide({ exercise, onClose }: Props) {
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-        <Pressable onPress={onClose} accessibilityRole="button" className="flex-row items-center gap-1 px-4 py-3">
+        <Pressable onPress={onClose} accessibilityRole="button" className="min-h-[44px] flex-row items-center gap-1 px-4 py-3">
           <Ionicons name="chevron-back" size={20} color={colors.accent} />
           <Text className="text-base font-semibold" style={{ color: colors.accent }}>Learn</Text>
         </Pressable>
@@ -61,7 +61,7 @@ export function ExerciseGuide({ exercise, onClose }: Props) {
             <Pressable accessibilityRole="link" onPress={openDemo}
               className="flex-row items-center justify-center gap-2 rounded-xl p-4" style={{ backgroundColor: colors.accent }}>
               <Ionicons name="play-circle-outline" size={22} color={colors.onAccent} />
-              <Text className="font-bold" style={{ color: colors.onAccent }}>{demo.label}</Text>
+              <Text className="shrink text-center font-bold" style={{ color: colors.onAccent }}>{demo.label}</Text>
             </Pressable>
           </Section>
         </ScrollView>
