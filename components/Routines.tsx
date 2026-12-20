@@ -44,7 +44,8 @@ export function Routines({ exercises, units, rest_seconds, split_type, display_n
         ))}
       </View>
       {tab === 'For you'
-        ? <SuggestedRoutines key={split_type} split={split_type} exercises={exercises} onStart={launch} />
+        ? <SuggestedRoutines key={split_type} split={split_type} exercises={exercises} onStart={launch}
+            onSaved={() => select('My routines')} />
         : <SavedRoutines exercises={exercises} onStart={launch} />}
     </Section>
   )

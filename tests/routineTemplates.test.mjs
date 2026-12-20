@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { routineIntro, suggestedRoutines } from '../lib/routineTemplates.ts'
+import { copyTemplate, routineIntro, suggestedRoutines } from '../lib/routineTemplates.ts'
 import { validTarget } from '../lib/routines.ts'
 import { matchesDay, splitDays } from '../lib/workout.ts'
 import { begin, restore } from '../lib/workoutSession.ts'
@@ -62,4 +62,16 @@ test('the workout introduction uses the chosen name and a cue for that plan, or 
   assert.equal(routineIntro(push, '  Alex  '), 'Let’s go, Alex! ' + push.cue)
   assert.notEqual(routineIntro(push, 'Alex'), routineIntro(pull, 'Alex'))
   assert.equal(routineIntro(push, null), 'Let’s go! ' + push.cue)
+})
+
+test('customizing a template creates an independent personal routine without an update ID', () => {
+  const [push] = suggestedRoutines('Push/Pull/Legs', exercises)
+  const original = structuredClone(push)
+  const copy = copyTemplate(push)
+  assert.deepEqual(copy, { name: 'My Push', items: push.items })
+  copy.items[0].target_sets = 5
+  copy.items.reverse()
+  copy.items.pop()
+  assert.deepEqual(push, original)
+  assert.deepEqual(copyTemplate(push).items, original.items)
 })

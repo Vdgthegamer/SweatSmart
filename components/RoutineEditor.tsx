@@ -9,8 +9,8 @@ import { Action } from './Action'
 import { ExercisePicker } from './ExercisePicker'
 import { FormInput } from './FormInput'
 
-export function RoutineEditor({ initial, exercises, close }: {
-  initial: Routine; exercises: Exercise[]; close: (saved: boolean) => void
+export function RoutineEditor({ initial, exercises, copying = false, close }: {
+  initial: Routine; copying?: boolean; exercises: Exercise[]; close: (saved: boolean) => void
 }) {
   const { client } = useAuth()
   const { colors } = useTheme()
@@ -27,7 +27,7 @@ export function RoutineEditor({ initial, exercises, close }: {
     }
     wait(true)
     try {
-      const { error } = await client.rpc('save_routine', { rid: initial.id ?? null, title: name, items })
+      const { error } = await client.rpc('save_routine', { rid: copying ? null : initial.id ?? null, title: name.trim(), items })
       if (error) throw error
       close(true)
     } catch {
@@ -39,7 +39,8 @@ export function RoutineEditor({ initial, exercises, close }: {
     <Modal animationType="slide" onRequestClose={() => { if (!busy) close(false) }}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerClassName="p-5 gap-4">
-          <Text className="text-2xl font-bold" style={{ color: colors.text }}>{initial.id ? 'Edit' : 'New'} routine</Text>
+          <Text className="text-2xl font-bold" style={{ color: colors.text }}>{copying ? 'Customize a copy' : initial.id ? 'Edit routine' : 'New routine'}</Text>
+          {copying && <Text style={{ color: colors.muted }}>Your changes will be saved in My routines. The original stays unchanged.</Text>}
           <FormInput label="Routine name" maxLength={80} value={name} onChangeText={rename} />
           {!items.length && <Text style={{ color: colors.muted }}>Add your first exercise to set targets.</Text>}
           {items.map((item,i) => (
@@ -77,7 +78,7 @@ export function RoutineEditor({ initial, exercises, close }: {
             pick(false)
           }} />}
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
-          <Action label={busy ? 'Saving…' : 'Save routine'} disabled={busy} onPress={save} />
+          <Action label={busy ? 'Saving…' : copying ? 'Save to My routines' : 'Save routine'} disabled={busy} onPress={save} />
           <Pressable className="min-h-[44px] items-center justify-center py-3" disabled={busy} onPress={() => close(false)}>
             <Text style={{ color: colors.muted }}>Cancel</Text>
           </Pressable>

@@ -122,3 +122,7 @@ export function routineIntro(routine: SuggestedRoutine, displayName: string | nu
   const name = cleanName(displayName)
   return (name ? `Let’s go, ${name}! ` : 'Let’s go! ') + routine.cue
 }
+
+export function copyTemplate(template: SuggestedRoutine): Routine {
+  return { name: 'My ' + template.name, items: template.items.map(item => ({ ...item })) }
+}
