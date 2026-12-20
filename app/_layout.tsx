@@ -1,21 +1,25 @@
+import * as SplashScreen from 'expo-splash-screen'
+import { Launch } from '../components/Launch'
 import { SetupGate } from '../components/SetupGate'
 import { NotificationProvider } from '../lib/notifications'
 import { GoalProvider } from '../lib/goalState'
 import '../global.css'
 import { Stack } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, AppState, Text, View } from 'react-native'
+import { AppState, Text, View } from 'react-native'
 import type { Session } from '@supabase/supabase-js'
 import { AuthContext, client } from '../lib/auth'
 import { WorkoutProvider } from '../lib/activeWorkout'
 import { AppTheme, useTheme } from '../lib/theme'
+
+// Register before React renders, including on cold starts from a deep link.
+void SplashScreen.preventAutoHideAsync().catch(() => {})
 
 export default function RootLayout() {
   return <AppTheme><Routes /></AppTheme>
 }
 
 function Routes() {
-  const { colors } = useTheme()
   // Wait for INITIAL_SESSION before deciding which screens are available.
   const [session, setSession] = useState<Session | null>()
 
@@ -36,14 +40,22 @@ function Routes() {
     }
   }, [])
 
-  if (!client || session === undefined) {
+  if (client && session === undefined) return null
+  return (
+    <Launch>
+      <Destination session={session ?? null} />
+    </Launch>
+  )
+}
+
+function Destination({ session }: { session: Session | null }) {
+  const { colors } = useTheme()
+  if (!client) {
     return (
       <View style={{ backgroundColor: colors.background }} className="flex-1 items-center justify-center px-7">
-        {!client ? (
-          <Text className="text-center text-base" style={{ color: colors.text }}>
+        <Text className="text-center text-base" style={{ color: colors.text }}>
             Set the Supabase URL and public key in .env using .env.example, then restart Expo.
-          </Text>
-        ) : <ActivityIndicator color={colors.accent} accessibilityLabel="Restoring session" />}
+        </Text>
       </View>
     )
   }
@@ -51,28 +63,28 @@ function Routes() {
   return (
     <AuthContext.Provider value={{ client, session }}>
       <SetupGate key={session?.user.id}>
-      <WorkoutProvider key={session?.user.id}>
-        <NotificationProvider>
-          <GoalProvider>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Protected guard={!!session}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="history" />
-                <Stack.Screen name="records" />
-                <Stack.Screen name="progress" />
-                <Stack.Screen name="goals" />
-                <Stack.Screen name="recovery" />
-                <Stack.Screen name="workout" />
-                <Stack.Screen name="exercise" />
-                <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: 'fade' }} />
-              </Stack.Protected>
-              <Stack.Protected guard={!session}>
-                <Stack.Screen name="login" />
-              </Stack.Protected>
-            </Stack>
-          </GoalProvider>
-        </NotificationProvider>
-      </WorkoutProvider>
+        <WorkoutProvider key={session?.user.id}>
+          <NotificationProvider>
+            <GoalProvider>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Protected guard={!!session}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="history" />
+                  <Stack.Screen name="records" />
+                  <Stack.Screen name="progress" />
+                  <Stack.Screen name="goals" />
+                  <Stack.Screen name="recovery" />
+                  <Stack.Screen name="workout" />
+                  <Stack.Screen name="exercise" />
+                  <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: 'fade' }} />
+                </Stack.Protected>
+                <Stack.Protected guard={!session}>
+                  <Stack.Screen name="login" />
+                </Stack.Protected>
+              </Stack>
+            </GoalProvider>
+          </NotificationProvider>
+        </WorkoutProvider>
       </SetupGate>
     </AuthContext.Provider>
   )

@@ -4,7 +4,14 @@
     "slug": "sweatsmart",
     "scheme": "sweatsmart",
     "version": "1.0.0",
-    "plugins": ["expo-router", "expo-secure-store", "expo-notifications"],
+    "plugins": ["expo-router", "expo-secure-store", "expo-notifications",
+      ["expo-splash-screen", {
+        "image": "./assets/splash-icon.png",
+        "imageWidth": 160,
+        "resizeMode": "contain",
+        "backgroundColor": "#06372F"
+      }]
+    ],
     "userInterfaceStyle": "automatic"
   }
 }
