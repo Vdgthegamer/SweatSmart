@@ -1,3 +1,4 @@
+import { GoalSummary } from '../../components/GoalSummary'
 import { Routines } from '../../components/Routines'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { DashboardHeader } from '../../components/DashboardHeader'
@@ -57,6 +58,7 @@ function WorkoutHome({ userId }: { userId: string }) {
         ) : (
           <>
             <WorkoutSetup restSeconds={data.rest_seconds} key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
+            <GoalSummary unit={data.units} />
             <Routines {...data} />
             <View className="gap-3">
               <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>

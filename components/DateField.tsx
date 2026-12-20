@@ -9,9 +9,10 @@ type Props = {
   value: string
   onChange: (key: string) => void
   disabled?: boolean
+  allowFuture?: boolean
 }
 
-export function DateField({ label, value, onChange, disabled }: Props) {
+export function DateField({ label, value, onChange, disabled, allowFuture }: Props) {
   const [open, setOpen] = useState(false)
   const { colors, dark } = useTheme()
   return (
@@ -27,7 +28,7 @@ export function DateField({ label, value, onChange, disabled }: Props) {
           themeVariant={dark ? 'dark' : 'light'}
           display={Platform.OS === 'ios' ? 'inline' : 'default'}
           value={localDate(value)}
-          maximumDate={localDate(dayKey(new Date()))}
+          maximumDate={allowFuture ? undefined : localDate(dayKey(new Date()))}
           onDismiss={() => setOpen(false)}
           onValueChange={(_, date) => {
             setOpen(false)

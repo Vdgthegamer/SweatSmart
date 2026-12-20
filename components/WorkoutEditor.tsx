@@ -1,3 +1,4 @@
+import { useGoals } from '../lib/goalState'
 import { targetText, type Target } from '../lib/routines'
 import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
@@ -13,6 +14,7 @@ import { ExercisePicker } from './ExercisePicker'
 type Props = { draft: Draft & { exercises: Exercise[]; plan?: Target[] } }
 
 export function WorkoutEditor({ draft }: Props) {
+  const goals = useGoals()
   const { client } = useAuth()
   const { colors } = useTheme()
   const { skip, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
@@ -55,6 +57,7 @@ export function WorkoutEditor({ draft }: Props) {
         return
       }
       if (error || data !== draft.id) throw new Error()
+      void goals.reload(true)
       onExit(draft.type + ' saved · ' + count + (count === 1 ? ' set' : ' sets'))
     } catch {
       setError('Could not confirm the save. Check your connection and tap Finish workout again.')

@@ -1,3 +1,4 @@
+import { useGoals } from '../lib/goalState'
 import { useCallback, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
 import { useAuth } from './auth'
@@ -7,6 +8,7 @@ import type { Unit } from './weight'
 type History = { units: Unit; bodyweight_kg: number | null; rows: Measurement[] }
 
 export function useWeights(userId: string) {
+  const goals = useGoals()
   const { client } = useAuth()
   const [history, setHistory] = useState<History | null>(null)
   const [failed, setFailed] = useState(false)
@@ -50,6 +52,7 @@ export function useWeights(userId: string) {
       const { error } = await client.from('bodyweight_logs')
         .upsert({ ...row, user_id: userId }, { onConflict: 'user_id,measured_on' })
       if (error) throw error
+      void goals.reload(true)
       setHistory(current => {
         if (!current) return null
         const rows = current.rows.filter(r => r.measured_on !== row.measured_on)
@@ -69,6 +72,7 @@ export function useWeights(userId: string) {
         .eq('user_id', userId).eq('measured_on', row.measured_on)
         .eq('weight_kg', row.weight_kg).select('measured_on').single()
       if (error) throw error
+      void goals.reload()
       setHistory(current => {
         if (!current) return null
         const rows = current.rows.filter(r => r.measured_on !== row.measured_on)

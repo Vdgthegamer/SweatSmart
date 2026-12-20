@@ -1,3 +1,4 @@
+import { GoalSummary } from '../../components/GoalSummary'
 import { DashboardHeader } from '../../components/DashboardHeader'
 import { TrainingWeek } from '../../components/TrainingWeek'
 import { consistency } from '../../lib/consistency'
@@ -140,6 +141,7 @@ function StatsDashboard({ userId }: { userId: string }) {
             )}
           </StatsCard>
         </View>
+        <GoalSummary unit={history?.units ?? data?.unit} />
       </ScrollView>
     </SafeAreaView>
   )

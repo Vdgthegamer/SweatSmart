@@ -1,3 +1,4 @@
+import { useGoals } from '../lib/goalState'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { useAuth } from './auth'
@@ -8,6 +9,7 @@ type Recent = { id: string; day_type: string; performed_on: string; sets: { exer
 type HomeData = { rest_seconds: number; exercises: Exercise[]; recent: Recent[]; units: Unit; split_type: string | null }
 
 export function useWorkoutHome(userId: string) {
+  const goals = useGoals()
   const { client } = useAuth()
   const [data, setData] = useState<HomeData>()
   const [error, setError] = useState('')
@@ -43,6 +45,7 @@ export function useWorkoutHome(userId: string) {
       const { error } = await client.from('workouts').delete()
         .eq('user_id', userId).eq('id', id).select('id').single()
       if (error) throw error
+      void goals.reload(true)
       setData(current => current && { ...current, recent: current.recent.filter(w => w.id !== id) })
       setAttempt(n => n + 1)
     } finally {

@@ -1,3 +1,4 @@
+import { GoalProvider } from '../lib/goalState'
 import '../global.css'
 import { Stack } from 'expo-router'
 import { useEffect, useState } from 'react'
@@ -48,11 +49,13 @@ function Routes() {
   return (
     <AuthContext.Provider value={{ client, session }}>
       <WorkoutProvider key={session?.user.id}>
+        <GoalProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={!!session}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="records" />
             <Stack.Screen name="progress" />
+            <Stack.Screen name="goals" />
             <Stack.Screen name="workout" />
             <Stack.Screen name="exercise" />
             <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: 'fade' }} />
@@ -61,6 +64,7 @@ function Routes() {
             <Stack.Screen name="login" />
           </Stack.Protected>
         </Stack>
+        </GoalProvider>
       </WorkoutProvider>
     </AuthContext.Provider>
   )
