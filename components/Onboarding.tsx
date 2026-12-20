@@ -1,3 +1,4 @@
+import { Birthday } from './Birthday'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
 import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native'
@@ -45,7 +46,7 @@ export function Onboarding({ initial, done }: { initial: SetupProfile; done: () 
     try {
       const { error } = await client.rpc('save_onboarding', {
         p_step:step, p_next:result.next, p_day:dayKey(new Date()),
-        p_value:{ display_name:result.profile.display_name, units:profile.units, sex:profile.sex, kg:result.profile.bodyweight_kg,
+        p_value:{ birthday:profile.birthday, display_name:result.profile.display_name, units:profile.units, sex:profile.sex, kg:result.profile.bodyweight_kg,
           split:profile.split_type, goal:profile.weekly_goal },
       })
       if (error) throw error
@@ -82,6 +83,7 @@ export function Onboarding({ initial, done }: { initial: SetupProfile; done: () 
             <Text className="text-base leading-6" style={{ color:colors.muted }}>{intro}</Text>
             {step === 0 && <NameInput label="What should we call you?" disabled={busy}
               value={text ?? profile.display_name} onChange={change} />}
+            {step === 0 && <Birthday value={profile.birthday} disabled={busy} onChange={birthday => set({ ...profile, birthday })} />}
             {step === 1 && <Choices label="Weight unit" options={['kg','lb'] as const} value={profile.units}
               disabled={busy} onSelect={units => set({ ...profile, units })} />}
             {step === 2 && <>

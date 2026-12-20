@@ -1,3 +1,4 @@
+import { Birthday } from '../../components/Birthday'
 import { Link } from 'expo-router'
 import { legal } from '../../lib/legal'
 import { DeleteAccount } from '../../components/DeleteAccount'
@@ -67,6 +68,13 @@ function SettingsForm({ userId }: { userId: string }) {
                     <Text className="shrink text-right font-semibold" style={{ color: colors.muted }}>
                       {profile.display_name ?? 'Not set'}
                     </Text>
+                  </SettingRow>
+                )}
+                {form.editing ? (
+                  <View className="px-4"><Birthday value={profile.birthday} disabled={busy} onChange={birthday => form.edit({ birthday })} /></View>
+                ) : (
+                  <SettingRow divider icon="gift-outline" label="Birthday">
+                    <Text className="shrink font-semibold" style={{ color: colors.muted }}>{profile.birthday ?? 'Not set'}</Text>
                   </SettingRow>
                 )}
                 <SettingChoice {...controls} divider icon="person-outline" label="Sex" value={profile.sex}

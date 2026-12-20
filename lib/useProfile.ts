@@ -6,6 +6,7 @@ import { useAuth } from './auth'
 import type { Unit } from './weight'
 
 type Profile = {
+  birthday: string | null
   display_name: string | null
   weekly_goal: number | null
   rest_seconds: number
@@ -13,7 +14,7 @@ type Profile = {
   sex: string | null
   split_type: string | null
 }
-const fields = 'display_name, units, sex, split_type, rest_seconds, weekly_goal'
+const fields = 'birthday, display_name, units, sex, split_type, rest_seconds, weekly_goal'
 
 export function useProfile(userId: string) {
   const notifications = useNotifications()

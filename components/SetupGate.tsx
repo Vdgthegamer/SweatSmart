@@ -29,7 +29,7 @@ export function SetupGate({ children }: { children: ReactNode }) {
           return
         }
         const { data, error } = await client.from('profiles')
-          .select('onboarding_completed,onboarding_step,display_name,units,sex,bodyweight_kg,split_type,weekly_goal')
+          .select('onboarding_completed,onboarding_step,birthday,display_name,units,sex,bodyweight_kg,split_type,weekly_goal')
           .eq('id',id).abortSignal(signal).single<SetupProfile>()
         if (signal.aborted) return
         if (error) throw error

@@ -7,8 +7,9 @@ import { badgeColors, useTheme } from '../lib/theme'
 
 export function BadgeReveal({ badge }: { badge: Badge }) {
   const { colors } = useTheme()
-  const gold = badge.tier === 'Gold'
-  const silver = badge.tier === 'Silver'
+  const legendary = badge.tier === 'Legendary'
+  const gold = badge.tier === 'Gold' || legendary
+  const silver = badge.tier === 'Silver' || badge.tier === 'Diamond'
   const spin = useProgress(480)
   const unfold = useProgress(400, 220)
   const crown = useProgress(320, 610)
@@ -28,9 +29,10 @@ export function BadgeReveal({ badge }: { badge: Badge }) {
   return (
     <View className="w-full items-center gap-2">
       <View className="h-48 w-full items-center justify-center">
+        {legendary && <Burst kind="confetti" delay={250} />}
         {!silver && <Burst kind={gold ? 'rays' : 'sparkles'} delay={gold ? 490 : 100} />}
         <Animated.View entering={ZoomIn.springify().damping(gold ? 8 : 12)}>
-          <Animated.View style={silver ? turn : undefined}>
+          <Animated.View style={silver || legendary ? turn : undefined}>
             {gold && <Animated.View style={[StyleSheet.absoluteFill, wings]}>
               <AchievementBadge {...badge} size={150} layer="wings" />
             </Animated.View>}

@@ -3,7 +3,7 @@ export type Lift = {
   weight_kg: number
   reps: number
   workouts: { performed_on: string }
-  exercises: { name: string; primary_muscle: string; secondary_muscles: string[] }
+  exercises: { movement_type?: string; name: string; primary_muscle: string; secondary_muscles: string[] }
 }
 
 export const aliases = {

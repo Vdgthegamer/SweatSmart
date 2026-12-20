@@ -1,20 +1,21 @@
+import type { WorkoutSession } from '../lib/workoutSession'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useNotifications } from '../lib/notifications'
 import { duration } from '../lib/history'
 import { useGoals } from '../lib/goalState'
-import { targetText, type Target } from '../lib/routines'
+import { targetText } from '../lib/routines'
 import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
 import { Keyboard, Pressable, Text, View } from 'react-native'
 import { useAuth } from '../lib/auth'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
-import { firstSet, workoutOptions, workoutPayload, type Draft, type Exercise } from '../lib/workout'
+import { firstSet, workoutOptions, workoutPayload, type Exercise } from '../lib/workout'
 import { Action } from './Action'
 import { Section } from './Section'
 import { ExercisePicker } from './ExercisePicker'
 
-type Props = { draft: Draft & { exercises: Exercise[]; beganAt?: number; plan?: Target[] } }
+type Props = { draft: WorkoutSession }
 
 export function WorkoutEditor({ draft }: Props) {
   const notifications = useNotifications()
@@ -51,18 +52,23 @@ export function WorkoutEditor({ draft }: Props) {
     setSaving(true)
     setError('')
     try {
-      const { data, error } = await client.rpc('log_timed_workout', { ...result.payload, seconds:duration(draft.beganAt,Date.now()) })
+      const now = new Date()
+      const { data, error } = await client.rpc('log_badge_workout', {
+        ...result.payload, seconds: duration(draft.beganAt, now.getTime()),
+        local_minute: now.getHours() * 60 + now.getMinutes(),
+        source_id: draft.routineId ?? null, source_template: draft.template ?? null,
+      })
       if (error?.code === 'PT409') {
         setError('This workout was already saved with different details. Your latest changes were not saved.')
         return
       }
       if (error?.code === 'PGRST202') {
-        setError('Workout logging needs the 012_workout_duration.sql migration in Supabase.')
+        setError('Workout logging needs the 018_achievements.sql migration in Supabase.')
         return
       }
       if (error || data !== draft.id) throw new Error()
       notifications.refresh()
-      void goals.reload(true)
+      await goals.reload(true)
       onExit(draft.type + ' saved · ' + count + (count === 1 ? ' set' : ' sets'))
     } catch {
       setError('Could not confirm the save. Check your connection and tap Finish workout again.')

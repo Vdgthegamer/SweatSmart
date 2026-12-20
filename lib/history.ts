@@ -2,7 +2,7 @@ import type { LoggedLift } from './progression.ts'
 import { scores } from './highlights.ts'
 import type { Unit } from './weight.ts'
 
-export type WorkoutRow = { id: string; day_type: string; performed_on: string; duration_seconds: number | null }
+export type WorkoutRow = { finish_minute?: number | null; scheduled_days?: number[] | null; id: string; day_type: string; performed_on: string; duration_seconds: number | null }
 
 export function duration(start: number | undefined, now: number) {
   return start === undefined ? null : Math.max(0,Math.floor((now-start)/1000))

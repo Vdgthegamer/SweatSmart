@@ -76,11 +76,19 @@ export const heat = ['#2667DB', '#359AE7', '#38C4CA', '#F4D154', '#FB913D', '#F4
 export const badgeColors = {
   ink: '#111B33', shine: '#FFFFFF',
   metals: {
+    Legendary: ['#FFF1AE','#FF91E7','#7024C9'],
+    Diamond: ['#FFFFFF','#85EBFF','#3772EB'],
     Bronze: ['#FFE2B8', '#ED9458', '#944526'],
     Silver: ['#FFFFFF', '#C7DDF7', '#6380AA'],
     Gold: ['#FFF9B0', '#FFC636', '#BB6408'],
   },
   enamel: {
+    giant: ['#97B8D6','#26354F'], phoenix: ['#FFAA3C','#BE182D'],
+    records: ['#AE69F4','#442199'], sun: ['#FFB838','#E65614'],
+    owl: ['#6978FF','#131D60'], legs: ['#F87C5A','#812030'],
+    explorer: ['#42DEC0','#045D62'], goals: ['#FF6257','#950839'],
+    schedule: ['#36C6FF','#2040A3'], months: ['#85FBFD','#3A5DF6'],
+    secret: ['#C66DFE','#401467'],
     workouts: ['#28ECD2', '#00575D'],
     sets: ['#6CCFFF', '#1938AC'],
     exercises: ['#D692FF', '#5620A8'],

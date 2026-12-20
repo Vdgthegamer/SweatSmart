@@ -4,6 +4,7 @@ import { displayWeight, type Unit } from './weight.ts'
 import { validateSet, type Block, type Draft, type PreviousSet } from './workout.ts'
 
 export type History = {
+  completed?: string[]
   days: string[]
   lifts: Pick<Lift, 'workouts' | 'exercise_id' | 'weight_kg' | 'reps'>[]
 }

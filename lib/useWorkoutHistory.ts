@@ -20,8 +20,10 @@ export function useWorkoutHistory(id?: string) {
       pages<Row>(offset => client.from('sets').select('exercise_id,weight_kg,reps,workouts!inner(performed_on)')
         .eq('workouts.user_id', userId).neq('workout_id', id).order('id')
         .range(offset, offset + 499).abortSignal(signal).returns<Row[]>()),
-    ]).then(([workouts, lifts]) => {
-      if (!signal.aborted) setSnapshot({ id, history: { days: workouts.map(w => w.performed_on), lifts } })
+      pages<{ completed_at: string }>(offset => client.from('goals').select('completed_at')
+        .eq('user_id', userId).not('completed_at','is',null).order('id').range(offset, offset+499).abortSignal(signal)),
+    ]).then(([workouts, lifts, goals]) => {
+      if (!signal.aborted) setSnapshot({ id, history: { completed: goals.map(g => g.completed_at), days: workouts.map(w => w.performed_on), lifts } })
     }).catch(() => {
       if (!signal.aborted) setSnapshot({ id, history: null })
     })

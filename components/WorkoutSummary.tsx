@@ -1,3 +1,7 @@
+import { useAuth } from '../lib/auth'
+import { useTraining } from '../lib/useTraining'
+import { useGoals } from '../lib/goalState'
+import { collection } from '../lib/collection'
 import { useCompactLayout } from '../lib/useCompactLayout'
 import { RoutineEditor } from './RoutineEditor'
 import { fromWorkout } from '../lib/routines'
@@ -81,7 +85,18 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
   const [savedRoutine, mark] = useState(false)
   const { history, historyFailed, retryHistory, done } = useActiveWorkout()
   const [intro, setIntro] = useState(true)
-  const results = useMemo(() => history && highlights(draft, history, dayKey(new Date())), [draft, history])
+  const { data, failed, retry } = useTraining(useAuth().session!.user.id, true)
+  const goals = useGoals()
+  const results = useMemo(() => {
+    if (!history || !data || !goals.rows) return null
+    const today = dayKey(new Date())
+    const workouts = data.workouts.filter(w => w.id !== draft.id)
+    const before = collection({ ...data, workouts, days: workouts.map(w => w.performed_on),
+      lifts: data.lifts.filter(l => l.workout_id !== draft.id) }, today, history.completed ?? [])
+    const after = collection(data, today, goals.rows.flatMap(g => g.completed_at ? [g.completed_at] : []))
+    return { records: highlights(draft, history, today).records,
+      unlocked: after.filter((badge,i) => badge.earned && !before[i].earned) }
+  }, [draft, history, data, goals.rows])
   useEffect(() => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
     const timer = setTimeout(() => setIntro(false), 1850)
@@ -101,10 +116,10 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
           <Text style={{ color: colors.muted }}>Another session in the books. Keep it up!</Text>
         </View>
         <Totals draft={draft} />
-        {historyFailed ? (
+        {historyFailed || failed || goals.failed ? (
           <Section title="Workout saved">
             <Text style={{ color: colors.text }}>Could not check records or badges.</Text>
-            <Action label="Retry highlights" disabled={false} onPress={retryHistory} />
+            <Action label="Retry highlights" disabled={false} onPress={() => { retryHistory(); retry(); void goals.reload() }} />
           </Section>
         ) : !results ? <ActivityIndicator accessibilityLabel="Checking records and badges" color={colors.accent} /> : (
           <>

@@ -1,7 +1,7 @@
 import { validTarget, type Target } from './routines.ts'
 import type { Draft, Exercise, DraftSet, Block } from './workout'
 
-export type Setup = Pick<Draft, 'date' | 'unit' | 'type'> & { exercises: Exercise[]; restSeconds: number; beganAt?: number; plan?: Target[] }
+export type Setup = Pick<Draft, 'date' | 'unit' | 'type'> & { exercises: Exercise[]; routineId?: string; template?: string; restSeconds: number; beganAt?: number; plan?: Target[] }
 export type WorkoutSession = Draft & Setup & { restUntil: number | null }
 
 export function begin(setup: Setup, id: string): WorkoutSession {
@@ -60,7 +60,8 @@ export function restore(raw: string | null, now: number): WorkoutSession | null 
       || !Array.isArray(d.blocks) || !d.blocks.every(isBlock)) return null
     const { id, type, date, unit, exercises, blocks, restSeconds, restUntil } = d
     if (d.plan && (!Array.isArray(d.plan) || !d.plan.every(validTarget))) return null
-    return { ...(Number.isSafeInteger(d.beganAt) && { beganAt:d.beganAt }), ...(d.plan && { plan: d.plan }), id, type, date, unit, exercises, blocks, restSeconds,
+    return { ...(typeof d.routineId === 'string' && { routineId:d.routineId }),
+      ...(typeof d.template === 'string' && { template:d.template }), ...(Number.isSafeInteger(d.beganAt) && { beganAt:d.beganAt }), ...(d.plan && { plan: d.plan }), id, type, date, unit, exercises, blocks, restSeconds,
       restUntil: remainingSeconds(restUntil, now) ? restUntil : null }
   } catch {
     return null

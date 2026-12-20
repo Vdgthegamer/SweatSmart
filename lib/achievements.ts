@@ -26,7 +26,7 @@ const describe: Record<Metric, (target: number) => string> = {
 }
 
 // Each entry is the first day the user reached that count, even after a streak ends.
-function weeklyMilestones(days: string[]) {
+export function weeklyMilestones(days: string[]) {
   const dates: string[] = []
   let previous = -Infinity
   let streak = 0
@@ -63,4 +63,13 @@ export function achievements(history: { days: string[]; lifts: Pick<Lift, 'worko
   })
 }
 
-export type Badge = ReturnType<typeof achievements>[number]
+export type Tier = 'Bronze' | 'Silver' | 'Gold' | 'Diamond' | 'Legendary'
+export type Family = 'giant' | 'phoenix' | 'records' | 'sun' | 'owl' | 'legs' | 'explorer' | 'goals' | 'schedule' | 'months'
+export type Secret = 'comeback' | 'newYear' | 'birthday' | 'perfect' | 'odds' | 'collector'
+export type Badge = {
+  metric: Metric | Family | Secret
+  title: string; description: string; progress: number; target: number
+  tier: Tier; earned: string | null; secret?: boolean
+}
+export const badgeKey = (badge: Badge) => badge.metric + '-' + badge.target
+export const rarity = { Bronze: 'Common', Silver: 'Uncommon', Gold: 'Rare', Diamond: 'Epic', Legendary: 'Legendary' }

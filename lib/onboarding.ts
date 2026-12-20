@@ -2,6 +2,7 @@ import { cleanName } from './displayName.ts'
 import { parseKg, type Unit } from './weight.ts'
 
 export type SetupProfile = {
+  birthday: string | null
   display_name: string | null
   onboarding_completed: boolean
   onboarding_step: number

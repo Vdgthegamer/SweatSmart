@@ -63,7 +63,7 @@ export function useRoutineSchedule(userId: string) {
     const { exercises, rest_seconds, units, display_name } = profile
     const preset = 'day' in routine ? routine : null
     start({
-      type: routine.name, date: dayKey(new Date()), plan: routine.items,
+      routineId: routine.id, template: preset?.name, type: routine.name, date: dayKey(new Date()), plan: routine.items,
       exercises: preset ? exercises.filter(e => matchesDay(e, preset.day)) : exercises,
       restSeconds: rest_seconds, unit: units,
     }, preset ? routineIntro(preset, display_name) : '')
