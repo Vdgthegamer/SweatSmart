@@ -8,6 +8,7 @@ import { useAuth } from './auth'
 import { adjustRest, begin, restore, updateBlocks, workoutStorage, type Setup, type WorkoutSession } from './workoutSession'
 
 const storage = workoutStorage(AsyncStorage)
+export const clearWorkout = (id: string) => storage.write(id, null)
 
 function useSessionState() {
   const userId = useAuth().session?.user.id

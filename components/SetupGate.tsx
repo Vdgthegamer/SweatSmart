@@ -1,3 +1,4 @@
+import { completionKey } from '../lib/account'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
@@ -7,7 +8,6 @@ import { useTheme } from '../lib/theme'
 import { Action } from './Action'
 import { Onboarding } from './Onboarding'
 
-export const completionKey = (id: string) => 'sweatsmart.setup.' + id
 
 export function SetupGate({ children }: { children: ReactNode }) {
   const { session, client } = useAuth()

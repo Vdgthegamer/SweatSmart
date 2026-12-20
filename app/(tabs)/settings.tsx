@@ -1,3 +1,4 @@
+import { DeleteAccount } from '../../components/DeleteAccount'
 import { NotificationSettings } from '../../components/NotificationSettings'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
@@ -51,7 +52,6 @@ function SettingsForm({ userId }: { userId: string }) {
         <View className="w-full max-w-xl self-center gap-5">
           <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Settings</Text>
           <SettingsGroup title="Profile">
-            <AccountHeader email={session?.user.email ?? ''} />
             {profile ? (
               <>
                 <SettingChoice {...controls} divider icon="person-outline" label="Sex" value={profile.sex}
@@ -104,6 +104,10 @@ function SettingsForm({ userId }: { userId: string }) {
           ))}
           <NotificationSettings />
           <Appearance disabled={busy} />
+          <SettingsGroup title="Account">
+            <AccountHeader email={session?.user.email ?? ''} />
+            <DeleteAccount disabled={busy || form.editing} />
+          </SettingsGroup>
           {!!logoutError && <Text accessibilityRole="alert" style={{ color: colors.error }}>{logoutError}</Text>}
           <Action destructive label={leaving ? 'Signing out…' : 'Sign out'} disabled={busy} onPress={signOut} />
         </View>

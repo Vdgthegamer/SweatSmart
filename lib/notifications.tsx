@@ -1,3 +1,4 @@
+import { pendingKey } from './account'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AppState } from 'react-native'
@@ -13,7 +14,7 @@ const schedulingError = 'Could not update phone alerts. Check notification permi
 function useSchedules() {
   const { client, session } = useAuth()
   const user = session?.user.id
-  const key = 'sweatsmart.pendingNotifications.' + user
+  const key = pendingKey(user ?? '')
   const { draft } = useActiveWorkout()
   const [prefs, set] = useState<Preferences>()
   const [busy, wait] = useState(false)
