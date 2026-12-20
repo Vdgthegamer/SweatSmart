@@ -8,7 +8,7 @@ import { localDate } from '../../lib/dates'
 import { DeleteButton } from '../../components/DeleteButton'
 import { workoutOptions } from '../../lib/workout'
 import { StorageWarning } from '../../components/StorageWarning'
-import { useRouter } from 'expo-router'
+import { Link, useRouter } from 'expo-router'
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
@@ -62,6 +62,7 @@ function WorkoutHome({ userId }: { userId: string }) {
             <GoalSummary unit={data.units} />
             <Ready key={data.recent.map(w => w.id).join()} userId={userId} exercises={data.exercises} split={data.split_type} />
             <Routines {...data} />
+            <Link href="/history" className="py-2 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
             <View className="gap-3">
               <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>
               <View className="rounded-3xl border pl-4 pr-1" style={{ backgroundColor: colors.card, borderColor: colors.border }}>

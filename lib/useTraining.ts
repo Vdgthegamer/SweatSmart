@@ -1,10 +1,11 @@
+import type { WorkoutRow } from './history'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { useAuth } from './auth'
 import type { LoggedLift as Lift } from './progression'
 import type { Unit } from './weight'
 
-type Training = { goal: number | null; days: string[]; lifts: Lift[]; unit: Unit }
+type Training = { workouts: WorkoutRow[]; goal: number | null; days: string[]; lifts: Lift[]; unit: Unit }
 
 export async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
   const rows: T[] = []
@@ -28,7 +29,7 @@ export function useTraining(userId: string) {
       setFailed(false)
       try {
         const [workouts, lifts, profile] = await Promise.all([
-          pages<{ performed_on: string }>(offset => client.from('workouts').select('performed_on')
+          pages<WorkoutRow>(offset => client.from('workouts').select('id,performed_on,day_type,duration_seconds')
             .eq('user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal)),
           pages<Lift>(offset => client.from('sets')
             .select('exercise_id,workout_id,feel,created_at,weight_kg,reps,workouts!inner(performed_on),exercises!inner(name,primary_muscle,secondary_muscles)')
@@ -36,7 +37,7 @@ export function useTraining(userId: string) {
           client.from('profiles').select('units,weekly_goal').eq('id', userId).abortSignal(signal).single<{ units: Unit; weekly_goal: number | null }>(),
         ])
         if (profile.error) throw profile.error
-        if (!signal.aborted) setData({ goal: profile.data.weekly_goal, days: workouts.map(w => w.performed_on), lifts, unit: profile.data.units })
+        if (!signal.aborted) setData({ workouts, goal: profile.data.weekly_goal, days: workouts.map(w => w.performed_on), lifts, unit: profile.data.units })
       } catch {
         if (!signal.aborted) setFailed(true)
       }

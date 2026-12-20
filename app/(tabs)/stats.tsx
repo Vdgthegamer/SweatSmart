@@ -1,3 +1,4 @@
+import { Link } from 'expo-router'
 import { GoalSummary } from '../../components/GoalSummary'
 import { DashboardHeader } from '../../components/DashboardHeader'
 import { TrainingWeek } from '../../components/TrainingWeek'
@@ -141,6 +142,7 @@ function StatsDashboard({ userId }: { userId: string }) {
             )}
           </StatsCard>
         </View>
+        <Link href="/history" className="py-2 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
         <GoalSummary unit={history?.units ?? data?.unit} />
       </ScrollView>
     </SafeAreaView>

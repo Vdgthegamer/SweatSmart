@@ -53,6 +53,7 @@ function Routes() {
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Protected guard={!!session}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="history" />
             <Stack.Screen name="records" />
             <Stack.Screen name="progress" />
             <Stack.Screen name="goals" />

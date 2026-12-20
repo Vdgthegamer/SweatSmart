@@ -5,7 +5,9 @@ import { dayKey } from '../lib/dates'
 import { consistency } from '../lib/consistency'
 import { useTheme } from '../lib/theme'
 
-export function Consistency({ days, goal }: { days: string[]; goal: number }) {
+export function Consistency({ days, goal, selected, onSelect }: {
+  days: string[]; goal: number; selected?: string; onSelect?: (day:string) => void
+}) {
   const { colors } = useTheme()
   const [offset, setOffset] = useState(0)
   const now = new Date()
@@ -26,10 +28,10 @@ export function Consistency({ days, goal }: { days: string[]; goal: number }) {
   }
   return (
     <>
-      <View className="flex-row flex-wrap justify-between gap-2">
+      {!onSelect && <View className="flex-row flex-wrap justify-between gap-2">
         <Text className="font-semibold" style={{ color: colors.text }}>This week · {count}/{goal} days</Text>
         <Text className="font-semibold" style={{ color: colors.accent }}>{streak} {streak === 1 ? 'week' : 'weeks'} in a row</Text>
-      </View>
+      </View>}
       <View className="flex-row items-center justify-between">
         {arrow(-1)}
         <Text className="font-bold" style={{ color: colors.text }}>
@@ -45,15 +47,20 @@ export function Consistency({ days, goal }: { days: string[]; goal: number }) {
           const day = i - first.getDay() + 1
           const key = month + '-' + String(day).padStart(2, '0')
           const state = day > 0 ? status(key) : 'open'
-          const fill = state === 'trained' ? colors.accent : state === 'rest' ? colors.support : null
+          const fill = state === 'trained' ? colors.accent : !onSelect && state === 'rest' ? colors.support : null
           const label = state === 'trained' ? 'workout' : state === 'rest' ? 'rest day' : state === 'missed' ? 'missed day' : ''
           return (
             <View key={i} className="p-0.5" style={{ width: '14.28%' }}>
               {day > 0 && (
-                <Text accessibilityLabel={label ? key + ', ' + label : key} className="rounded-md py-2 text-center"
+                <Pressable disabled={!onSelect || key > today} accessibilityRole={onSelect ? 'button' : undefined}
+                  accessibilityLabel={state === 'trained' || !onSelect ? key + ' ' + label : key}
+                  accessibilityState={{ selected:selected === key }} onPress={() => onSelect?.(key)}
+                  style={{ borderWidth:2, borderRadius:9, borderColor:selected === key ? colors.text : colors.card }}>
+                <Text className="rounded-md py-2 text-center"
                   style={{ color: fill ? colors.onAccent : colors.text, backgroundColor: fill ?? colors.background }}>
                   {day}
                 </Text>
+                </Pressable>
               )}
             </View>
           )

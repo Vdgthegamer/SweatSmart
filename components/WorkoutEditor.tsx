@@ -1,3 +1,4 @@
+import { duration } from '../lib/history'
 import { useGoals } from '../lib/goalState'
 import { targetText, type Target } from '../lib/routines'
 import { useRouter } from 'expo-router'
@@ -11,7 +12,7 @@ import { Action } from './Action'
 import { Section } from './Section'
 import { ExercisePicker } from './ExercisePicker'
 
-type Props = { draft: Draft & { exercises: Exercise[]; plan?: Target[] } }
+type Props = { draft: Draft & { exercises: Exercise[]; beganAt?: number; plan?: Target[] } }
 
 export function WorkoutEditor({ draft }: Props) {
   const goals = useGoals()
@@ -47,13 +48,13 @@ export function WorkoutEditor({ draft }: Props) {
     setSaving(true)
     setError('')
     try {
-      const { data, error } = await client.rpc('log_workout', result.payload)
+      const { data, error } = await client.rpc('log_timed_workout', { ...result.payload, seconds:duration(draft.beganAt,Date.now()) })
       if (error?.code === 'PT409') {
         setError('This workout was already saved with different details. Your latest changes were not saved.')
         return
       }
       if (error?.code === 'PGRST202') {
-        setError('Workout logging needs the 004_workout_logging.sql migration in Supabase.')
+        setError('Workout logging needs the 012_workout_duration.sql migration in Supabase.')
         return
       }
       if (error || data !== draft.id) throw new Error()

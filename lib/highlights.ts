@@ -18,7 +18,7 @@ export type PersonalBest = {
   index: number
 }
 
-function scores({ weight_kg, reps }: PreviousSet, unit: Unit) {
+export function scores({ weight_kg, reps }: PreviousSet, unit: Unit) {
   // Compare at display precision so converting a suggested load cannot create a PR.
   const load = Number(displayWeight(weight_kg, unit))
   return [load, reps, Number(estimatedMax(load, reps).toFixed(2))]
