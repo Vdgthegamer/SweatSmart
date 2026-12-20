@@ -1,3 +1,4 @@
+import { Ready } from '../../components/Ready'
 import { GoalSummary } from '../../components/GoalSummary'
 import { Routines } from '../../components/Routines'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -59,6 +60,7 @@ function WorkoutHome({ userId }: { userId: string }) {
           <>
             <WorkoutSetup restSeconds={data.rest_seconds} key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
             <GoalSummary unit={data.units} />
+            <Ready key={data.recent.map(w => w.id).join()} userId={userId} exercises={data.exercises} split={data.split_type} />
             <Routines {...data} />
             <View className="gap-3">
               <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>

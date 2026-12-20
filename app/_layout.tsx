@@ -56,6 +56,7 @@ function Routes() {
             <Stack.Screen name="records" />
             <Stack.Screen name="progress" />
             <Stack.Screen name="goals" />
+            <Stack.Screen name="recovery" />
             <Stack.Screen name="workout" />
             <Stack.Screen name="exercise" />
             <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: 'fade' }} />

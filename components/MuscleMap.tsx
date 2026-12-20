@@ -38,9 +38,10 @@ const back: Region[] = [
 
 const outline = 'M60 3 Q46 3 50 20 L54 28 53 33 37 40 Q22 40 24 64 L18 86 Q12 92 11 102 L6 119 2 130 6 142 10 139 12 127 15 133 16 128 13 120 26 93 34 67 41 95 40 116 Q27 141 40 179 L40 189 Q36 200 44 232 L36 245 Q34 251 50 247 L50 231 Q59 206 54 185 L60 140Z'
 
-export function MuscleDiagram({ colorFor, height = 268 }: {
+export function MuscleDiagram({ colorFor, onSelect, height = 268 }: {
   colorFor: (muscle: Muscle) => string
   height?: number
+  onSelect?: (muscle: Muscle) => void
 }) {
   const { colors } = useTheme()
   return (
@@ -53,7 +54,7 @@ export function MuscleDiagram({ colorFor, height = 268 }: {
                 stroke={colors.card} strokeWidth={0.9} strokeLinejoin="round">
                 <Path d={outline} fill={colors.border} stroke="none" />
                 {[...common, ...regions].map(([muscle, path]) => (
-                  <Path key={muscle} d={path} fill={colorFor(muscle)} />
+                  <Path key={muscle} onPress={onSelect ? () => onSelect(muscle) : undefined} d={path} fill={colorFor(muscle)} />
                 ))}
               </G>
             ))}
