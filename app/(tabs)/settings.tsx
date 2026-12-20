@@ -1,3 +1,5 @@
+import { Link } from 'expo-router'
+import { legal } from '../../lib/legal'
 import { DeleteAccount } from '../../components/DeleteAccount'
 import { NotificationSettings } from '../../components/NotificationSettings'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -104,6 +106,16 @@ function SettingsForm({ userId }: { userId: string }) {
           ))}
           <NotificationSettings />
           <Appearance disabled={busy} />
+          <SettingsGroup title="Legal">
+            {(['privacy','medical'] as const).map(page => (
+              <Link key={page} href={page === 'privacy' ? '/privacy' : '/medical'} asChild>
+                <Pressable accessibilityRole="link" className="min-h-14 flex-row items-center gap-2 px-4 py-3">
+                  <Text className="flex-1 text-base font-semibold" style={{ color:colors.text }}>{legal[page].title}</Text>
+                  <Ionicons name="chevron-forward" color={colors.accent} size={20} />
+                </Pressable>
+              </Link>
+            ))}
+          </SettingsGroup>
           <SettingsGroup title="Account">
             <AccountHeader email={session?.user.email ?? ''} />
             <DeleteAccount disabled={busy || form.editing} />

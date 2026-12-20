@@ -69,6 +69,8 @@ function Destination({ session }: { session: Session | null }) {
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Protected guard={!!session}>
                   <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="privacy" />
+                  <Stack.Screen name="medical" />
                   <Stack.Screen name="history" />
                   <Stack.Screen name="records" />
                   <Stack.Screen name="progress" />

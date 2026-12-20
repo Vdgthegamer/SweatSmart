@@ -6,7 +6,7 @@ import { useTheme } from '../lib/theme'
 import { Action } from './Action'
 
 export function DetailScreen({ title, failed, retry, loading, children }: {
-  title: string; failed: boolean; retry: () => void; loading: boolean; children: ReactNode
+  title: string; failed?: boolean; retry?: () => void; loading?: boolean; children: ReactNode
 }) {
   const { colors } = useTheme()
   const router = useRouter()
@@ -17,7 +17,7 @@ export function DetailScreen({ title, failed, retry, loading, children }: {
           <Text className="font-semibold" style={{ color: colors.accent }}>‹ Back</Text>
         </Pressable>
         <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>{title}</Text>
-        {failed ? <Action label="Couldn’t load data · Retry" disabled={false} onPress={retry} />
+        {failed && retry ? <Action label="Couldn’t load data · Retry" disabled={false} onPress={retry} />
           : loading ? <ActivityIndicator color={colors.accent} /> : children}
       </ScrollView>
     </SafeAreaView>

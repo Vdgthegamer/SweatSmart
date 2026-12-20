@@ -1,3 +1,4 @@
+import { suggestionNotice } from '../lib/legal'
 import { ProgressLink } from './ProgressLink'
 import { targetText } from '../lib/routines'
 import { suggest } from '../lib/suggestions'
@@ -127,6 +128,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
               <Text style={{ color: colors.muted }}>{suggestion.reason} · Fill blanks</Text>
             </Pressable>
           )}
+          {suggestion && <Text className="text-sm" style={{ color:colors.muted }}>{suggestionNotice}</Text>}
           <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={false} onChange={update} />
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {editing && (

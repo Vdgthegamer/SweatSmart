@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { DetailScreen } from '../components/DetailScreen'
 import { MuscleDiagram } from '../components/MuscleMap'
-import { disclaimer } from '../components/Ready'
+import { recoveryNotice } from '../lib/legal'
 import { Section } from '../components/Section'
 import { useAuth } from '../lib/auth'
 import { heat, useTheme } from '../lib/theme'
@@ -20,7 +20,7 @@ export default function Recovery() {
   const color = (p:number) => p === 100 ? colors.accent : p >= 50 ? heat[4] : colors.danger
   return (
     <DetailScreen title="Muscle recovery" loading={!data} failed={failed} retry={retry}>
-      <Text style={{ color:colors.muted }}>{disclaimer}</Text>
+      <Text style={{ color:colors.muted }}>{recoveryNotice}</Text>
       {!data?.lifts.length ? <Text style={{ color:colors.text }}>Save your first workout to see recovery.</Text> : <>
         <Text style={{ color:colors.text }}>Tap a muscle · Red 0–49% · Amber 50–99% · Green ready</Text>
         <MuscleDiagram onSelect={select} colorFor={name => color(rows.find(r => r.name === name)!.percent)} />
