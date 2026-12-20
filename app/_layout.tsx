@@ -1,3 +1,4 @@
+import { SetupGate } from '../components/SetupGate'
 import { NotificationProvider } from '../lib/notifications'
 import { GoalProvider } from '../lib/goalState'
 import '../global.css'
@@ -49,6 +50,7 @@ function Routes() {
 
   return (
     <AuthContext.Provider value={{ client, session }}>
+      <SetupGate key={session?.user.id}>
       <WorkoutProvider key={session?.user.id}>
         <NotificationProvider>
           <GoalProvider>
@@ -71,6 +73,7 @@ function Routes() {
           </GoalProvider>
         </NotificationProvider>
       </WorkoutProvider>
+      </SetupGate>
     </AuthContext.Provider>
   )
 }
