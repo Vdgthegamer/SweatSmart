@@ -25,10 +25,15 @@ export default function Login() {
         : await client.auth.signInWithPassword(credentials)
       if (error) {
         setMessage(error.message)
-      } else if (register && !data.session) {
+        return
+      }
+      // A signup with Confirm Email off emits SIGNED_IN. SetupGate handles the
+      // first screen, including when a new account skips the login screen.
+      if (data.session) return
+      if (register) {
         setRegister(false)
         setPassword('')
-        setMessage('Check your email for a confirmation link, then return here to sign in.')
+        setMessage('Email confirmation is enabled. Confirm your email, then sign in.')
       }
     } catch {
       setMessage('Check your connection and try again.')

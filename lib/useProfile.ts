@@ -1,17 +1,19 @@
 import { useNotifications } from '../lib/notifications'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
+import { cleanName } from './displayName'
 import { useAuth } from './auth'
 import type { Unit } from './weight'
 
 type Profile = {
+  display_name: string | null
   weekly_goal: number | null
   rest_seconds: number
   units: Unit
   sex: string | null
   split_type: string | null
 }
-const fields = 'units, sex, split_type, rest_seconds, weekly_goal'
+const fields = 'display_name, units, sex, split_type, rest_seconds, weekly_goal'
 
 export function useProfile(userId: string) {
   const notifications = useNotifications()
@@ -58,8 +60,11 @@ export function useProfile(userId: string) {
     setSaving(true)
     setError('')
     try {
+      const changes = draft.display_name === undefined
+        ? draft
+        : { ...draft, display_name: cleanName(draft.display_name) }
       const { data, error } = await client.from('profiles')
-        .update(draft)
+        .update(changes)
         .eq('id', userId).select(fields).single<Profile>()
       if (error) throw error
       setProfile(data)

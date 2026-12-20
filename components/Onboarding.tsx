@@ -11,6 +11,7 @@ import { displayWeight } from '../lib/weight'
 import { Action } from './Action'
 import { Choices } from './Choices'
 import { FormInput } from './FormInput'
+import { NameInput } from './NameInput'
 import { WeeklyGoal } from './WeeklyGoal'
 
 const pages = [
@@ -44,7 +45,7 @@ export function Onboarding({ initial, done }: { initial: SetupProfile; done: () 
     try {
       const { error } = await client.rpc('save_onboarding', {
         p_step:step, p_next:result.next, p_day:dayKey(new Date()),
-        p_value:{ units:profile.units, sex:profile.sex, kg:result.profile.bodyweight_kg,
+        p_value:{ display_name:result.profile.display_name, units:profile.units, sex:profile.sex, kg:result.profile.bodyweight_kg,
           split:profile.split_type, goal:profile.weekly_goal },
       })
       if (error) throw error
@@ -79,6 +80,8 @@ export function Onboarding({ initial, done }: { initial: SetupProfile; done: () 
             </View>
             <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color:colors.text }}>{title}</Text>
             <Text className="text-base leading-6" style={{ color:colors.muted }}>{intro}</Text>
+            {step === 0 && <NameInput label="What should we call you?" disabled={busy}
+              value={text ?? profile.display_name} onChange={change} />}
             {step === 1 && <Choices label="Weight unit" options={['kg','lb'] as const} value={profile.units}
               disabled={busy} onSelect={units => set({ ...profile, units })} />}
             {step === 2 && <>

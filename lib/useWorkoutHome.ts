@@ -8,7 +8,8 @@ import type { Unit } from './weight'
 import type { Exercise } from './workout'
 
 type Recent = { id: string; day_type: string; performed_on: string; sets: { exercise_id: string }[] }
-type HomeData = { rest_seconds: number; exercises: Exercise[]; recent: Recent[]; units: Unit; split_type: string | null }
+type HomeProfile = { display_name: string | null; rest_seconds: number; units: Unit; split_type: string | null }
+type HomeData = HomeProfile & { exercises: Exercise[]; recent: Recent[] }
 
 export function useWorkoutHome(userId: string) {
   const notifications = useNotifications()
@@ -26,8 +27,8 @@ export function useWorkoutHome(userId: string) {
       setError('')
       try {
         const [profile, exercises, recent] = await Promise.all([
-          client.from('profiles').select('units,split_type,rest_seconds').eq('id', userId)
-            .abortSignal(signal).single<Pick<HomeData, 'units' | 'split_type' | 'rest_seconds'>>(),
+          client.from('profiles').select('display_name,units,split_type,rest_seconds').eq('id', userId)
+            .abortSignal(signal).single<HomeProfile>(),
           client.from('exercises').select('id,name,primary_muscle,secondary_muscles,equipment,movement_type')
             .order('name').abortSignal(signal).returns<Exercise[]>(),
           client.from('workouts').select('id,day_type,performed_on,sets(exercise_id)').eq('user_id', userId)

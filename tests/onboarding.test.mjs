@@ -18,3 +18,15 @@ test('skip bypasses validation, completion follows reminder explanation',()=>{
   assert.equal(end.onboarding_completed,false)
   assert.equal(setupChange(end,null,'next').profile.onboarding_completed,true)
 })
+
+test('the welcome step saves a trimmed nickname and restores it on Back', () => {
+  const welcome = { ...base, onboarding_step: 0, display_name: null }
+  const next = setupChange(welcome, '  Zoë   D’Souza  ', 'next').profile
+  assert.equal(next.display_name, 'Zoë D’Souza')
+  assert.equal(next.onboarding_step, 1)
+  const back = setupChange(next, null, 'back').profile
+  assert.equal(back.display_name, 'Zoë D’Souza')
+  assert.equal(setupChange(back, null, 'next').profile.display_name, back.display_name)
+  assert.equal(setupChange(back, '   ', 'next').profile.display_name, null)
+  assert.equal(setupChange(welcome, 'Unsubmitted', 'skip').profile.display_name, null)
+})

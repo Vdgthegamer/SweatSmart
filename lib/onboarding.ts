@@ -1,6 +1,8 @@
+import { cleanName } from './displayName.ts'
 import { parseKg, type Unit } from './weight.ts'
 
 export type SetupProfile = {
+  display_name: string | null
   onboarding_completed: boolean
   onboarding_step: number
   units: Unit
@@ -15,6 +17,7 @@ export function setupChange(profile: SetupProfile, text: string | null, directio
   const step = profile.onboarding_step
   const next = direction === 'skip' ? finish : step + (direction === 'back' ? -1 : 1)
   const patch: Partial<SetupProfile> = { onboarding_step: Math.min(next,6), onboarding_completed: next === finish }
+  if (direction === 'next' && step === 0) patch.display_name = cleanName(text ?? profile.display_name)
   if (direction === 'next' && step === 2) {
     if (!profile.sex) return { error: 'Choose a sex or select Prefer not to say.' }
     const kg = text === null ? profile.bodyweight_kg : parseKg({ text, unit: profile.units })

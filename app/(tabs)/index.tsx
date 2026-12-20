@@ -34,7 +34,7 @@ function WorkoutHome({ userId }: { userId: string }) {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 py-6">
-        <DashboardHeader />
+        <DashboardHeader displayName={data?.display_name} />
         {!!message && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{message}</Text>}
         <StorageWarning />
         {draft === undefined ? (

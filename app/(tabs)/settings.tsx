@@ -7,8 +7,9 @@ import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
+import { NameInput } from '../../components/NameInput'
 import { SettingChoice } from '../../components/SettingChoice'
-import { AccountHeader, Appearance, SettingsGroup } from '../../components/SettingsGroup'
+import { AccountHeader, Appearance, SettingRow, SettingsGroup } from '../../components/SettingsGroup'
 import { useAuth } from '../../lib/auth'
 import { useTheme } from '../../lib/theme'
 import { useProfile } from '../../lib/useProfile'
@@ -50,12 +51,24 @@ function SettingsForm({ userId }: { userId: string }) {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerClassName="px-5 py-6">
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 py-6">
         <View className="w-full max-w-xl self-center gap-5">
           <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Settings</Text>
           <SettingsGroup title="Profile">
             {profile ? (
               <>
+                {form.editing ? (
+                  <View className="p-4">
+                    <NameInput label="Name" value={profile.display_name} disabled={busy}
+                      onChange={display_name => form.edit({ display_name })} />
+                  </View>
+                ) : (
+                  <SettingRow icon="person-circle-outline" label="Name">
+                    <Text className="shrink text-right font-semibold" style={{ color: colors.muted }}>
+                      {profile.display_name ?? 'Not set'}
+                    </Text>
+                  </SettingRow>
+                )}
                 <SettingChoice {...controls} divider icon="person-outline" label="Sex" value={profile.sex}
                   options={['Female', 'Male', 'Other', 'Prefer not to say']} onSelect={sex => form.edit({ sex })} />
                 <SettingChoice {...controls} divider icon="scale-outline" label="Weight unit" value={profile.units}
