@@ -1,3 +1,4 @@
+import * as Updates from "expo-updates"
 import { Birthday } from '../../components/Birthday'
 import { Link } from 'expo-router'
 import { legal } from '../../lib/legal'
@@ -143,6 +144,10 @@ function SettingsForm({ userId }: { userId: string }) {
           </SettingsGroup>
           {!!logoutError && <Text accessibilityRole="alert" style={{ color: colors.error }}>{logoutError}</Text>}
           <Action destructive label={leaving ? 'Signing out…' : 'Sign out'} disabled={busy} onPress={signOut} />
+          <Text className="text-center text-sm" style={{ color: colors.muted }}>
+            SweatSmart {Updates.runtimeVersion ?? "Dev"}
+            {Updates.updateId && !Updates.isEmbeddedLaunch ? " · Update " + Updates.updateId.slice(0, 8) : ""}
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
