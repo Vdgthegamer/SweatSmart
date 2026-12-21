@@ -1,6 +1,9 @@
 import { useTheme } from '../lib/theme'
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, TextInput } from 'react-native'
+import { Keyboard, View, Pressable, ScrollView, Text, TextInput } from 'react-native'
+import { FontAwesome } from '@expo/vector-icons'
+import { openAuthSessionAsync } from 'expo-web-browser'
+import { googleLogin } from '../lib/google'
 import { Action } from '../components/Action'
 import { useAuth } from '../lib/auth'
 
@@ -11,12 +14,25 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<'email' | 'google' | null>(null)
+  const busy = pending !== null
   const title = register ? 'Create account' : 'Sign in'
+
+  async function google() {
+    if (busy) return
+    Keyboard.dismiss()
+    setMessage('')
+    setPending('google')
+    try {
+      setMessage(await googleLogin(client.auth, openAuthSessionAsync))
+    } finally {
+      setPending(null)
+    }
+  }
 
   async function submit() {
     if (busy) return
-    setBusy(true)
+    setPending('email')
     setMessage('')
     const credentials = { email: email.trim(), password }
     try {
@@ -38,7 +54,7 @@ export default function Login() {
     } catch {
       setMessage('Check your connection and try again.')
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
 
@@ -51,6 +67,23 @@ export default function Login() {
     >
       <Text className="font-bold uppercase tracking-widest" style={{ color: colors.accent }}>SweatSmart</Text>
       <Text accessibilityRole="header" className="mb-3 text-3xl font-bold" style={{ color: colors.text }}>{title}</Text>
+      <Pressable
+        accessibilityRole="button"
+        disabled={busy}
+        onPress={google}
+        className="min-h-[52px] flex-row items-center justify-center gap-3 rounded-xl border px-4 py-3 active:opacity-70 disabled:opacity-50"
+        style={{ backgroundColor: colors.card, borderColor: colors.border }}
+      >
+        <FontAwesome accessible={false} name="google" size={20} color={colors.text} />
+        <Text className="shrink text-center text-base font-semibold" style={{ color: colors.text }}>
+          {pending === 'google' ? 'Connecting to Google…' : 'Continue with Google'}
+        </Text>
+      </Pressable>
+      <View className="flex-row items-center gap-3">
+        <View className="h-px flex-1" style={{ backgroundColor: colors.border }} />
+        <Text style={{ color: colors.muted }}>or use email</Text>
+        <View className="h-px flex-1" style={{ backgroundColor: colors.border }} />
+      </View>
       <TextInput
         accessibilityLabel="Email"
         placeholder="Email"
@@ -80,7 +113,7 @@ export default function Login() {
         className="rounded-xl border p-4 text-base"
       />
       {message && <Text accessibilityRole="alert" style={{ color: colors.muted }}>{message}</Text>}
-      <Action label={busy ? 'Please wait…' : title} disabled={busy || !email.trim() || !password} onPress={submit} />
+      <Action label={pending === 'email' ? 'Please wait…' : title} disabled={busy || !email.trim() || !password} onPress={submit} />
       <Pressable
         accessibilityRole="button"
         disabled={busy}

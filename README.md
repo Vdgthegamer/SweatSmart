@@ -50,3 +50,12 @@ Verify that app.json contains the linked project's `extra.eas.projectId` and mat
 In the Expo dashboard, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` for both development and preview. Use the public publishable or anon key only. These values are embedded in the client. Keep .env local for Metro.
 
 For future preview OTA releases, use the preview channel and pass `--environment preview` to EAS Update. Increment expo.version and create a new APK whenever the native runtime changes. Only publish compatible JavaScript and asset updates to an existing runtime.
+
+## Google sign-in on Android and iOS
+
+1. In Supabase Authentication, open the Google provider and copy its callback URL (ending in `/auth/v1/callback`).
+2. In Google Cloud, configure Google Auth Platform branding and audience. For external testing, add the Gmail addresses of your testers. Create an OAuth client of type **Web application** and enter the Supabase callback as an authorized redirect URI.
+3. In Supabase, enable Google with that client ID and client secret. Keep the secret in Supabase only. In Authentication → URL Configuration → Redirect URLs, add exactly `sweatsmart://login`.
+4. Start Metro with `npx expo start --dev-client`. Use the installed SweatSmart development app, sign out, and tap **Continue with Google**. Test cancellation, first-time onboarding, relaunch, and returning sign-in. Verify email login still works. Expo Go does not own this app scheme.
+
+Before inviting other users, review your email verification settings. With Confirm email disabled, password signup does not verify ownership. Supabase can automatically link accounts with the same email. Enable email confirmation before public testing and review existing accounts.

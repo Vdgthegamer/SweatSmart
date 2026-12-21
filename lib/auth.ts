@@ -13,6 +13,7 @@ export const client = url && key ? createClient(url, key, {
       setItem: SecureStore.setItemAsync,
       removeItem: SecureStore.deleteItemAsync,
     },
+    flowType: 'pkce',
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: false,
