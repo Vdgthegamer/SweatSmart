@@ -51,7 +51,7 @@ In the Expo dashboard, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_
 
 For future preview OTA releases, use the preview channel and pass `--environment preview` to EAS Update. Increment expo.version and create a new APK whenever the native runtime changes. Only publish compatible JavaScript and asset updates to an existing runtime.
 
-## Google sign-in on Android and iOS
+## Google sign-in on Android and {iOS}
 
 1. In Supabase Authentication, open the Google provider and copy its callback URL (ending in `/auth/v1/callback`).
 2. In Google Cloud, configure Google Auth Platform branding and audience. For external testing, add the Gmail addresses of your testers. Create an OAuth client of type **Web application** and enter the Supabase callback as an authorized redirect URI.
