@@ -24,15 +24,15 @@ export function WorkoutEditor({ draft }: Props) {
   const { colors } = useTheme()
   const { skip, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
   const router = useRouter()
-  const { active, remaining, canFinish } = workoutOptions(draft)
-  const [picking, setPicking] = useState(false)
+  const { active, remaining, available, canFinish } = workoutOptions(draft)
+  const [picking, setPicking] = useState<'day' | 'extend' | null>(null)
   const [error, setError] = useState('')
   const inFlight = useRef(false)
   const count = draft.blocks.reduce((n, block) => n + block.sets.length, 0)
 
   function openExercise(exercise: Exercise) {
     setError('')
-    setPicking(false)
+    setPicking(null)
     const existing = draft.blocks.find(block => block.exercise.id === exercise.id)
     update(existing
       ? draft.blocks.map(block => block === existing ? { ...block, finished: false } : block)
@@ -122,14 +122,17 @@ export function WorkoutEditor({ draft }: Props) {
             )
           })}
           {remaining.length ? (
-            <Pressable accessibilityRole="button" disabled={saving} onPress={() => setPicking(true)}
+            <Pressable accessibilityRole="button" disabled={saving} onPress={() => setPicking('day')}
               className="items-center rounded-xl border p-4" style={{ borderColor: colors.accent }}>
               <Text className="text-base font-semibold" style={{ color: colors.accent }}>+ Add exercise</Text>
             </Pressable>
           ) : (
             <Text style={{ color: colors.muted }}>No more exercises available for {draft.type}.</Text>
           )}
-          {picking && <ExercisePicker exercises={remaining} onClose={() => setPicking(false)} onPick={openExercise} />}
+          {draft.type !== 'Other' && available.length > 0 && (
+            <Action label="Extend workout" disabled={saving} onPress={() => setPicking('extend')} />
+          )}
+          {picking && <ExercisePicker extended={picking === 'extend'} exercises={picking === 'extend' ? available : remaining} onClose={() => setPicking(null)} onPick={openExercise} />}
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {canFinish && (
             <Action disabled={saving} onPress={finish}

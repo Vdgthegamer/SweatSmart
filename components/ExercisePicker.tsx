@@ -7,12 +7,13 @@ import { useTheme } from '../lib/theme'
 import type { Exercise } from '../lib/workout'
 
 type Props = {
+  extended?: boolean
   exercises: Exercise[]
   onPick: (exercise: Exercise) => void
   onClose: () => void
 }
 
-export function ExercisePicker({ exercises, onPick, onClose }: Props) {
+export function ExercisePicker({ exercises, extended, onPick, onClose }: Props) {
   const { colors } = useTheme()
   const filters = useLibraryFilters(exercises)
   return (
@@ -20,11 +21,12 @@ export function ExercisePicker({ exercises, onPick, onClose }: Props) {
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <View className="flex-1 gap-4 px-5 pt-4">
           <View className="flex-row items-center justify-between">
-            <Text className="flex-1 text-2xl font-bold" style={{ color: colors.text }}>Add exercise</Text>
+            <Text className="flex-1 text-2xl font-bold" style={{ color: colors.text }}>{extended ? 'Extend workout' : 'Add exercise'}</Text>
             <Pressable accessibilityRole="button" onPress={onClose} className="min-h-[44px] justify-center py-3">
               <Text style={{ color: colors.accent }}>Cancel</Text>
             </Pressable>
           </View>
+          {extended && <Text style={{ color: colors.muted }}>Pick a primary muscle or search the full library. Everything counts toward this workout.</Text>}
           <FlatList data={filters.results} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
             keyExtractor={item => item.id}
             ListHeaderComponent={<View className="gap-3 pb-3"><LibraryFilters filters={filters} /></View>}

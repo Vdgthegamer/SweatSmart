@@ -7,7 +7,7 @@ import { dayKey } from './dates'
 import { routineIntro } from './routineTemplates'
 import type { Routine } from './routines'
 import { assignment, type Assignment, type Plan } from './schedule'
-import { matchesDay, type Exercise } from './workout'
+import type { Exercise } from './workout'
 import type { HomeProfile } from './useWorkoutHome'
 
 export function useRoutineSchedule(userId: string) {
@@ -64,7 +64,7 @@ export function useRoutineSchedule(userId: string) {
     const preset = 'day' in routine ? routine : null
     start({
       routineId: routine.id, template: preset?.name, type: routine.name, date: dayKey(new Date()), plan: routine.items,
-      exercises: preset ? exercises.filter(e => matchesDay(e, preset.day)) : exercises,
+      exercises, planDay: preset?.day,
       restSeconds: rest_seconds, unit: units,
     }, preset ? routineIntro(preset, display_name) : '')
     router.push('/workout')

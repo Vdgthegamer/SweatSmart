@@ -88,7 +88,7 @@ test('only finished exercises unlock the workout summary and completed movements
   const push = { ...pushup, movement_type: 'push', primary_muscle: 'Chest' }
   const row = { id: 'c', movement_type: 'pull', primary_muscle: 'Lats' }
   const options = (...blocks) => workoutOptions({ ...session, exercises: [bench, push, row], blocks })
-  assert.deepEqual(options(), { active: undefined, remaining: [bench, push], canFinish: false })
+  assert.deepEqual(options(), { active: undefined, available: [bench, push, row], remaining: [bench, push], canFinish: false })
 
   const logging = { exercise: bench, sets: [entry] }
   assert.equal(options(logging).canFinish, false)
@@ -96,12 +96,12 @@ test('only finished exercises unlock the workout summary and completed movements
   assert.equal(options(closed).active, closed)
   assert.equal(options(closed).canFinish, false)
   const done = { ...closed, finished: true }
-  assert.deepEqual(options(done), { active: undefined, remaining: [push], canFinish: true })
+  assert.deepEqual(options(done), { active: undefined, available: [push, row], remaining: [push], canFinish: true })
 
   const next = { exercise: push, sets: [entry], closed: true }
   assert.equal(options(done, next).canFinish, false)
   const last = { ...next, finished: true }
-  assert.deepEqual(options(done, last), { active: undefined, remaining: [], canFinish: true })
+  assert.deepEqual(options(done, last), { active: undefined, available: [row], remaining: [], canFinish: true })
   assert.equal(options(closed, last).active, closed)
   assert.deepEqual(options(closed, last).remaining, [])
   assert.equal(options(last).remaining[0], bench)
@@ -124,4 +124,20 @@ test('specific muscle labels stay in the right workout splits and completed IDs 
   })
   assert.deepEqual(remaining, [decline])
   assert.equal(firstSet({ ...fly, equipment: 'Resistance band' }).weight, '0')
+})
+
+test('extend beyond a split or preset without duplicating exercises or sessions', async () => {
+  const { workoutDays } = await import('../lib/workout.ts')
+  assert.deepEqual(workoutDays('Push/Pull/Legs'), ['Push','Pull','Legs','Other'])
+  const bench = {...press, primary_muscle:'Chest', movement_type:'push'}
+  const abs = {id:'abs',primary_muscle:'Abs',movement_type:'other'}
+  const draft = {...session,exercises:[bench,abs],blocks:[{exercise:bench,sets:[entry],finished:true}]}
+  for (const data of [draft,{...draft,type:'Preset',plan:[],planDay:'Push'}]) {
+    assert.deepEqual(workoutOptions(data).remaining,[])
+    assert.deepEqual(workoutOptions(data).available,[abs])
+  }
+  assert.deepEqual(workoutOptions({...draft,type:'Other',blocks:[]}).remaining,[bench,abs])
+  draft.blocks.push({exercise:abs,sets:[entry],finished:true})
+  assert.equal(workoutPayload(draft).payload.p_sets.length,2)
+  assert.equal(workoutPayload(draft).payload.p_id,session.id)
 })

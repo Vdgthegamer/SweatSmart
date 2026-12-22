@@ -85,6 +85,11 @@ export function splitDays(split: string | null) {
   }
 }
 
+// Other is a free-choice session, independent of the split's routine templates.
+export function workoutDays(split: string | null) {
+  return [...new Set([...splitDays(split), 'Other'])]
+}
+
 export function matchesDay(exercise: Exercise, day: string) {
   const movement = exercise.movement_type
   const muscle = muscleName(exercise.primary_muscle)
@@ -116,10 +121,11 @@ export function quickPicks(previous: PreviousSet[], unit: Unit) {
 
 
 // Completing a set closes its inputs. Finishing the exercise returns to the workout overview.
-export function workoutOptions(draft: Draft & { exercises: Exercise[]; plan?: Target[] }) {
+export function workoutOptions(draft: Draft & { exercises: Exercise[]; planDay?: string; plan?: Target[] }) {
   const active = draft.blocks.find(block => !block.finished)
   const used = new Set(draft.blocks.map(block => block.exercise.id))
-  const remaining = draft.exercises.filter(exercise =>
-    (draft.plan || matchesDay(exercise, draft.type)) && !used.has(exercise.id))
-  return { active, remaining, canFinish: !active && draft.blocks.length > 0 }
+  const available = draft.exercises.filter(exercise => !used.has(exercise.id))
+  const day = draft.plan ? draft.planDay : draft.type
+  const remaining = available.filter(exercise => !day || day === 'Other' || matchesDay(exercise, day))
+  return { active, remaining, available, canFinish: !active && draft.blocks.length > 0 }
 }

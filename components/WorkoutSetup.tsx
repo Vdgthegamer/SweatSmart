@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { dayKey } from '../lib/dates'
 import { useTheme } from '../lib/theme'
-import { matchesDay, splitDays, type Exercise } from '../lib/workout'
+import { matchesDay, workoutDays, type Exercise } from '../lib/workout'
 import type { Unit } from '../lib/weight'
 import { TrainingBanner } from './TrainingBanner'
 import { Section } from './Section'
@@ -20,9 +20,9 @@ export function WorkoutSetup({ exercises, split_type, units, restSeconds }: Prop
   const { start } = useActiveWorkout()
   const [open, setOpen] = useState(false)
   const [date, setDate] = useState(() => dayKey(new Date()))
-  const days = splitDays(split_type)
-  const [type, setType] = useState<string | null>(days.length === 1 ? days[0] : null)
-  const choices = type ? exercises.filter(e => matchesDay(e, type)) : []
+  const days = workoutDays(split_type)
+  const [type, setType] = useState<string | null>(split_type === 'Full Body' ? days[0] : null)
+  const choices = type === 'Other' ? exercises : type ? exercises.filter(e => matchesDay(e, type)) : []
 
   if (!open) {
     return (
@@ -41,7 +41,7 @@ export function WorkoutSetup({ exercises, split_type, units, restSeconds }: Prop
       {type && !choices.length && <Text style={{ color: colors.error }}>No exercises available for this day.</Text>}
       <Action label={type ? 'Begin ' + type : 'Begin workout'} disabled={!choices.length} onPress={() => {
         if (!type || !choices.length) return
-        start({ type, date, exercises: choices, unit: units, restSeconds })
+        start({ type, date, exercises, unit: units, restSeconds })
         router.push('/workout')
       }} />
       <Pressable accessibilityRole="button" className="min-h-[44px] items-center justify-center py-2" onPress={() => setOpen(false)}>
