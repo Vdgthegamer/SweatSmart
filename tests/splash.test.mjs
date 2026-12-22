@@ -1,3 +1,4 @@
+import { accents } from '../lib/accents.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -9,7 +10,8 @@ test('native splash uses the same logo, size and brand color as the reveal', () 
   assert.equal(png.readUInt32BE(16),1024)
   assert.equal(png.readUInt32BE(20),1024)
   assert.equal(png[25],6) // RGBA
-  assert.ok(read('lib/theme.tsx').includes("forest: '"+config.backgroundColor+"'"))
+  assert.equal(accents.Classic[2], config.backgroundColor)
+  assert.ok(read('lib/theme.tsx').includes('forest: String(accents.Classic[2])'))
   assert.ok(read('components/Launch.tsx').includes("require('."+config.image+"')"))
   assert.ok(read('components/Launch.tsx').includes('width:'+config.imageWidth+', height:'+config.imageWidth))
 })

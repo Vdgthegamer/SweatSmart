@@ -1,3 +1,4 @@
+import { AccentPicker } from './AccentPicker'
 import { useCompactLayout } from '../lib/useCompactLayout'
 import { Toggle } from './Toggle'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -65,6 +66,7 @@ export function Appearance({ disabled }: { disabled: boolean }) {
       <SettingRow icon={dark ? 'moon-outline' : 'sunny-outline'} label="Dark mode">
         <Toggle label="Dark mode" value={dark} onChange={toggle} disabled={disabled} />
       </SettingRow>
+      <AccentPicker disabled={disabled} />
     </SettingsGroup>
   )
 }

@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, View } from 'react-native'
 import { trainingWeek } from '../lib/consistency'
-import { dashboard as ink } from '../lib/theme'
+import { useTheme } from '../lib/theme'
 
 export function TrainingWeek({ days, goal, today }: { days: string[]; goal: number | null; today: string }) {
+  const { ink } = useTheme()
   const week = trainingWeek(days, today)
   const count = week.filter(day => day.trained).length
   return (

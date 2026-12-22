@@ -1,3 +1,4 @@
+import { accents, accentColor, isAccent, type Accent } from './accents'
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router'
 import * as SecureStore from 'expo-secure-store'
 import { StatusBar } from 'expo-status-bar'
@@ -9,19 +10,30 @@ const palettes = {
   light: {
     ...shared,
     background: '#F5F7F6', card: '#FFFFFF', text: '#18231F', muted: '#52655D',
-    support: '#3864C4', accent: '#047857', onAccent: '#FFFFFF', border: '#CCD9D3', error: '#B42333',
+    support: '#3864C4', accent: accents.Classic[0], onAccent: '#FFFFFF', border: '#CCD9D3', error: '#B42333',
   },
   dark: {
     ...shared,
     background: '#0B100E', card: '#19211E', text: '#F8FAF9', muted: '#B3C4BC',
-    support: '#83B4FF', accent: '#34D399', onAccent: '#062A20', border: '#394A43', error: '#FF959F',
+    support: '#83B4FF', accent: accents.Classic[1], onAccent: '#062A20', border: '#394A43', error: '#FF959F',
   },
 }
 
 type Mode = keyof typeof palettes
 const key = 'sweatsmart.theme'
+const accentKey = 'sweatsmart.accent'
+function readAccent(): Accent {
+  try {
+    const value = SecureStore.getItem(accentKey)
+    if (isAccent(value)) return value
+  } catch { /* Use the default palette when storage is unavailable. */ }
+  return 'Classic'
+}
 const Theme = createContext<{
-  colors: typeof palettes.light
+  colors: Omit<typeof palettes.light,'accent'> & { accent:string }
+  accent: Accent
+  applyAccent: (value: Accent) => void
+  ink: typeof dashboard
   dark: boolean
   toggle: (dark: boolean) => void
 } | null>(null)
@@ -47,7 +59,20 @@ export function AppTheme({ children }: { children: ReactNode }) {
   const system = useColorScheme()
   const [choice, setChoice] = useState(readMode)
   const dark = (choice ?? system) === 'dark'
-  const colors = dark ? palettes.dark : palettes.light
+  const [accent, setAccent] = useState(readAccent)
+  const colors = { ...(dark ? palettes.dark : palettes.light), accent:accentColor(accent,dark) }
+  const [plate,mint,forest] = accents[accent]
+  const ink = accent === 'Classic' ? dashboard : {
+    ...dashboard, forest, mint, rim:mint, plate, soft:dashboard.white, shadow:plate, deep:forest,
+  }
+  function applyAccent(value: Accent) {
+    setAccent(value)
+    try {
+      SecureStore.setItem(accentKey, value)
+    } catch {
+      Alert.alert('Accent changed for now', 'Could not save this accent on your device.')
+    }
+  }
   const base = dark ? DarkTheme : DefaultTheme
 
   function toggle(enabled: boolean) {
@@ -61,7 +86,7 @@ export function AppTheme({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Theme.Provider value={{ colors, dark, toggle }}>
+    <Theme.Provider value={{ colors, dark, toggle, accent, applyAccent, ink }}>
       <ThemeProvider value={{ ...base, colors: { ...colors, primary: colors.accent, notification: colors.error } }}>
         <StatusBar style={dark ? 'light' : 'dark'} />
         {children}
@@ -97,6 +122,6 @@ export const badgeColors = {
 } as const
 
 export const dashboard = {
-  forest: '#06372F', deep: '#062721', mint: '#81F4C4', white: '#FFFFFF',
+  forest: String(accents.Classic[2]), deep: '#062721', mint: '#81F4C4', white: '#FFFFFF',
   soft: '#C0E6D8', rim: '#31B98B', plate: '#0F755D', shadow: '#084C40',
 }

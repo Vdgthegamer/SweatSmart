@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg'
-import { dashboard as ink } from '../lib/theme'
+import { useTheme } from '../lib/theme'
 
 function Dumbbell() {
+  const { ink } = useTheme()
   return (
     <Svg width="100%" height="100%" viewBox="0 0 154 130">
       {[49, 61, 73].map(r => <Circle key={r} cx={82} cy={64} r={r} fill="none" stroke={ink.rim} opacity={0.22} />)}
@@ -36,6 +37,7 @@ function Dumbbell() {
 type Props = { title: string; detail: string; onPress: () => void; resume?: boolean; saving?: boolean }
 
 export function TrainingBanner({ title, detail, onPress, resume, saving }: Props) {
+  const { ink } = useTheme()
   const { width, fontScale } = useWindowDimensions()
   const showArt = width / fontScale >= 360
   return (
