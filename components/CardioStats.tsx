@@ -1,3 +1,4 @@
+import { ProgressFill } from './Motion'
 import { useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import { cardioStats } from '../lib/activities'
@@ -40,7 +41,9 @@ export function CardioStats({ rows }: { rows: WorkoutRow[] }) {
             {stats.daily.map(([day,n]) => (
               <View key={day} className="items-center justify-end gap-1 px-2">
                 <Text style={{ color:colors.text }}>{n}</Text>
-                <View style={{ width:24, borderRadius:6, height:Math.max(3,100*n/peak), backgroundColor:colors.accent }} />
+                <View style={{ width: 24, height: Math.max(3, 100 * n / peak) }}>
+                  <ProgressFill fraction={1} vertical />
+                </View>
                 <Text style={{ color:colors.muted }}>{day}</Text>
               </View>
             ))}
@@ -49,7 +52,7 @@ export function CardioStats({ rows }: { rows: WorkoutRow[] }) {
             <View key={name} className="gap-1">
               <Text style={{ color:colors.text }}>{name} · {n} min</Text>
               <View style={{ height:7, borderRadius:4, backgroundColor:colors.border }}>
-                <View style={{ width:`${100*n/stats.minutes}%`, height:7, borderRadius:4, backgroundColor:colors.accent }} />
+                <ProgressFill fraction={n / stats.minutes} />
               </View>
             </View>
           ))}

@@ -3,14 +3,20 @@ import { validTarget, type Target } from './routines.ts'
 import type { Draft, Exercise, DraftSet, Block } from './workout'
 
 export type Setup = Pick<Draft, 'date' | 'unit' | 'type'> & { exercises: Exercise[]; routineId?: string; template?: string; restSeconds: number; beganAt?: number; planDay?: string; plan?: Target[] }
-export type WorkoutSession = Draft & Setup & { restUntil: number | null }
+export type WorkoutSession = Draft & Setup & { restUntil: number | null; restStartedAt?: number }
 
 export function begin(setup: Setup, id: string): WorkoutSession {
   return { ...setup, beganAt: Date.now(), id, restUntil: null, blocks: [] }
 }
 
 export function updateBlocks(draft: WorkoutSession, blocks: Block[], completed: boolean, now: number) {
-  return { ...draft, blocks, restUntil: completed ? now + draft.restSeconds * 1000 : draft.restUntil }
+  if (!completed) return { ...draft, blocks }
+  return { ...draft, blocks, restStartedAt: now, restUntil: now + draft.restSeconds * 1000 }
+}
+
+export function restFraction(remainingMs: number, durationMs: number) {
+  if (durationMs <= 0) return 0
+  return Math.max(0, Math.min(1, remainingMs / durationMs))
 }
 
 export function remainingSeconds(deadline: number | null, now: number) {
@@ -59,13 +65,16 @@ export function restore(raw: string | null, now: number): WorkoutSession | null 
       || (d.restUntil !== null && !Number.isSafeInteger(d.restUntil))
       || !Array.isArray(d.exercises) || !d.exercises.every(isExercise)
       || !Array.isArray(d.blocks) || !d.blocks.every(isBlock)) return null
-    const { id, type, date, unit, exercises, blocks, restSeconds, restUntil } = d
+    const { id, type, date, unit, exercises, blocks, restSeconds, restUntil, restStartedAt } = d
+    const resting = restUntil !== null && restUntil > now
     if (d.activities !== undefined && (!Array.isArray(d.activities) || !d.activities.every(validActivity))) return null
     if (d.plan && (!Array.isArray(d.plan) || !d.plan.every(validTarget))) return null
     return { ...(d.activities && { activities:d.activities }), ...(typeof d.planDay === 'string' && { planDay: d.planDay }),
       ...(typeof d.routineId === 'string' && { routineId:d.routineId }),
       ...(typeof d.template === 'string' && { template:d.template }), ...(Number.isSafeInteger(d.beganAt) && { beganAt:d.beganAt }), ...(d.plan && { plan: d.plan }), id, type, date, unit, exercises, blocks, restSeconds,
-      restUntil: remainingSeconds(restUntil, now) ? restUntil : null }
+      ...(resting && restStartedAt !== undefined && Number.isSafeInteger(restStartedAt) && restStartedAt <= now
+        ? { restStartedAt } : {}),
+      restUntil: resting ? restUntil : null }
   } catch {
     return null
   }

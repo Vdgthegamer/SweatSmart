@@ -4,7 +4,7 @@ import { targetText } from '../lib/routines'
 import { suggest } from '../lib/suggestions'
 import { displayWeight } from '../lib/weight'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import Animated, { ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { setRecords } from '../lib/highlights'
 import { useState } from 'react'
@@ -129,7 +129,9 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
             </Pressable>
           )}
           {suggestion && <Text className="text-sm" style={{ color:colors.muted }}>{suggestionNotice}</Text>}
-          <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={false} onChange={update} />
+          <Animated.View key={index} entering={FadeInDown.duration(180).withInitialValues({ transform: [{ translateY: 10 }] })}>
+            <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={false} onChange={update} />
+          </Animated.View>
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {editing && (
             <Pressable accessibilityRole="button" className="min-h-[44px] items-center justify-center py-2"

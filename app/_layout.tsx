@@ -1,3 +1,4 @@
+import { useReducedMotion } from 'react-native-reanimated'
 import * as SplashScreen from 'expo-splash-screen'
 import { Launch } from '../components/Launch'
 import { SetupGate } from '../components/SetupGate'
@@ -49,6 +50,7 @@ function Routes() {
 }
 
 function Destination({ session }: { session: Session | null }) {
+  const reduced = useReducedMotion()
   const { colors } = useTheme()
   if (!client) {
     return (
@@ -66,7 +68,7 @@ function Destination({ session }: { session: Session | null }) {
         <WorkoutProvider key={session?.user.id}>
           <NotificationProvider>
             <GoalProvider>
-              <Stack screenOptions={{ headerShown: false }}>
+              <Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'default' }}>
                 <Stack.Protected guard={!!session}>
                   <Stack.Screen name="(tabs)" />
                   <Stack.Screen name="privacy" />
@@ -78,7 +80,7 @@ function Destination({ session }: { session: Session | null }) {
                   <Stack.Screen name="recovery" />
                   <Stack.Screen name="workout" />
                   <Stack.Screen name="exercise" />
-                  <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: 'fade' }} />
+                  <Stack.Screen name="rest" options={{ gestureEnabled: false, animation: reduced ? 'none' : 'fade' }} />
                 </Stack.Protected>
                 <Stack.Protected guard={!session}>
                   <Stack.Screen name="login" />

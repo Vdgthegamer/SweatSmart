@@ -1,3 +1,4 @@
+import { ProgressFill } from './Motion'
 import { useCompactLayout } from '../lib/useCompactLayout'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, View } from 'react-native'
@@ -32,7 +33,7 @@ export function BadgeCard({ badge }: { badge: Badge }) {
         ) : hidden ? null : (
           <View className="mt-2 flex-row flex-wrap items-center gap-3">
             <View className="h-2 min-w-[48px] flex-1 rounded-full" style={{ backgroundColor: colors.border }}>
-              <View className="h-full rounded-full" style={{ backgroundColor: colors.accent, width: `${100 * progress / target}%` }} />
+              <ProgressFill fraction={progress / target} />
             </View>
             <Text className="text-xs font-semibold" style={{ color: colors.muted }}>
               {metric === 'weeks' ? 'Best ' : ''}{progress.toLocaleString()} / {target.toLocaleString()}

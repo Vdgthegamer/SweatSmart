@@ -1,4 +1,5 @@
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { MotionButton } from './Motion'
+import { Text, TextInput, View } from 'react-native'
 import { useCompactLayout } from '../lib/useCompactLayout'
 import { useTheme } from '../lib/theme'
 import { quickPicks, type DraftSet, type PreviousSet } from '../lib/workout'
@@ -37,12 +38,12 @@ export function SetFields({ entry, unit, previous, failed, disabled, onChange }:
                 style={{ color: colors.text, backgroundColor: colors.background, borderColor: colors.border }} />
               <View className="flex-row flex-wrap gap-1">
                 {(previous || failed) && picks[field].map(value => (
-                  <Pressable key={value} accessibilityRole="button" accessibilityLabel={label + ' ' + value}
+                  <MotionButton compact key={value} accessibilityRole="button" accessibilityLabel={label + ' ' + value}
                     disabled={disabled} onPress={() => change(value)}
                     className="min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-2"
                     style={{ backgroundColor: colors.accent + '18' }}>
                     <Text className="font-semibold" style={{ color: colors.accent }}>{value}</Text>
-                  </Pressable>
+                  </MotionButton>
                 ))}
               </View>
             </View>
@@ -56,12 +57,12 @@ export function SetFields({ entry, unit, previous, failed, disabled, onChange }:
           const feel = 6 - comfort
           const selected = entry.feel === feel
           return (
-            <Pressable key={feel} disabled={disabled} accessibilityRole="radio"
+            <MotionButton compact grow key={feel} disabled={disabled} accessibilityRole="radio"
               accessibilityLabel={'Comfort ' + comfort} accessibilityState={{ checked: selected }}
-              onPress={() => onChange({ ...entry, feel })} className="min-h-[44px] min-w-[44px] flex-1 items-center justify-center rounded-xl py-2"
+              onPress={() => onChange({ ...entry, feel })} className="min-h-[44px] min-w-[44px] items-center justify-center rounded-xl py-2"
               style={{ backgroundColor: selected ? colors.accent : colors.background }}>
               <Text className="font-semibold" style={{ color: selected ? colors.onAccent : colors.text }}>{comfort}</Text>
-            </Pressable>
+            </MotionButton>
           )
         })}
       </View>

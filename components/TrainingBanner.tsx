@@ -1,5 +1,9 @@
+import { useCallback } from 'react'
+import { useFocusEffect } from 'expo-router'
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import { MotionButton } from './Motion'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Pressable, Text, useWindowDimensions, View } from 'react-native'
+import { Text, useWindowDimensions, View } from 'react-native'
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg'
 import { useTheme } from '../lib/theme'
 
@@ -40,11 +44,27 @@ export function TrainingBanner({ title, detail, onPress, resume, saving }: Props
   const { ink } = useTheme()
   const { width, fontScale } = useWindowDimensions()
   const showArt = width / fontScale >= 360
+  const reduced = useReducedMotion()
+  const lift = useSharedValue(0)
+  useFocusEffect(useCallback(() => {
+    if (reduced || !showArt) return
+    lift.set(withDelay(110, withSequence(
+      withTiming(1, { duration: 230 }),
+      withSpring(0, { damping: 12, stiffness: 210 }),
+    )))
+    return () => {
+      cancelAnimation(lift)
+      lift.set(0)
+    }
+  }, [lift, reduced, showArt]))
+  const art = useAnimatedStyle(() => ({
+    transform: [{ translateY: -8 * lift.get() }, { rotate: `${-9 * lift.get()}deg` }],
+  }))
   return (
     <View className="overflow-hidden rounded-3xl p-5" style={{ backgroundColor: ink.forest }}>
       {showArt && (
         <View pointerEvents="none" accessible={false} className="absolute right-0 top-0 h-32 w-36">
-          <Dumbbell />
+          <Animated.View style={[{ flex: 1 }, art]}><Dumbbell /></Animated.View>
         </View>
       )}
       <View className="gap-1 pb-4" style={{ paddingRight: showArt ? 128 : 0, minHeight: showArt ? 112 : 0 }}>
@@ -54,14 +74,14 @@ export function TrainingBanner({ title, detail, onPress, resume, saving }: Props
         <Text className="text-2xl font-bold" style={{ color: ink.white }}>{title}</Text>
         <Text style={{ color: ink.soft }}>{detail}</Text>
       </View>
-      <Pressable accessibilityRole="button" onPress={onPress} disabled={saving}
+      <MotionButton accessibilityRole="button" onPress={onPress} disabled={saving}
         className="min-h-14 flex-row items-center justify-center gap-2 rounded-2xl px-3 py-3 active:opacity-80 disabled:opacity-50"
         style={{ backgroundColor: ink.mint }}>
         <Ionicons name="play" size={17} color={ink.deep} />
         <Text className="shrink text-base font-bold" style={{ color: ink.deep }}>
           {saving ? 'Saving…' : resume ? 'Resume workout' : 'Start workout'}
         </Text>
-      </Pressable>
+      </MotionButton>
     </View>
   )
 }

@@ -1,3 +1,4 @@
+import { MotionButton } from './Motion'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useTheme } from '../lib/theme'
@@ -31,12 +32,12 @@ export function ExerciseFilters({ search, setSearch, placeholder, options, selec
       {options.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-2">
         {options.map(option => (
-          <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: selected === option }}
+          <MotionButton compact key={option} accessibilityRole="button" accessibilityState={{ selected: selected === option }}
             onPress={() => onSelect(option)} className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-4"
             style={{ backgroundColor: selected === option ? colors.accent : colors.card,
               borderColor: selected === option ? colors.accent : colors.border }}>
             <Text className="font-semibold" style={{ color: selected === option ? colors.onAccent : colors.text }}>{option}</Text>
-          </Pressable>
+          </MotionButton>
         ))}
       </ScrollView>}
     </>

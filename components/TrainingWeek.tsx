@@ -1,3 +1,4 @@
+import Animated, { ZoomIn } from 'react-native-reanimated'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, View } from 'react-native'
 import { trainingWeek } from '../lib/consistency'
@@ -26,7 +27,11 @@ export function TrainingWeek({ days, goal, today }: { days: string[]; goal: numb
             <View className="aspect-square w-full max-w-9 items-center justify-center rounded-full border"
               style={{ backgroundColor: trained ? ink.mint : ink.shadow,
                 borderColor: key === today ? ink.white : trained ? ink.mint : ink.shadow }}>
-              {trained ? <Ionicons name="checkmark" size={19} color={ink.deep} /> : (
+              {trained ? (
+                <Animated.View entering={ZoomIn.delay(35 * index).springify().damping(14)}>
+                  <Ionicons name="checkmark" size={19} color={ink.deep} />
+                </Animated.View>
+              ) : (
                 <Text maxFontSizeMultiplier={1.2} className="text-sm font-semibold" style={{ color: ink.white }}>
                   {Number(key.slice(-2))}
                 </Text>

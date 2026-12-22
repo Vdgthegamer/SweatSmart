@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  adjustRest, begin, clock, remainingSeconds, restore, updateBlocks, workoutStorage,
+  adjustRest, begin, clock, remainingSeconds, restFraction, restore, updateBlocks, workoutStorage,
 } from '../lib/workoutSession.ts'
 import { workoutOptions, workoutPayload } from '../lib/workout.ts'
 
@@ -97,4 +97,20 @@ test('rest counts partial seconds, adjusts from deadline, skips and clears stale
   assert.equal(remainingSeconds(null, start), 0)
   assert.equal(remainingSeconds(deadline, deadline), 0)
   assert.equal(restore(raw, deadline + 5000).restUntil, null)
+})
+
+test('the rest ring keeps the adjusted span after backgrounding and draft recovery', () => {
+  const resting = updateBlocks(draft, [block], true, start)
+  const now = start + 30000
+  for (const adjustment of [15, -15]) {
+    const restUntil = adjustRest(resting.restUntil, adjustment, now)
+    const saved = restore(JSON.stringify({ ...resting, restUntil }), now)
+    const duration = saved.restUntil - saved.restStartedAt
+    assert.equal(duration, (90 + adjustment) * 1000)
+    assert.equal(restFraction(restUntil - now, duration), (60 + adjustment) / (90 + adjustment))
+    assert.equal(restFraction(restUntil - now - 15000, duration), (45 + adjustment) / (90 + adjustment))
+    assert.equal(restFraction(-200, duration), 0)
+    assert.equal(restFraction(duration + 500, duration), 1)
+  }
+  assert.equal(restFraction(0, 0), 0)
 })

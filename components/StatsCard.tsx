@@ -1,3 +1,4 @@
+import { Disclosure, DisclosureArrow } from './Disclosure'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Link } from 'expo-router'
 import { useState, type ComponentProps, type ReactNode } from 'react'
@@ -21,8 +22,9 @@ function RowHeading({ title, icon, summary, expanded }: Heading & { expanded?: b
         <Text className="text-base font-bold" style={{ color: colors.text }}>{title}</Text>
         <Text className="text-sm" style={{ color: colors.muted }}>{summary}</Text>
       </View>
-      <Ionicons name={expanded === undefined ? 'chevron-forward' : expanded ? 'chevron-up' : 'chevron-down'}
-        size={18} color={colors.muted} />
+      {expanded === undefined
+        ? <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        : <DisclosureArrow open={expanded} />}
     </View>
   )
 }
@@ -49,9 +51,9 @@ export function StatsCard({ children, ...heading }: Heading & { children: ReactN
         }}>
         <RowHeading {...heading} expanded={expanded} />
       </Pressable>
-      <View className="gap-4 pb-5 pt-1" style={{ display: expanded ? 'flex' : 'none' }}>
-        {children}
-      </View>
+      <Disclosure open={expanded}>
+        <View className="gap-4 pb-5 pt-1">{children}</View>
+      </Disclosure>
     </View>
   )
 }

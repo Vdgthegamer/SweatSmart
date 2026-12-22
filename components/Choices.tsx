@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native'
+import { MotionButton } from './Motion'
+import { Text, View } from 'react-native'
 import { useTheme } from '../lib/theme'
 
 type Props<T extends string> = {
@@ -18,7 +19,7 @@ export function Choices<T extends string>({ label, options, value, onSelect, dis
         {options.map(option => {
           const selected = value === option
           return (
-            <Pressable
+            <MotionButton compact
               key={option}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
@@ -33,7 +34,7 @@ export function Choices<T extends string>({ label, options, value, onSelect, dis
               <Text className="text-center font-semibold" style={{ color: selected ? colors.onAccent : colors.text }}>
                 {option}
               </Text>
-            </Pressable>
+            </MotionButton>
           )
         })}
       </View>

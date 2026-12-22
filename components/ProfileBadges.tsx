@@ -1,3 +1,4 @@
+import Animated, { ZoomIn } from 'react-native-reanimated'
 import { useMemo } from 'react'
 import { Link } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -37,10 +38,12 @@ function BadgeShelf({ badges }: { badges: Badge[] }) {
   const stacked = badges.length === 1 || (width - 88) / (fontScale * badges.length) < 83
   return (
     <View className={stacked ? 'gap-3' : 'flex-row'}>
-      {badges.map(badge => (
+      {badges.map((badge, index) => (
         <View key={badgeKey(badge)} accessible accessibilityLabel={badge.title + ', ' + badge.tier}
           className={stacked ? 'flex-row items-center gap-3' : 'flex-1 items-center gap-2 px-1'}>
-          <BadgeArt badge={badge} size={stacked ? 54 : 64} />
+          <Animated.View entering={ZoomIn.delay(index * 65).springify().damping(14)}>
+            <BadgeArt badge={badge} size={stacked ? 54 : 64} />
+          </Animated.View>
           <View className={stacked ? 'flex-1 gap-1' : 'w-full'}>
             <Text className="text-sm font-semibold"
               style={{ color:colors.text, textAlign:stacked ? 'left' : 'center' }}>{badge.title}</Text>

@@ -1,3 +1,4 @@
+import { ProgressFill } from './Motion'
 import { Link } from 'expo-router'
 import { Pressable, Text, View } from 'react-native'
 import { goalName, goalProgress, type Goal } from '../lib/goals'
@@ -16,7 +17,7 @@ export function GoalBar({ goal, unit }: { goal: Goal; unit: Unit }) {
         {goal.completed_at ? ' ✓' : goal.target_date ? ' · By ' + goal.target_date : ''}
       </Text>
       <View className="h-2 overflow-hidden rounded-full" style={{ backgroundColor: colors.border }}>
-        <View className="h-full rounded-full" style={{ width: progress + '%' as `${number}%`, backgroundColor: colors.accent }} />
+        <ProgressFill fraction={progress / 100} />
       </View>
     </View>
   )
