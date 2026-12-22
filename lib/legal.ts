@@ -5,7 +5,7 @@ export const legal = {
   privacy: {
     title: 'Privacy Policy',
     sections: [
-      ['Your information', 'SweatSmart uses your email for sign-in. If you choose Google, Supabase receives your Google email and basic profile information. SweatSmart saves profile preferences (including optional birthday and featured badges), workouts, goals and bodyweight entries in Supabase. Your phone also stores your session and unfinished workout.'],
+      ['Your information', 'SweatSmart uses your email for sign-in. If you choose Google, Supabase receives your Google email and basic profile information. SweatSmart saves profile preferences (including any photo, username, bio, birthday, height, training preferences and featured badges), workouts, cardio, notes, goals and bodyweight entries in Supabase. Your phone also stores your session and unfinished workout.'],
       ['Your controls', 'Use Settings to manage reminders or delete your account. You can remove individual workouts and bodyweight entries from your history.'],
       ['TODO before publication', 'Replace this draft with the reviewed policy. Include the operator and contact details, effective date, purposes, providers, retention and backup periods, data rights and request process.'],
     ],

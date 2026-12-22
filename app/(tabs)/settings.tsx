@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
-import { NameInput } from '../../components/NameInput'
+import { AthleteCard } from '../../components/AthleteCard'
 import { SettingChoice } from '../../components/SettingChoice'
 import { AccountHeader, Appearance, SettingRow, SettingsGroup } from '../../components/SettingsGroup'
 import { useAuth } from '../../lib/auth'
@@ -35,7 +35,8 @@ function SettingsForm({ userId }: { userId: string }) {
   const { profile } = form
   const [leaving, setLeaving] = useState(false)
   const [logoutError, setLogoutError] = useState('')
-  const busy = leaving || form.saving
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const busy = leaving || form.saving || photoBusy
   const controls = { editing: form.editing, disabled: busy }
 
   async function signOut() {
@@ -59,18 +60,7 @@ function SettingsForm({ userId }: { userId: string }) {
           <SettingsGroup title="Profile">
             {profile ? (
               <>
-                {form.editing ? (
-                  <View className="p-4">
-                    <NameInput label="Name" value={profile.display_name} disabled={busy}
-                      onChange={display_name => form.edit({ display_name })} />
-                  </View>
-                ) : (
-                  <SettingRow icon="person-circle-outline" label="Name">
-                    <Text className="shrink text-right font-semibold" style={{ color: colors.muted }}>
-                      {profile.display_name ?? 'Not set'}
-                    </Text>
-                  </SettingRow>
-                )}
+                <AthleteCard {...controls} profile={profile} edit={form.edit} onPhotoBusy={setPhotoBusy} />
                 {form.editing ? (
                   <View className="px-4"><Birthday value={profile.birthday} disabled={busy} onChange={birthday => form.edit({ birthday })} /></View>
                 ) : (

@@ -1,3 +1,4 @@
+import { athleteChanges, type Athlete } from './athlete'
 import { useNotifications } from '../lib/notifications'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
@@ -5,7 +6,7 @@ import { cleanName } from './displayName'
 import { useAuth } from './auth'
 import type { Unit } from './weight'
 
-type Profile = {
+export type Profile = Athlete & {
   birthday: string | null
   display_name: string | null
   weekly_goal: number | null
@@ -14,7 +15,7 @@ type Profile = {
   sex: string | null
   split_type: string | null
 }
-const fields = 'birthday, display_name, units, sex, split_type, rest_seconds, weekly_goal'
+const fields = 'username,bio,height_cm,fitness_goal,experience,favourite_exercise,banner,avatar,featured_badges,birthday, display_name, units, sex, split_type, rest_seconds, weekly_goal'
 
 export function useProfile(userId: string) {
   const notifications = useNotifications()
@@ -49,7 +50,7 @@ export function useProfile(userId: string) {
 
   function edit(changes: Partial<Profile>) {
     resetFeedback()
-    if (profile) setDraft({ ...draft, ...changes })
+    if (profile) setDraft(current => ({ ...current, ...changes }))
   }
 
   async function save() {
@@ -58,15 +59,24 @@ export function useProfile(userId: string) {
       setDraft(null)
       return
     }
+    const normalized = athleteChanges(draft)
+    if (!normalized.changes) {
+      setError(normalized.error)
+      return
+    }
     setSaving(true)
     setError('')
     try {
       const changes = draft.display_name === undefined
-        ? draft
-        : { ...draft, display_name: cleanName(draft.display_name) }
+        ? normalized.changes
+        : { ...normalized.changes, display_name: cleanName(draft.display_name) }
       const { data, error } = await client.from('profiles')
         .update(changes)
         .eq('id', userId).select(fields).single<Profile>()
+      if (error?.code === '23505') {
+        setError('That username is already taken. Try another.')
+        return
+      }
       if (error) throw error
       setProfile(data)
       setDraft(null)
