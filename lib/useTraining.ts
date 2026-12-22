@@ -21,7 +21,7 @@ export async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data
 
 export async function loadTraining(client: SupabaseClient, userId: string, signal: AbortSignal, badges = false): Promise<Training> {
   const [workouts, lifts, profile] = await Promise.all([
-    pages<WorkoutRow>(offset => client.from('workouts').select(badges ? 'id,performed_on,day_type,duration_seconds,finish_minute,scheduled_days' : 'id,performed_on,day_type,duration_seconds')
+    pages<WorkoutRow>(offset => client.from('workouts').select(badges ? 'id,performed_on,day_type,activities,duration_seconds,finish_minute,scheduled_days' : 'id,performed_on,day_type,activities,duration_seconds')
       .eq('user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal).returns<WorkoutRow[]>()),
     pages<Lift>(offset => client.from('sets')
       .select('exercise_id,workout_id,feel,created_at,weight_kg,reps,workouts!inner(performed_on),exercises!inner(name,movement_type,primary_muscle,secondary_muscles)')

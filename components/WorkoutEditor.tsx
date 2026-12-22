@@ -1,3 +1,5 @@
+import { ActivityEditor } from './ActivityEditor'
+import { activityText, workoutText } from '../lib/activities'
 import type { WorkoutSession } from '../lib/workoutSession'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useNotifications } from '../lib/notifications'
@@ -22,7 +24,7 @@ export function WorkoutEditor({ draft }: Props) {
   const goals = useGoals()
   const { client } = useAuth()
   const { colors } = useTheme()
-  const { skip, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
+  const { skip, setActivities, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
   const router = useRouter()
   const { active, remaining, available, canFinish } = workoutOptions(draft)
   const [picking, setPicking] = useState<'day' | 'extend' | null>(null)
@@ -30,6 +32,9 @@ export function WorkoutEditor({ draft }: Props) {
   const inFlight = useRef(false)
   const count = draft.blocks.reduce((n, block) => n + block.sets.length, 0)
 
+  const activities = draft.activities ?? []
+  const [editing, edit] = useState<number | null>(null)
+  const summary = workoutText(count, activities)
   function openExercise(exercise: Exercise) {
     setError('')
     setPicking(null)
@@ -53,7 +58,8 @@ export function WorkoutEditor({ draft }: Props) {
     setError('')
     try {
       const now = new Date()
-      const { data, error } = await client.rpc('log_badge_workout', {
+      const { data, error } = await client.rpc('log_session', {
+        p_activities: activities,
         ...result.payload, seconds: duration(draft.beganAt, now.getTime()),
         local_minute: now.getHours() * 60 + now.getMinutes(),
         source_id: draft.routineId ?? null, source_template: draft.template ?? null,
@@ -63,13 +69,13 @@ export function WorkoutEditor({ draft }: Props) {
         return
       }
       if (error?.code === 'PGRST202') {
-        setError('Workout logging needs the 018_achievements.sql migration in Supabase.')
+        setError('Workout logging needs the 019_activities.sql migration in Supabase.')
         return
       }
       if (error || data !== draft.id) throw new Error()
       notifications.refresh()
       await goals.reload(true)
-      onExit(draft.type + ' saved · ' + count + (count === 1 ? ' set' : ' sets'))
+      onExit(draft.type + ' saved · ' + summary)
     } catch {
       setError('Could not confirm the save. Check your connection and tap Finish workout again.')
     } finally {
@@ -85,9 +91,9 @@ export function WorkoutEditor({ draft }: Props) {
       ) : (
         <>
           {!canFinish && !draft.plan?.length && remaining.length > 0 && (
-            <Text style={{ color:colors.muted }}>Add your first exercise to start logging sets.</Text>
+            <Text style={{ color:colors.muted }}>Add an exercise or log a timed activity.</Text>
           )}
-          {canFinish && (
+          {!!draft.blocks.length && (
             <Section title="Completed exercises">
               {draft.blocks.map(({ exercise, sets }) => (
                 <Pressable key={exercise.id} accessibilityRole="button" disabled={saving}
@@ -98,6 +104,17 @@ export function WorkoutEditor({ draft }: Props) {
                     <Text style={{ color: colors.muted }}>{sets.length} {sets.length === 1 ? 'set' : 'sets'}</Text>
                   </View>
                   <Text style={{ color: colors.accent }}>Edit</Text>
+                </Pressable>
+              ))}
+            </Section>
+          )}
+          {activities.length > 0 && (
+            <Section title="Activities">
+              {activities.map((a,i) => (
+                <Pressable key={i} accessibilityRole="button" disabled={saving} onPress={() => edit(i)}
+                  className="min-h-[48px] flex-row items-center gap-2">
+                  <Text className="flex-1" style={{ color:colors.text }}>{activityText(a)}</Text>
+                  <Text style={{ color:colors.accent }}>Edit</Text>
                 </Pressable>
               ))}
             </Section>
@@ -129,14 +146,25 @@ export function WorkoutEditor({ draft }: Props) {
           ) : (
             <Text style={{ color: colors.muted }}>No more exercises available for {draft.type}.</Text>
           )}
-          {draft.type !== 'Other' && available.length > 0 && (
+          {draft.type !== 'Other' && (
             <Action label="Extend workout" disabled={saving} onPress={() => setPicking('extend')} />
           )}
-          {picking && <ExercisePicker extended={picking === 'extend'} exercises={picking === 'extend' ? available : remaining} onClose={() => setPicking(null)} onPick={openExercise} />}
+          {(draft.type === 'Other' || canFinish) && (
+            <Action label="+ Cardio or other activity" disabled={saving} onPress={() => edit(activities.length)} />
+          )}
+          {editing !== null && <ActivityEditor initial={activities[editing]} close={() => edit(null)}
+            save={value => {
+              const next = [...activities]
+              if (value) next[editing] = value
+              else next.splice(editing,1)
+              setActivities(next)
+              edit(null)
+            }} />}
+          {picking && <ExercisePicker onActivity={() => { setPicking(null); edit(activities.length) }} extended={picking === 'extend'} exercises={picking === 'extend' ? available : remaining} onClose={() => setPicking(null)} onPick={openExercise} />}
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {canFinish && (
             <Action disabled={saving} onPress={finish}
-              label={saving ? 'Saving…' : 'Finish workout · ' + count + (count === 1 ? ' set' : ' sets')} />
+              label={saving ? 'Saving…' : 'Finish workout · ' + summary} />
           )}
         </>
       )}

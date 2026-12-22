@@ -1,3 +1,4 @@
+import { CardioStats } from '../../components/CardioStats'
 import { Link } from 'expo-router'
 import { GoalSummary } from '../../components/GoalSummary'
 import { DashboardHeader } from '../../components/DashboardHeader'
@@ -96,6 +97,9 @@ function StatsDashboard({ userId }: { userId: string }) {
             {!data || trainingFailed ? fallback : data.goal === null
               ? <GoalSetup onSaved={reload} />
               : <Consistency days={data.days} goal={data.goal} />}
+          </StatsCard>
+          <StatsCard title="Cardio" icon="heart-outline" summary="Time, distance and pace">
+            {training ? <CardioStats rows={training.workouts} /> : fallback}
           </StatsCard>
           <StatsCard title="Bodyweight tracking" icon="scale-outline" summary={weightSummary}>
             {failed ? (

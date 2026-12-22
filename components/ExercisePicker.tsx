@@ -7,13 +7,14 @@ import { useTheme } from '../lib/theme'
 import type { Exercise } from '../lib/workout'
 
 type Props = {
+  onActivity?: () => void
   extended?: boolean
   exercises: Exercise[]
   onPick: (exercise: Exercise) => void
   onClose: () => void
 }
 
-export function ExercisePicker({ exercises, extended, onPick, onClose }: Props) {
+export function ExercisePicker({ exercises, extended, onActivity, onPick, onClose }: Props) {
   const { colors } = useTheme()
   const filters = useLibraryFilters(exercises)
   return (
@@ -26,6 +27,7 @@ export function ExercisePicker({ exercises, extended, onPick, onClose }: Props) 
               <Text style={{ color: colors.accent }}>Cancel</Text>
             </Pressable>
           </View>
+          {extended && onActivity && <Action label="Cardio or other activity" disabled={false} onPress={onActivity} />}
           {extended && <Text style={{ color: colors.muted }}>Pick a primary muscle or search the full library. Everything counts toward this workout.</Text>}
           <FlatList data={filters.results} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
             keyExtractor={item => item.id}

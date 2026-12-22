@@ -1,3 +1,4 @@
+import type { Activity } from './activities'
 import { useNotifications } from '../lib/notifications'
 import { useActiveWorkout } from './activeWorkout'
 import { useGoals } from '../lib/goalState'
@@ -7,7 +8,7 @@ import { useAuth } from './auth'
 import type { Unit } from './weight'
 import type { Exercise } from './workout'
 
-type Recent = { id: string; day_type: string; performed_on: string; sets: { exercise_id: string }[] }
+type Recent = { activities: Activity[]; id: string; day_type: string; performed_on: string; sets: { exercise_id: string }[] }
 export type HomeProfile = { display_name: string | null; rest_seconds: number; units: Unit; split_type: string | null }
 type HomeData = HomeProfile & { exercises: Exercise[]; recent: Recent[] }
 
@@ -31,7 +32,7 @@ export function useWorkoutHome(userId: string) {
             .abortSignal(signal).single<HomeProfile>(),
           client.from('exercises').select('id,name,primary_muscle,secondary_muscles,equipment,movement_type')
             .order('name').abortSignal(signal).returns<Exercise[]>(),
-          client.from('workouts').select('id,day_type,performed_on,sets(exercise_id)').eq('user_id', userId)
+          client.from('workouts').select('id,day_type,performed_on,activities,sets(exercise_id)').eq('user_id', userId)
             .order('performed_on', { ascending: false }).limit(5).abortSignal(signal).returns<Recent[]>(),
         ])
         if (signal.aborted) return

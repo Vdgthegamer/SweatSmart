@@ -1,3 +1,4 @@
+import { activityText, workoutText } from '../lib/activities'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Alert, Text, View } from 'react-native'
@@ -36,6 +37,9 @@ export default function History() {
       {data && matches.map(w => (
         <Section key={w.id} title={w.day_type}>
           <Text style={{ color:colors.muted }}>{w.duration_seconds === null ? 'Duration unavailable' : 'Duration · ' + clock(w.duration_seconds)}</Text>
+          {w.activities?.map((a,i) => (
+            <Text key={i} style={{ color:colors.text }}>{activityText(a)}{a.notes ? ' · ' + a.notes : ''}</Text>
+          ))}
           {w.blocks.map(b => (
             <View key={b.id} className="gap-2">
               <Text className="font-bold" style={{ color:colors.text }}>{b.name}</Text>
@@ -45,7 +49,7 @@ export default function History() {
               <SetList sets={b.sets} unit={data.unit} />
             </View>
           ))}
-          <Action label="Repeat this workout" disabled={draft !== null || !w.blocks.length || home.deleting}
+          <Action label={w.activities?.length ? 'Start similar workout' : 'Repeat this workout'} disabled={draft !== null || home.deleting}
             onPress={() => {
               if (!home.data) return
               start({ type:w.day_type, date:dayKey(new Date()), unit:data.unit, restSeconds:home.data.rest_seconds,
@@ -53,7 +57,7 @@ export default function History() {
               router.dismissTo('/')
               router.push('/workout')
             }} />
-          <DeleteButton label="Delete workout" description={w.day_type + ' · ' + date + ' · ' + w.sets.length + ' sets'}
+          <DeleteButton label="Delete workout" description={w.day_type + ' · ' + date + ' · ' + workoutText(w.sets.length,w.activities)}
             disabled={home.deleting} onConfirm={async () => {
               try { await home.removeWorkout(w.id) }
               catch { Alert.alert('Could not confirm deletion. Check your connection.') }

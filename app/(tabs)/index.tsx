@@ -1,3 +1,4 @@
+import { workoutText } from '../../lib/activities'
 import { WeeklySchedule } from '../../components/WeeklySchedule'
 import { useRoutineSchedule } from '../../lib/useRoutineSchedule'
 import { Ready } from '../../components/Ready'
@@ -82,9 +83,9 @@ function WorkoutHome({ userId }: { userId: string }) {
                 {data.recent.map((workout, index) => {
                   const date = localDate(workout.performed_on)
                   const count = workout.sets.length
-                  const summary = count + (count === 1 ? ' set' : ' sets')
+                  const summary = workoutText(count, workout.activities)
                   const ids = new Set(workout.sets.map(set => set.exercise_id))
-                  const names = data.exercises.filter(e => ids.has(e.id)).map(e => e.name).join(', ')
+                  const names = data.exercises.filter(e => ids.has(e.id)).map(e => e.name).concat(workout.activities.map(a => a.name)).join(', ')
                   return (
                     <View key={workout.id} className="flex-row items-center gap-3 py-4"
                       style={{ borderTopWidth: index ? 1 : 0, borderColor: colors.border }}>
@@ -99,7 +100,7 @@ function WorkoutHome({ userId }: { userId: string }) {
                         <Text className="text-base font-semibold" style={{ color: colors.text }}>{workout.day_type}</Text>
                         <Text style={{ color: colors.muted }}>
                           {date.getFullYear() !== new Date().getFullYear() ? date.getFullYear() + ' · ' : ''}
-                          {ids.size} {ids.size === 1 ? 'exercise' : 'exercises'} · {summary}
+                          {summary}
                         </Text>
                         {!!names && <Text numberOfLines={2} style={{ color: colors.muted }}>{names}</Text>}
                       </View>

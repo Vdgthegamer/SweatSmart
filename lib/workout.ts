@@ -1,3 +1,4 @@
+import { validActivity, type Activity } from './activities.ts'
 import type { Target } from './routines'
 import { muscleName } from './training.ts'
 import { displayWeight, parseLoad, type Unit } from './weight.ts'
@@ -19,6 +20,7 @@ export type Block = {
   editing?: { index: number; value: DraftSet }
 }
 export type Draft = {
+  activities?: Activity[]
   id: string
   date: string
   type: string
@@ -53,7 +55,8 @@ export function workoutPayload(draft: Draft) {
       sets.push({ exercise_id: exercise.id, weight_kg, reps, feel: entry.feel })
     }
   }
-  if (!sets.length) return { error: 'Add at least one set.' }
+  if (draft.activities && !draft.activities.every(validActivity)) return { error: 'Check your activities.' }
+  if (!sets.length && !draft.activities?.length) return { error: 'Add at least one set.' }
   return { payload: { p_id: draft.id, p_day: draft.date, p_type: draft.type, p_sets: sets } }
 }
 
@@ -127,5 +130,5 @@ export function workoutOptions(draft: Draft & { exercises: Exercise[]; planDay?:
   const available = draft.exercises.filter(exercise => !used.has(exercise.id))
   const day = draft.plan ? draft.planDay : draft.type
   const remaining = available.filter(exercise => !day || day === 'Other' || matchesDay(exercise, day))
-  return { active, remaining, available, canFinish: !active && draft.blocks.length > 0 }
+  return { active, remaining, available, canFinish: !active && (draft.blocks.length > 0 || !!draft.activities?.length) }
 }

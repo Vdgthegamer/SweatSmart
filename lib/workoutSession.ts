@@ -1,3 +1,4 @@
+import { validActivity } from './activities.ts'
 import { validTarget, type Target } from './routines.ts'
 import type { Draft, Exercise, DraftSet, Block } from './workout'
 
@@ -59,8 +60,9 @@ export function restore(raw: string | null, now: number): WorkoutSession | null 
       || !Array.isArray(d.exercises) || !d.exercises.every(isExercise)
       || !Array.isArray(d.blocks) || !d.blocks.every(isBlock)) return null
     const { id, type, date, unit, exercises, blocks, restSeconds, restUntil } = d
+    if (d.activities !== undefined && (!Array.isArray(d.activities) || !d.activities.every(validActivity))) return null
     if (d.plan && (!Array.isArray(d.plan) || !d.plan.every(validTarget))) return null
-    return { ...(typeof d.planDay === 'string' && { planDay: d.planDay }),
+    return { ...(d.activities && { activities:d.activities }), ...(typeof d.planDay === 'string' && { planDay: d.planDay }),
       ...(typeof d.routineId === 'string' && { routineId:d.routineId }),
       ...(typeof d.template === 'string' && { template:d.template }), ...(Number.isSafeInteger(d.beganAt) && { beganAt:d.beganAt }), ...(d.plan && { plan: d.plan }), id, type, date, unit, exercises, blocks, restSeconds,
       restUntil: remainingSeconds(restUntil, now) ? restUntil : null }

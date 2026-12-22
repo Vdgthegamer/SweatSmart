@@ -51,7 +51,7 @@ export function collection(data: Training, today: string, completed: string[]) {
       if (w.finish_minute > 1200) dates.owl.push(day)
     }
     const legsOnly = w.sets.length > 0 && w.sets.every(s => s.exercises.movement_type === "legs")
-    if (legsOnly || /^(legs|lower|leg day|lower body)$/i.test(w.day_type)) dates.legs.push(day)
+    if (w.sets.length && (legsOnly || /^(legs|lower|leg day|lower body)$/i.test(w.day_type))) dates.legs.push(day)
     if (w.scheduled_days?.length) {
       const done = scheduled.get(week) ?? new Set<number>()
       const weekday = new Date(day).getUTCDay()

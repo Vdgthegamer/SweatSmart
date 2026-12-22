@@ -104,6 +104,9 @@ function useSessionState() {
       setNewSet(completed)
       setDraft(current => current && updateBlocks(current, blocks, completed, now))
     },
+    setActivities(activities: WorkoutSession['activities']) {
+      setDraft(current => current && { ...current, activities })
+    },
     skip(id: string) {
       setDraft(current => current && { ...current, plan: current.plan?.filter(t => t.exercise_id !== id) })
     },
@@ -112,7 +115,7 @@ function useSessionState() {
       setDraft(current => current && { ...current, restUntil: adjustRest(current.restUntil, seconds, now) })
     },
     discard() {
-      Alert.alert('Discard workout?', 'All unsaved exercises and sets will be permanently removed from this device.', [
+      Alert.alert('Discard workout?', 'All unsaved exercises, activities and sets will be permanently removed from this device.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Discard', style: 'destructive', onPress: () => exit('') },
       ])

@@ -1,3 +1,4 @@
+import { activityText } from '../lib/activities'
 import { useAuth } from '../lib/auth'
 import { useTraining } from '../lib/useTraining'
 import { useGoals } from '../lib/goalState'
@@ -115,7 +116,8 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
           </Animated.View>
           <Text style={{ color: colors.muted }}>Another session in the books. Keep it up!</Text>
         </View>
-        <Totals draft={draft} />
+        {!!draft.blocks.length && <Totals draft={draft} />}
+        {draft.activities?.map((a,i) => <Text key={i} style={{ color:colors.text }}>{activityText(a)}</Text>)}
         {historyFailed || failed || goals.failed ? (
           <Section title="Workout saved">
             <Text style={{ color: colors.text }}>Could not check records or badges.</Text>
@@ -123,7 +125,7 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
           </Section>
         ) : !results ? <ActivityIndicator accessibilityLabel="Checking records and badges" color={colors.accent} /> : (
           <>
-            <Animated.View entering={FadeInDown.delay(680)}>
+            {!!draft.blocks.length && <Animated.View entering={FadeInDown.delay(680)}>
               <Section title={`Personal records · ${results.records.length}`}>
                 {!results.records.length && <Text style={{ color: colors.muted }}>No new records this workout.</Text>}
                 {results.records.map((r, i) => (
@@ -133,7 +135,7 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
                   </View>
                 ))}
               </Section>
-            </Animated.View>
+            </Animated.View>}
             {results.unlocked.length > 0 && (
               <Animated.View entering={FadeInDown.delay(820)} style={{ gap: 12 }}>
                 <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.muted }}>
@@ -144,7 +146,7 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
             )}
           </>
         )}
-        <Action label={savedRoutine ? 'Routine saved' : 'Save as routine'} disabled={savedRoutine} onPress={() => edit(true)} />
+        {!!draft.blocks.length && <Action label={savedRoutine ? 'Routine saved' : draft.activities?.length ? 'Save lifts as routine' : 'Save as routine'} disabled={savedRoutine} onPress={() => edit(true)} />}
         {editing && <RoutineEditor initial={fromWorkout(draft)} exercises={draft.blocks.map(b => b.exercise)}
           close={saved => { edit(false); mark(saved) }} />}
       </ScrollView>
