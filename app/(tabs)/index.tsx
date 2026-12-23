@@ -1,3 +1,4 @@
+import { SyncStatus } from '../../components/SyncStatus'
 import { workoutText } from '../../lib/activities'
 import { WeeklySchedule } from '../../components/WeeklySchedule'
 import { useRoutineSchedule } from '../../lib/useRoutineSchedule'
@@ -29,7 +30,7 @@ export default function Home() {
 
 function WorkoutHome({ userId }: { userId: string }) {
   const { colors } = useTheme()
-  const { data, error, reload, deleting, removeWorkout } = useWorkoutHome(userId)
+  const { data, error, cached, reload, deleting, removeWorkout } = useWorkoutHome(userId)
   const { draft, message, setMessage, discard, saving, storageError } = useActiveWorkout()
   const router = useRouter()
   const schedule = useRoutineSchedule(userId)
@@ -47,6 +48,7 @@ function WorkoutHome({ userId }: { userId: string }) {
           </Pressable>
         </Link>
         {!!message && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{message}</Text>}
+        <SyncStatus />
         <StorageWarning />
         {draft === undefined ? (
           !storageError && <ActivityIndicator accessibilityLabel="Checking for unfinished workouts" color={colors.accent} />
@@ -60,6 +62,14 @@ function WorkoutHome({ userId }: { userId: string }) {
               <Text className="font-semibold" style={{ color: colors.error }}>Discard workout</Text>
             </Pressable>
           </View>
+        ) : cached && data?.exercises.length ? (
+          <>
+            <Section title="Offline workouts">
+              <Text style={{color:colors.muted}}>Using your last saved exercise library and preferences. You can still log sets and activities.</Text>
+              <Action label="Reconnect" disabled={false} onPress={reload} />
+            </Section>
+            <WorkoutSetup restSeconds={data.rest_seconds} exercises={data.exercises} split_type={data.split_type} units={data.units} />
+          </>
         ) : error || (data && !data.exercises.length) ? (
           <Section title="Workout setup">
             <Text style={{ color: colors.error }}>{error || 'The exercise library is empty. Try again after exercises have been added.'}</Text>

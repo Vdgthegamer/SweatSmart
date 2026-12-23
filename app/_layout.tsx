@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { Launch } from '../components/Launch'
 import { SetupGate } from '../components/SetupGate'
 import { NotificationProvider } from '../lib/notifications'
+import { SyncProvider } from '../lib/sync'
 import { GoalProvider } from '../lib/goalState'
 import '../global.css'
 import { Stack } from 'expo-router'
@@ -67,7 +68,7 @@ function Destination({ session }: { session: Session | null }) {
       <SetupGate key={session?.user.id}>
         <WorkoutProvider key={session?.user.id}>
           <NotificationProvider>
-            <GoalProvider>
+            <GoalProvider><SyncProvider>
               <Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'default' }}>
                 <Stack.Protected guard={!!session}>
                   <Stack.Screen name="(tabs)" />
@@ -87,7 +88,7 @@ function Destination({ session }: { session: Session | null }) {
                   <Stack.Screen name="login" />
                 </Stack.Protected>
               </Stack>
-            </GoalProvider>
+            </SyncProvider></GoalProvider>
           </NotificationProvider>
         </WorkoutProvider>
       </SetupGate>

@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Alert, AppState } from 'react-native'
 import { randomUUID } from 'expo-crypto'
 import * as Haptics from 'expo-haptics'
+import { outbox } from './localWorkouts'
 import { useWorkoutHistory } from './useWorkoutHistory'
 import { useAuth } from './auth'
 import { adjustRest, begin, restore, updateBlocks, workoutStorage, type Setup, type WorkoutSession } from './workoutSession'
@@ -28,9 +29,16 @@ function useSessionState() {
     if (!userId || (draft !== undefined && draft === persisted.current)) return
     let current = true
     if (draft === undefined) {
-      storage.load(userId).then(raw => {
+      storage.load(userId).then(async raw => {
         if (!current) return
         const session = restore(raw, Date.now())
+        // A crash can interrupt removal of the draft just after the queue write.
+        if (session && (await outbox.list(userId)).some(row=>row.p_id===session.id)) {
+          await storage.write(userId,null)
+          if (current) { persisted.current=null;setDraft(null) }
+          return
+        }
+        if (!current) return
         persisted.current = session
         setDraft(session)
         if (raw && !session) setMessage('The local workout was damaged and could not be restored.')

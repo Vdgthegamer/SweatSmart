@@ -3,6 +3,8 @@ import { useRef, useState } from 'react'
 import { Alert, Keyboard, Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { completionKey, confirmation, deleteAccount, pendingKey } from '../lib/account'
+import { outbox } from '../lib/localWorkouts'
+import { cacheKey } from '../lib/outbox'
 import { clearWorkout } from '../lib/activeWorkout'
 import { useAuth } from '../lib/auth'
 import { replaceAlerts } from '../lib/localAlerts'
@@ -47,7 +49,7 @@ export function DeleteAccount({ disabled }: { disabled: boolean }) {
         },
         async clear() {
           await Promise.all([
-            clearWorkout(id), AsyncStorage.multiRemove([completionKey(id),pendingKey(id)]),
+            clearWorkout(id), outbox.clear(id), AsyncStorage.multiRemove([completionKey(id),pendingKey(id),cacheKey(id)]),
             replaceAlerts('all'),
           ])
         },

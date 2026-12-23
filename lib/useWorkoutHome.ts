@@ -1,9 +1,12 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { cacheKey } from './outbox'
+import { SyncRevision } from './localWorkouts'
 import type { Activity } from './activities'
 import { useNotifications } from '../lib/notifications'
 import { useActiveWorkout } from './activeWorkout'
 import { useGoals } from '../lib/goalState'
 import { useFocusEffect } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { useCallback, useContext, useState } from 'react'
 import { useAuth } from './auth'
 import type { Unit } from './weight'
 import type { Exercise } from './workout'
@@ -13,6 +16,8 @@ export type HomeProfile = { display_name: string | null; rest_seconds: number; u
 type HomeData = HomeProfile & { exercises: Exercise[]; recent: Recent[] }
 
 export function useWorkoutHome(userId: string) {
+  const version = useContext(SyncRevision)
+  const [cached, setCached] = useState(false)
   const notifications = useNotifications()
   const goals = useGoals()
   const { retryHistory } = useActiveWorkout()
@@ -24,6 +29,16 @@ export function useWorkoutHome(userId: string) {
   useFocusEffect(useCallback(() => {
     const controller = new AbortController()
     const { signal } = controller
+    let answered = false
+    const key = cacheKey(userId)
+    // A previously signed-in user can start while the network is unavailable.
+    void AsyncStorage.getItem(key).then(raw=>{
+      if (!raw || signal.aborted || answered) return
+      const setup:HomeData = JSON.parse(raw)
+      if (!Array.isArray(setup.exercises) || !setup.exercises.length || !['kg','lb'].includes(setup.units)
+        || !Number.isInteger(setup.rest_seconds)) return
+      setData(current=>current ?? {...setup,recent:[]})
+    }).catch(()=>{})
     async function load() {
       setError('')
       try {
@@ -37,14 +52,21 @@ export function useWorkoutHome(userId: string) {
         ])
         if (signal.aborted) return
         if (profile.error || exercises.error || recent.error) throw new Error()
-        setData({ ...profile.data, exercises: exercises.data, recent: recent.data })
+        answered = true
+        const setup = { ...profile.data, exercises: exercises.data }
+        setData({ ...setup, recent: recent.data })
+        setCached(false)
+        void AsyncStorage.setItem(key,JSON.stringify(setup)).catch(()=>{})
       } catch {
-        if (!signal.aborted) setError('Could not load your workouts. Check your connection and try again.')
+        if (!signal.aborted) {
+          setCached(true)
+          setError('Could not refresh workouts. Check your connection and try again.')
+        }
       }
     }
     void load()
     return () => controller.abort()
-  }, [attempt, client, userId]))
+  }, [attempt, client, userId, version]))
   async function removeWorkout(id: string) {
     setDeleting(true)
     try {
@@ -61,5 +83,5 @@ export function useWorkoutHome(userId: string) {
     }
   }
 
-  return { data, error, deleting, removeWorkout, reload: () => setAttempt(n => n + 1) }
+  return { data, error, cached, deleting, removeWorkout, reload: () => setAttempt(n => n + 1) }
 }

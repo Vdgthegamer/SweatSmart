@@ -1,3 +1,4 @@
+import { useSync } from '../lib/sync'
 import { savedCard } from '../lib/shareCard'
 import { ShareWorkout } from './share/ShareWorkout'
 import { activityText } from '../lib/activities'
@@ -84,6 +85,8 @@ function Totals({ draft }: { draft: Draft }) {
 
 export function WorkoutSummary({ draft }: { draft: Draft }) {
   const { colors } = useTheme()
+  const { pending } = useSync()
+  const queued = pending.some(row=>row.p_id===draft.id)
   const [editing, edit] = useState(false)
   const [savedRoutine, mark] = useState(false)
   const { history, historyFailed, retryHistory, done } = useActiveWorkout()
@@ -92,7 +95,7 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
   const goals = useGoals()
   const records = useMemo(() => history ? highlights(draft, history, dayKey(new Date())).records : [], [draft, history])
   const results = useMemo(() => {
-    if (!history || !data || !goals.rows) return null
+    if (queued || !history || !data || !goals.rows) return null
     const today = dayKey(new Date())
     const workouts = data.workouts.filter(w => w.id !== draft.id)
     const before = collection({ ...data, workouts, days: workouts.map(w => w.performed_on),
@@ -100,7 +103,7 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
     const after = collection(data, today, goals.rows.flatMap(g => g.completed_at ? [g.completed_at] : []))
     return { records,
       unlocked: after.filter((badge,i) => badge.earned && !before[i].earned) }
-  }, [draft, history, data, goals.rows, records])
+  }, [draft, history, data, goals.rows, records, queued])
   useEffect(() => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
     const timer = setTimeout(() => setIntro(false), 1850)
@@ -121,7 +124,9 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
         </View>
         {!!draft.blocks.length && <Totals draft={draft} />}
         {draft.activities?.map((a,i) => <Text key={i} style={{ color:colors.text }}>{activityText(a)}</Text>)}
-        {historyFailed || failed || goals.failed ? (
+        {queued ? <Section title="Saved on this device">
+          <Text style={{color:colors.muted}}>Open SweatSmart when connected to sync automatically. Check your records in the calendar after sync.</Text>
+        </Section> : historyFailed || failed || goals.failed ? (
           <Section title="Workout saved">
             <Text style={{ color: colors.text }}>Could not check records or badges.</Text>
             <Action label="Retry highlights" disabled={false} onPress={() => { retryHistory(); retry(); void goals.reload() }} />
@@ -149,8 +154,8 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
             )}
           </>
         )}
-        <ShareWorkout data={savedCard(draft, records)} />
-        {!!draft.blocks.length && <Action label={savedRoutine ? 'Routine saved' : draft.activities?.length ? 'Save lifts as routine' : 'Save as routine'} disabled={savedRoutine} onPress={() => edit(true)} />}
+        <ShareWorkout data={savedCard(draft, queued ? [] : records)} />
+        {!queued && !!draft.blocks.length && <Action label={savedRoutine ? 'Routine saved' : draft.activities?.length ? 'Save lifts as routine' : 'Save as routine'} disabled={savedRoutine} onPress={() => edit(true)} />}
         {editing && <RoutineEditor initial={fromWorkout(draft)} exercises={draft.blocks.map(b => b.exercise)}
           close={saved => { edit(false); mark(saved) }} />}
       </ScrollView>

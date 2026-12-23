@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { WorkoutRow } from './history'
 import { useFocusEffect } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { SyncRevision } from './localWorkouts'
+import { useCallback, useContext, useState } from 'react'
 import { useAuth } from './auth'
 import type { LoggedLift as Lift } from './progression'
 import type { Unit } from './weight'
@@ -33,6 +34,7 @@ export async function loadTraining(client: SupabaseClient, userId: string, signa
 }
 
 export function useTraining(userId: string, badges = false, notes = false) {
+  const version = useContext(SyncRevision)
   const { client } = useAuth()
   const [data, setData] = useState<Training>()
   const [failed, setFailed] = useState(false)
@@ -51,6 +53,6 @@ export function useTraining(userId: string, badges = false, notes = false) {
     }
     void load()
     return () => controller.abort()
-  }, [client, userId, attempt, badges, notes]))
+  }, [client, userId, attempt, badges, notes, version]))
   return { data, failed, retry: () => setAttempt(n => n + 1) }
 }

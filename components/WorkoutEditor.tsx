@@ -4,7 +4,8 @@ import { activityText, workoutText } from '../lib/activities'
 import type { WorkoutSession } from '../lib/workoutSession'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useNotifications } from '../lib/notifications'
-import { duration } from '../lib/history'
+import { sessionRequest } from '../lib/outbox'
+import { useSync } from '../lib/sync'
 import { useGoals } from '../lib/goalState'
 import { targetText } from '../lib/routines'
 import { useRouter } from 'expo-router'
@@ -13,7 +14,7 @@ import { Alert, Keyboard, Pressable, Text, View } from 'react-native'
 import { useAuth } from '../lib/auth'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
-import { firstSet, privateNotes, workoutOptions, workoutPayload, type Exercise } from '../lib/workout'
+import { firstSet, workoutOptions, workoutPayload, type Exercise } from '../lib/workout'
 import { Action } from './Action'
 import { Section } from './Section'
 import { ExercisePicker } from './ExercisePicker'
@@ -23,7 +24,8 @@ type Props = { draft: WorkoutSession }
 export function WorkoutEditor({ draft }: Props) {
   const notifications = useNotifications()
   const goals = useGoals()
-  const { client, session } = useAuth()
+  const { session } = useAuth()
+  const sync = useSync()
   const { colors } = useTheme()
   const { setNote, addExercise, skip, setActivities, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
   const router = useRouter()
@@ -58,26 +60,16 @@ export function WorkoutEditor({ draft }: Props) {
     setSaving(true)
     setError('')
     try {
-      const now = new Date()
-      const { data, error } = await client.rpc('log_session_notes', {
-        p_owner:session!.user.id, ...privateNotes(draft),
-        p_activities: activities,
-        ...result.payload, seconds: duration(draft.beganAt, now.getTime()),
-        local_minute: now.getHours() * 60 + now.getMinutes(),
-        source_id: draft.routineId ?? null, source_template: draft.template ?? null,
-      })
-      if (error?.code === 'PT409') {
-        setError('This workout was already saved with different details. Your latest changes were not saved.')
+      const saved = await sync.finish(sessionRequest(session!.user.id,draft,result.payload,new Date()))
+      if (saved.error) {
+        setError(saved.error)
         return
       }
-      if (error?.code === 'PGRST202') {
-        setError('Workout logging needs the 022_workout_notes.sql migration in Supabase.')
-        return
+      if (!saved.queued) {
+        notifications.refresh()
+        void goals.reload(true)
       }
-      if (error || data !== draft.id) throw new Error()
-      notifications.refresh()
-      await goals.reload(true)
-      onExit(draft.type + ' saved · ' + summary)
+      onExit(draft.type + (saved.queued ? ' saved on device · ' : ' saved · ') + summary)
     } catch {
       setError('Could not confirm the save. Check your connection and tap Finish workout again.')
     } finally {
