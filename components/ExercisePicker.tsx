@@ -1,3 +1,4 @@
+import { CustomExercise } from './CustomExercise'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { LibraryFilters, useLibraryFilters } from './LibraryFilters'
 import { Action } from './Action'
@@ -7,6 +8,7 @@ import { useTheme } from '../lib/theme'
 import type { Exercise } from '../lib/workout'
 
 type Props = {
+  onCreate?: (exercise:Exercise)=>void
   onActivity?: () => void
   extended?: boolean
   exercises: Exercise[]
@@ -14,7 +16,7 @@ type Props = {
   onClose: () => void
 }
 
-export function ExercisePicker({ exercises, extended, onActivity, onPick, onClose }: Props) {
+export function ExercisePicker({ exercises, onCreate, extended, onActivity, onPick, onClose }: Props) {
   const { colors } = useTheme()
   const filters = useLibraryFilters(exercises)
   return (
@@ -31,7 +33,7 @@ export function ExercisePicker({ exercises, extended, onActivity, onPick, onClos
           {extended && <Text style={{ color: colors.muted }}>Pick a primary muscle or search the full library. Everything counts toward this workout.</Text>}
           <FlatList data={filters.results} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
             keyExtractor={item => item.id}
-            ListHeaderComponent={<View className="gap-3 pb-3"><LibraryFilters filters={filters} /></View>}
+            ListHeaderComponent={<View className="gap-3 pb-3">{onCreate && <CustomExercise library={exercises} created={onCreate} />}<LibraryFilters filters={filters} /></View>}
             ListEmptyComponent={(
               <View className="gap-3">
                 <Text style={{ color: colors.muted }}>No matching exercises.</Text>

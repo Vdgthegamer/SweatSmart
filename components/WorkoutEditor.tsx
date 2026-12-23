@@ -8,7 +8,7 @@ import { useGoals } from '../lib/goalState'
 import { targetText } from '../lib/routines'
 import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
-import { Keyboard, Pressable, Text, View } from 'react-native'
+import { Alert, Keyboard, Pressable, Text, View } from 'react-native'
 import { useAuth } from '../lib/auth'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
@@ -24,7 +24,7 @@ export function WorkoutEditor({ draft }: Props) {
   const goals = useGoals()
   const { client } = useAuth()
   const { colors } = useTheme()
-  const { skip, setActivities, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
+  const { addExercise, skip, setActivities, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
   const router = useRouter()
   const { active, remaining, available, canFinish } = workoutOptions(draft)
   const [picking, setPicking] = useState<'day' | 'extend' | null>(null)
@@ -160,7 +160,11 @@ export function WorkoutEditor({ draft }: Props) {
               setActivities(next)
               edit(null)
             }} />}
-          {picking && <ExercisePicker onActivity={() => { setPicking(null); edit(activities.length) }} extended={picking === 'extend'} exercises={picking === 'extend' ? available : remaining} onClose={() => setPicking(null)} onPick={openExercise} />}
+          {picking && <ExercisePicker onCreate={exercise=>{
+            addExercise(exercise)
+            if (picking==='extend' || workoutOptions({...draft,exercises:[exercise]}).remaining.length) openExercise(exercise)
+            else Alert.alert('Exercise saved', 'This movement belongs to a different day. Use Extend workout to include it.')
+          }} onActivity={() => { setPicking(null); edit(activities.length) }} extended={picking === 'extend'} exercises={picking === 'extend' ? available : remaining} onClose={() => setPicking(null)} onPick={openExercise} />}
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {canFinish && (
             <Action disabled={saving} onPress={finish}

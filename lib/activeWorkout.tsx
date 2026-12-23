@@ -104,6 +104,9 @@ function useSessionState() {
       setNewSet(completed)
       setDraft(current => current && updateBlocks(current, blocks, completed, now))
     },
+    addExercise(exercise:WorkoutSession['exercises'][number]) {
+      setDraft(current => current && { ...current, exercises:[...current.exercises,exercise] })
+    },
     setActivities(activities: WorkoutSession['activities']) {
       setDraft(current => current && { ...current, activities })
     },

@@ -1,5 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useEffect, useState } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { CustomExercise } from '../../components/CustomExercise'
+import { useCallback, useState } from 'react'
 import { ActivityIndicator, FlatList, Keyboard, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
@@ -19,15 +21,15 @@ export default function Learn() {
   const filters = useLibraryFilters(rows)
   const [selected, setSelected] = useState<LibraryExercise | null>(null)
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const controller = new AbortController()
     const { signal } = controller
     async function load() {
-      setLoading(true)
+      if (!attempt) setLoading(true)
       setFailed(false)
       try {
         const { data, error } = await client.from('exercises')
-          .select('id,name,primary_muscle,secondary_muscles,equipment,movement_type,media_url')
+          .select('id,name,primary_muscle,secondary_muscles,equipment,movement_type,media_url,owner_id')
           .order('name').abortSignal(signal).returns<LibraryExercise[]>()
         if (error) throw error
         if (!signal.aborted) setRows(data)
@@ -39,10 +41,10 @@ export default function Learn() {
     }
     void load()
     return () => controller.abort()
-  }, [client, attempt])
+  }, [client, attempt]))
 
   const { results } = filters
-  const reload = () => setAttempt(n => n + 1)
+  const reload = () => { setLoading(true); setAttempt(n => n + 1) }
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
       <FlatList data={results} keyExtractor={item => item.id}
@@ -52,6 +54,11 @@ export default function Learn() {
         ListHeaderComponent={(
           <View className="gap-4 pb-1">
             <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Learn</Text>
+            <CustomExercise library={rows} created={item=>{
+              setRows(current=>[item,...current.filter(r=>r.id!==item.id)])
+              filters.reset()
+              filters.setSearch(item.name)
+            }} />
             <LibraryFilters filters={filters} showMovements />
             <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.muted }}>
               Exercise library · {results.length}
@@ -76,7 +83,7 @@ export default function Learn() {
             style={{ backgroundColor: colors.card, borderColor: colors.border }}>
             <View className="flex-1 gap-1">
               <Text className="text-base font-semibold" style={{ color: colors.text }}>{item.name}</Text>
-              <Text style={{ color: colors.muted }}>{[item.primary_muscle, item.equipment].filter(Boolean).join(' · ')}</Text>
+              <Text style={{ color: colors.muted }}>{[item.owner_id && 'Custom', item.primary_muscle, item.equipment].filter(Boolean).join(' · ')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.accent} />
           </Pressable>

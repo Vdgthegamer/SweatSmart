@@ -1,7 +1,7 @@
 import type { Exercise } from './workout'
 import { muscleName } from './training.ts'
 
-export type LibraryExercise = Exercise & { secondary_muscles: string[]; media_url: string | null }
+export type LibraryExercise = Exercise & { owner_id?:string | null; secondary_muscles: string[]; media_url: string | null }
 
 function normalize(value: string) {
   return value.toLowerCase().replace(/[-_’'\s]+/g, '')
@@ -44,4 +44,11 @@ export function demoLink(exercise: LibraryExercise) {
   const prefix = equipment && !normalize(exercise.name).includes(normalize(equipment)) ? equipment : ''
   const query = [prefix, exercise.name, 'exercise proper form'].filter(Boolean).join(' ')
   return { url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query), label: 'Find demos on YouTube' }
+}
+
+export function customName(input:string, library:Exercise[]) {
+  const name = input.trim().replace(/\s+/g,' ')
+  if (!name || name.length>80) return { error:'Use a name between 1 and 80 characters.' }
+  if (library.some(e=>normalize(e.name)===normalize(name))) return { error:'This exercise is already in your library.' }
+  return { name }
 }
