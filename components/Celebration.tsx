@@ -68,10 +68,10 @@ export function Burst({ kind, delay = 0 }: { kind: Effect; delay?: number }) {
   )
 }
 
-export function CountUp({ value, from = 0, delay = 0, suffix = '' }: {
-  value: number; from?: number; delay?: number; suffix?: string
+export function CountUp({ value, from = 0, delay = 0, suffix = '', featured = false }: {
+  value: number; from?: number; delay?: number; suffix?: string; featured?: boolean
 }) {
-  const { colors } = useTheme()
+  const { colors, ink } = useTheme()
   const reduced = useReducedMotion()
   const [count, setCount] = useState(from)
   useEffect(() => {
@@ -89,7 +89,7 @@ export function CountUp({ value, from = 0, delay = 0, suffix = '' }: {
   }, [delay, from, reduced, value])
   return (
     <Text accessibilityLabel={value + suffix} numberOfLines={1} adjustsFontSizeToFit
-      className="text-center text-3xl font-bold" style={{ color: colors.text, fontVariant: ['tabular-nums'] }}>
+      className="text-center font-bold" style={{ color:featured ? ink.mint : colors.text, fontSize:featured ? 62 : 30, fontVariant: ['tabular-nums'] }}>
       {reduced ? value : count}{suffix}
     </Text>
   )

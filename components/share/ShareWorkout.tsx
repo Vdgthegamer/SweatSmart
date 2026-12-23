@@ -36,12 +36,12 @@ export function ShareWorkout({ data, label = 'Share workout' }: { data: CardData
         <Ionicons name="share-social-outline" size={20} color={colors.accent} />
         <Text className="shrink text-base font-bold" style={{color:colors.accent}}>{label}</Text>
       </Pressable>
-      {open && <Editor data={data} close={() => setOpen(false)} />}
+      {open && <Editor data={data} title={label} close={() => setOpen(false)} />}
     </>
   )
 }
 
-function Editor({ data, close }: { data:CardData; close:()=>void }) {
+function Editor({ data, close, title }: { title:string; data:CardData; close:()=>void }) {
   const { colors, accent:initialAccent } = useTheme()
   const { width, height } = useWindowDimensions()
   const { profile } = useProfile(useAuth().session!.user.id)
@@ -146,7 +146,7 @@ function Editor({ data, close }: { data:CardData; close:()=>void }) {
       <SafeAreaView style={{ flex:1, backgroundColor:colors.background }}>
         <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <View className="flex-row items-center justify-between px-4 py-1">
-            <Text className="shrink text-xl font-bold" style={{color:colors.text}} accessibilityRole="header">Share workout</Text>
+            <Text className="shrink text-xl font-bold" style={{color:colors.text}} accessibilityRole="header">{title}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" disabled={busy} onPress={dismiss}
               className="h-[44px] w-[44px] items-center justify-center">
               <Ionicons name="close" color={colors.text} size={25} />
@@ -191,7 +191,7 @@ function Editor({ data, close }: { data:CardData; close:()=>void }) {
               )}
               {(style === 'Personal record' || style === 'Gym receipt') && data.records.length>1 && (
                 <Group label="Featured record">
-                  {data.records.map((r,i) => <Chip key={i} label={r.name+' · '+r.metric}
+                  {data.records.map((r,i) => <Chip key={i} label={r.name+' · '+r.metric+' · '+r.value+' '+r.suffix}
                     active={art.record===i} press={() => pick(i)} />)}
                 </Group>
               )}

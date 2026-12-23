@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from './auth'
 import type { History } from './highlights'
 import { pages } from './useTraining'
@@ -29,12 +29,13 @@ export function useWorkoutHistory(id?: string) {
     })
     return () => controller.abort()
   }, [client, userId, id, attempt])
+  const retryHistory = useCallback(() => {
+    setSnapshot(undefined)
+    setAttempt(n=>n+1)
+  },[])
   return {
     history: snapshot?.id === id ? snapshot?.history ?? null : null,
     historyFailed: !!snapshot && snapshot.id === id && !snapshot.history,
-    retryHistory() {
-      setSnapshot(undefined)
-      setAttempt(n => n + 1)
-    },
+    retryHistory,
   }
 }

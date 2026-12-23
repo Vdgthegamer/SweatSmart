@@ -74,10 +74,10 @@ export function Consistency({ days, goal, selected, onSelect, plans }: {
                   <Pressable disabled={!onSelect} accessibilityRole={onSelect ? 'button' : undefined}
                     accessibilityLabel={key + ' ' + (plans && key >= today ? calendarDay(key,today,state==='trained',plans.get(i%7)) : label)}
                     accessibilityState={{ selected:selected === key }} onPress={() => onSelect?.(key)}
-                    style={{ minHeight: onSelect ? 44 : undefined, justifyContent: 'center',
-                      borderWidth: 2, borderRadius: 9, borderColor: selected === key ? colors.text : planned ? colors.support : colors.card }}>
-                    <Text className="rounded-md py-2 text-center"
-                      style={{ color: fill ? colors.onAccent : colors.text, backgroundColor: fill ?? colors.background }}>
+                    style={{ minHeight: onSelect ? 46 : undefined, justifyContent: 'center',
+                      borderWidth: 2, borderRadius: 14, borderColor: selected === key ? colors.text : planned ? colors.support : colors.background }}>
+                    <Text className="rounded-xl py-2 text-center"
+                      style={{ color: fill ? colors.onAccent : colors.text, backgroundColor: fill ?? (onSelect ? colors.card : colors.background) }}>
                       {day}
                     </Text>
                     {onSelect && rest && <View className="absolute bottom-1 h-0.5 w-3 self-center" style={{backgroundColor:colors.muted}} />}

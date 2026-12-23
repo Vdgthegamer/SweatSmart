@@ -21,7 +21,7 @@ export function Launch({ children }: { children: ReactNode }) {
     const frame = requestAnimationFrame(() => {
       SplashScreen.hide()
       if (reduced) return finish(true)
-      progress.set(withTiming(1, { duration: 1050 }, complete => {
+      progress.set(withTiming(1, { duration: 810 }, complete => {
         if (complete) scheduleOnRN(finish, true)
       }))
     })

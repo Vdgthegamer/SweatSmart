@@ -16,7 +16,7 @@ const errors = {
 function useQueue() {
   const { client, session } = useAuth()
   const owner = session?.user.id
-  const { draft } = useActiveWorkout()
+  const { draft, retryHistory } = useActiveWorkout()
   const ready = draft!==undefined
   const { refresh } = useNotifications()
   const { reload } = useGoals()
@@ -62,11 +62,12 @@ function useQueue() {
       setSyncing(false)
       if (changed) {
         bump(n=>n+1)
+        retryHistory()
         refresh()
         void reload()
       }
     }
-  },[owner,ready,upload,refresh,reload])
+  },[owner,ready,upload,refresh,reload,retryHistory])
 
   useEffect(()=>{
     void retry()

@@ -81,8 +81,8 @@ export function Receipt({ art }: { art:Art }) {
           {pages>1 ? `WORKOUT RECEIPT   ${art.page+1}/${pages}` : 'WORKOUT RECEIPT'}
         </Label>
         {line(length*.17)}
-        <Label x={27} y={length*.235} width={233} size={25} fill={ink.ink} align="start">{data.title}</Label>
-        {showDate && <Label x={421} y={length*.235} size={16} mono fill={ink.ink} align="end">{dateText(data.date)}</Label>}
+        <Label x={27} y={length*.235} width={data.endDate ? 205 : 233} size={25} fill={ink.ink} align="start">{data.title}</Label>
+        {showDate && <Label x={421} y={length*.235} width={data.endDate ? 180 : 155} size={data.endDate ? 13 : 16} mono fill={ink.ink} align="end">{dateText(data)}</Label>}
         {line(length*.255)}
         {row('MOVEMENT',data.sets ? 'SETS' : '',!data.sets ? 'MINUTES' : data.minutes ? 'REPS / MIN' : 'TOTAL REPS',start+10,true)}
         {lines.map((r,i) => (

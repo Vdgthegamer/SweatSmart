@@ -40,13 +40,22 @@ function WorkoutHome({ userId }: { userId: string }) {
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 py-6">
         <DashboardHeader displayName={data?.display_name} />
-        <Link href="/recap" asChild>
-          <Pressable accessibilityRole="link" className="min-h-14 flex-row items-center gap-3 rounded-2xl px-4 py-3" style={{backgroundColor:colors.accent+'18'}}>
-            <Ionicons name="sparkles" size={20} color={colors.accent} />
-            <Text className="flex-1 font-bold" style={{color:colors.text}}>Your weekly recap</Text>
-            <Ionicons name="chevron-forward" size={18} color={colors.accent} />
-          </Pressable>
-        </Link>
+        <View className="flex-row flex-wrap gap-2">
+          <Link href="/recap" asChild>
+            <Pressable accessibilityRole="link" className="min-h-14 min-w-36 flex-1 flex-row items-center gap-2 rounded-2xl px-3 py-3" style={{backgroundColor:colors.accent+'18'}}>
+              <Ionicons name="sparkles" size={20} color={colors.accent} />
+              <Text className="flex-1 font-bold" style={{color:colors.text}}>Weekly recap</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+            </Pressable>
+          </Link>
+          <Link href="/history" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Workout calendar and history" className="min-h-14 min-w-36 flex-1 flex-row items-center gap-2 rounded-2xl px-3 py-3" style={{backgroundColor:colors.support+'18'}}>
+              <Ionicons name="calendar-outline" size={20} color={colors.support} />
+              <Text className="flex-1 font-bold" style={{color:colors.text}}>Calendar</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.support} />
+            </Pressable>
+          </Link>
+        </View>
         {!!message && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{message}</Text>}
         <SyncStatus />
         <StorageWarning />
@@ -86,9 +95,11 @@ function WorkoutHome({ userId }: { userId: string }) {
             <Ready key={data.recent.map(w => w.id).join()} userId={userId} exercises={data.exercises} split={data.split_type} />
             <Routines {...data} rows={schedule.rows} failed={schedule.failed} reload={schedule.reload}
               onStart={routine => schedule.launch(routine, data)} />
-            <Link href="/history" className="min-h-[44px] py-3 text-base font-bold" style={{ color:colors.accent }}>Workout calendar & history ›</Link>
             <View className="gap-3">
-              <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>
+              <View className="flex-row flex-wrap items-center justify-between">
+                <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>
+                <Link href="/history" className="min-h-12 py-3 font-bold" style={{color:colors.accent}}>All history ›</Link>
+              </View>
               <View className="rounded-3xl border pl-4 pr-1" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
                 {!data.recent.length && (
                   <View className="items-center gap-2 py-7 pl-1 pr-4">

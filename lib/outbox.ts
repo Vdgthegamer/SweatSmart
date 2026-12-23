@@ -1,4 +1,3 @@
-import type { Activity } from './activities'
 import { duration } from './history.ts'
 import { privateNotes, type workoutPayload } from './workout.ts'
 import type { WorkoutSession } from './workoutSession'
@@ -10,7 +9,7 @@ export const queueKey = (owner:string) => 'sweatsmart.outbox.v1.'+owner
 export function sessionRequest(owner:string, draft:WorkoutSession,
   payload:NonNullable<ReturnType<typeof workoutPayload>['payload']>, now:Date) {
   return {
-    ...payload, p_owner:owner, ...privateNotes(draft), p_activities:draft.activities ?? [] as Activity[],
+    ...payload, p_owner:owner, ...privateNotes(draft), p_activities:draft.activities ?? [],
     seconds:duration(draft.beganAt,now.getTime()), local_minute:now.getHours()*60+now.getMinutes(),
     source_id:draft.routineId ?? null, source_template:draft.template ?? null,
   }

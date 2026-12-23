@@ -46,7 +46,7 @@ function PhotoText({ art, overlay, opacity }: { art:Art; overlay:Position; opaci
         <Rect width={540} height={h} fill="url(#photoShade)" />
       </>}
       {style === 'Minimal' && <Brand x={35} y={h*.13} mark={mark} />}
-      {art.showDate && <Label x={505} align="end" y={h*.128} size={16} mono>{dateText(data.date)}</Label>}
+      {art.showDate && <Label x={505} align="end" y={h*.128} width={225} size={16} mono>{dateText(data)}</Label>}
       <G transform={`translate(${270+frame.left} ${frame.top}) scale(${frame.zoom}) translate(-270 0)`}>
         {glass && <>
           <Defs>

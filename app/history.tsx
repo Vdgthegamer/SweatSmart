@@ -42,7 +42,9 @@ export default function History() {
     <DetailScreen title="Workout calendar" failed={failed || !!home.error} loading={!data || !home.data}
       retry={() => { retry(); home.reload() }}>
       {data && <Consistency days={data.days} goal={data.goal ?? 1} plans={plans} selected={date} onSelect={select} />}
-      <Text className="text-lg font-bold" style={{ color:colors.text }}>{date}</Text>
+      <Text className="text-lg font-bold" style={{ color:colors.text }}>
+        {localDate(date).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+      </Text>
       {(schedule.failed || schedule.scheduleError) ? <Action disabled={false} label="Reload schedule" onPress={schedule.reload} />
         : date >= today && plans && (!matches.length || day.startsWith('Scheduled')) ?
           <Text style={{color:colors.support}}>{day}</Text> : null}

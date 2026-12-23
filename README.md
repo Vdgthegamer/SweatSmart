@@ -23,7 +23,18 @@ Type load and reps or tap a previous value from the same exercise. With no histo
 
 Tap **Complete set** to collapse the entry into a row. Tap **Edit** beside a row to correct it. Choose **Add next set** to keep logging or **Finish exercise** to return to the workout summary. From there, **Add exercise** shows only remaining exercises for the selected day. Use **Edit** on the summary to reopen a completed exercise. Only **Finish workout** saves the session to Supabase.
 
-The session keeps the unit selected at the start and stores loads in kilograms. Return to Home and tap **Resume workout** to continue. Drafts stay in memory, so tap **Finish workout** before closing the app or signing out.
+The session keeps the unit selected at the start and stores loads in kilograms. Return to Home and tap **Resume workout** to continue. Drafts are saved on the device for the signed-in account. After opening Home online once, you can start a workout with the cached library, units, split and rest timer.
+
+## Version 1.2.0 workout features
+
+On an installation through migration 020, run `supabase/migrations/021_custom_exercises.sql` and then `supabase/migrations/022_workout_notes.sql` in the Supabase SQL Editor. They preserve catalogue IDs and keep the old workout save function for older clients.
+
+- **Learn → Create custom exercise** adds a private movement to the library. Creating an exercise requires connectivity. You can also create one in the exercise picker during a workout.
+- **Plate calculator** is underneath the set inputs. Enter the total including the bar, adjust the bar weight and toggle denominations to match the gym. The result assumes enough pairs. Confirm the actual total before applying it.
+- **Add exercise note** and **Add workout note** save up to 500 characters each on the session. Read notes by tapping a completed day in **Home → Calendar**. Share cards omit notes.
+- **Calendar** shows logged workouts and past rest days, with the current repeating schedule for today and future dates. **Weekly recap** opens the last complete Sunday–Saturday week. Use the arrows for another week, including this week so far.
+- **Offline test** — open Home online in a signed-in 1.2.0 preview APK. Enable airplane mode, log a workout and finish. Relaunch before reconnecting and check that Home still shows one pending workout. Reconnect and keep SweatSmart open. Sync runs on startup, when the app resumes and every 20 seconds while pending. Check the calendar for one workout with the original sets and notes. Try **Sync now** if needed.
+- Pending workouts use account-specific app storage on the device, like unfinished drafts. Signing out pauses sync until the same account signs back in. Wait for pending workouts to sync before uninstalling or clearing app storage. A valid signed-in session is required. History, PRs and badges depend on synced data.
 
 Run `node --test tests/*.mjs` on Node 24 for the calculation and input validation tests.
 

@@ -52,7 +52,11 @@ export function Brand({ x, y, scale = 1, mark, text = ink.white }: {
   )
 }
 
-export function dateText(date: string) {
+export function dateText({ date, endDate }: CardData) {
+  if (endDate) {
+    const short = (key:string) => localDate(key).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+    return (short(date)+'–'+short(endDate)+' '+endDate.slice(0,4)).toUpperCase()
+  }
   return localDate(date).toLocaleDateString('en-GB',{ day:'2-digit', month:'short', year:'numeric' }).toUpperCase()
 }
 
@@ -61,7 +65,7 @@ export function Heading({ art, mark }: { art:Art; mark:string }) {
   return (
     <G>
       <Brand x={39} y={y} mark={mark} />
-      {art.showDate && <Label x={501} align="end" y={y} size={17} mono>{dateText(art.data.date)}</Label>}
+      {art.showDate && <Label x={501} align="end" y={y} width={230} size={17} mono>{dateText(art.data)}</Label>}
     </G>
   )
 }

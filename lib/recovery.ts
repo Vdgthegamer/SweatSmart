@@ -9,6 +9,7 @@ const hour = 3600000
 // Three typical primary sets need ~48h. Add 4h per equivalent set, capped at 96h.
 // Residual work decays linearly between sessions. Backdated logs use local noon.
 export function recovery(lifts: LoggedLift[], now: number) {
+  const today = dayKey(new Date(now))
   const best = new Map<string,number>()
   for (const s of lifts) {
     const score = estimatedMax(s.weight_kg,s.reps) || s.reps
@@ -20,7 +21,7 @@ export function recovery(lifts: LoggedLift[], now: number) {
     const stamp = new Date(s.created_at)
     const date = s.workouts.performed_on
     const time = dayKey(stamp) === date ? stamp.getTime() : Math.min(now,localDate(date).getTime())
-    if (date > dayKey(new Date(now)) || time > now || now-time > 168*hour) continue
+    if (date > today || time > now || now-time > 168*hour) continue
     const intensity = (estimatedMax(s.weight_kg,s.reps) || s.reps) / best.get(s.exercise_id + ':' + (s.weight_kg > 0))!
     const primary = muscleName(s.exercises.primary_muscle)
     for (const name of new Set([primary,...s.exercises.secondary_muscles.map(muscleName)])) {

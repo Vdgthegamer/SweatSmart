@@ -20,13 +20,36 @@ export async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data
   }
 }
 
-export async function loadTraining(client: SupabaseClient, userId: string, signal: AbortSignal, badges = false, notes = false): Promise<Training> {
-  const [workouts, lifts, profile] = await Promise.all([
-    pages<WorkoutRow>(offset => client.from('workouts').select(badges ? 'id,performed_on,day_type,activities,duration_seconds,finish_minute,scheduled_days' : notes ? 'id,performed_on,day_type,activities,duration_seconds,session_note,exercise_notes' : 'id,performed_on,day_type,activities,duration_seconds')
-      .eq('user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal).returns<WorkoutRow[]>()),
-    pages<Lift>(offset => client.from('sets')
+function loadLifts(client:SupabaseClient, userId:string, signal:AbortSignal) {
+  return pages<Lift>(offset => client.from('sets')
       .select('exercise_id,workout_id,feel,created_at,weight_kg,reps,workouts!inner(performed_on),exercises!inner(name,movement_type,primary_muscle,secondary_muscles)')
-      .eq('workouts.user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal).returns<Lift[]>()),
+      .eq('workouts.user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal).returns<Lift[]>())
+}
+
+// The Home recovery preview only needs lifts. Keep the complete set history for personal bests.
+export function useLiftHistory(userId:string) {
+  const { client } = useAuth()
+  const version = useContext(SyncRevision)
+  const [lifts, setLifts] = useState<Lift[]>()
+  const [failed, fail] = useState(false)
+  useFocusEffect(useCallback(()=>{
+    const controller = new AbortController()
+    const { signal } = controller
+    void loadLifts(client,userId,signal).then(rows=>{
+      if (!signal.aborted) { setLifts(rows); fail(false) }
+    }).catch(()=>{ if (!signal.aborted) fail(true) })
+    return ()=>controller.abort()
+  },[client,userId,version]))
+  return { lifts,failed }
+}
+
+export async function loadTraining(client: SupabaseClient, userId: string, signal: AbortSignal, badges = false, notes = false): Promise<Training> {
+  const fields = 'id,performed_on,day_type,activities,duration_seconds'
+    + (badges ? ',finish_minute,scheduled_days' : '') + (notes ? ',session_note,exercise_notes' : '')
+  const [workouts, lifts, profile] = await Promise.all([
+    pages<WorkoutRow>(offset => client.from('workouts').select(fields)
+      .eq('user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal).returns<WorkoutRow[]>()),
+    loadLifts(client,userId,signal),
     client.from('profiles').select(badges ? 'units,weekly_goal,birthday,featured_badges' : 'units,weekly_goal').eq('id', userId).abortSignal(signal).single<Partial<Details> & { units: Unit; weekly_goal: number | null }>(),
   ])
   if (profile.error) throw profile.error

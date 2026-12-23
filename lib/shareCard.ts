@@ -47,13 +47,13 @@ function describe(date: string, type: string, exercises: ExerciseLine[], activit
   ]
   return { date, title, groups, lines, stats, sets, reps, minutes, records }
 }
-export type CardData = ReturnType<typeof describe>
+export type CardData = ReturnType<typeof describe> & { endDate?:string }
 
 export function savedCard(draft: Draft, records: RecordLine[]) {
   return describe(draft.date, draft.type, draft.blocks.map(b => ({ ...b.exercise, sets:b.sets })), draft.activities, records)
 }
 
-export function historyCard(w: ReturnType<typeof timeline>[number], unit: Unit) {
+export function historyCard(w: ReturnType<typeof timeline>[number], unit: Unit):CardData {
   const records = w.blocks.flatMap(b => b.wins.map(p => ({
     name:b.name, metric:p.label === 'Est. 1RM' ? 'Estimated 1RM' : p.label,
     value:p.value, previous:p.previous, suffix:p.label === 'Reps' ? 'reps' : unit,

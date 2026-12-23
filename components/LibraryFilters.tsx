@@ -20,7 +20,8 @@ export function useLibraryFilters<T extends Exercise>(rows: T[]) {
   const [muscle, setMuscle] = useState('All')
   const equipmentOptions = useMemo(() => options(rows.map(e => equipmentGroup(e.equipment))), [rows])
   const muscleOptions = useMemo(() => options(rows.map(e => muscleName(e.primary_muscle))), [rows])
-  const results = rows.filter(e => matchesSearch(e, search, movement, equipment, muscle))
+  const results = useMemo(() => rows.filter(e => matchesSearch(e, search, movement, equipment, muscle)),
+    [rows,search,movement,equipment,muscle])
   function reset() {
     setSearch('')
     setMovement('All')
