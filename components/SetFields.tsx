@@ -1,3 +1,4 @@
+import { PlateCalculator } from './PlateCalculator'
 import { MotionButton } from './Motion'
 import { Text, TextInput, View } from 'react-native'
 import { useCompactLayout } from '../lib/useCompactLayout'
@@ -50,6 +51,7 @@ export function SetFields({ entry, unit, previous, failed, disabled, onChange }:
           )
         })}
       </View>
+      <PlateCalculator unit={unit} weight={entry.weight} disabled={disabled} apply={weight=>onChange({...entry,weight})} />
       <Text style={{ color: colors.muted }}>Comfort · 1 very hard to 5 easy</Text>
       <View className="flex-row flex-wrap gap-1">
         {[1, 2, 3, 4, 5].map(comfort => {
