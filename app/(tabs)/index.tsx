@@ -39,6 +39,13 @@ function WorkoutHome({ userId }: { userId: string }) {
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 py-6">
         <DashboardHeader displayName={data?.display_name} />
+        <Link href="/recap" asChild>
+          <Pressable accessibilityRole="link" className="min-h-14 flex-row items-center gap-3 rounded-2xl px-4 py-3" style={{backgroundColor:colors.accent+'18'}}>
+            <Ionicons name="sparkles" size={20} color={colors.accent} />
+            <Text className="flex-1 font-bold" style={{color:colors.text}}>Your weekly recap</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+          </Pressable>
+        </Link>
         {!!message && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{message}</Text>}
         <StorageWarning />
         {draft === undefined ? (

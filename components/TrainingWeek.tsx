@@ -4,14 +4,14 @@ import { Text, View } from 'react-native'
 import { trainingWeek } from '../lib/consistency'
 import { useTheme } from '../lib/theme'
 
-export function TrainingWeek({ days, goal, today }: { days: string[]; goal: number | null; today: string }) {
+export function TrainingWeek({ days, goal, today, title = 'This week' }: { title?: string; days: string[]; goal: number | null; today: string }) {
   const { ink } = useTheme()
   const week = trainingWeek(days, today)
   const count = week.filter(day => day.trained).length
   return (
     <View className="gap-4 rounded-3xl px-4 py-5" style={{ backgroundColor: ink.forest }}>
       <View className="flex-row flex-wrap items-center justify-between gap-2 px-1">
-        <Text className="text-xl font-bold" style={{ color: ink.white }}>This week</Text>
+        <Text className="text-xl font-bold" style={{ color: ink.white }}>{title}</Text>
         <Text className="font-semibold" style={{ color: ink.mint }}>
           {goal && count >= goal ? 'Goal met · ' : ''}
           {count}{goal ? ' / ' + goal : ''} {(goal ?? count) === 1 ? 'day' : 'days'}

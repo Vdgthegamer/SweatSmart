@@ -74,6 +74,7 @@ function Destination({ session }: { session: Session | null }) {
                   <Stack.Screen name="privacy" />
                   <Stack.Screen name="medical" />
                   <Stack.Screen name="history" />
+                  <Stack.Screen name="recap" />
                   <Stack.Screen name="records" />
                   <Stack.Screen name="progress" />
                   <Stack.Screen name="goals" />

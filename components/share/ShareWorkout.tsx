@@ -25,7 +25,7 @@ async function preparePhoto(asset: Picker.ImagePickerAsset): Promise<Photo> {
   return image.saveAsync({format:SaveFormat.JPEG, compress:.92})
 }
 
-export function ShareWorkout({ data }: { data: CardData }) {
+export function ShareWorkout({ data, label = 'Share workout' }: { data: CardData; label?:string }) {
   const [open, setOpen] = useState(false)
   const { colors } = useTheme()
   return (
@@ -34,7 +34,7 @@ export function ShareWorkout({ data }: { data: CardData }) {
         className="min-h-[48px] flex-row items-center justify-center gap-2 rounded-xl border p-3 active:opacity-60"
         style={{borderColor:colors.accent}}>
         <Ionicons name="share-social-outline" size={20} color={colors.accent} />
-        <Text className="shrink text-base font-bold" style={{color:colors.accent}}>Share workout</Text>
+        <Text className="shrink text-base font-bold" style={{color:colors.accent}}>{label}</Text>
       </Pressable>
       {open && <Editor data={data} close={() => setOpen(false)} />}
     </>
