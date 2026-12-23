@@ -1,5 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect } from 'expo-router'
+import { ExerciseSymbol } from '../../components/ExerciseSymbol'
+import { PageTitle } from '../../components/Brand'
 import { CustomExercise } from '../../components/CustomExercise'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, FlatList, Keyboard, Pressable, Text, View } from 'react-native'
@@ -53,12 +55,13 @@ export default function Learn() {
         contentContainerClassName="gap-3 px-5 py-6"
         ListHeaderComponent={(
           <View className="gap-4 pb-1">
-            <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Learn</Text>
-            <CustomExercise library={rows} created={item=>{
-              setRows(current=>[item,...current.filter(r=>r.id!==item.id)])
-              filters.reset()
-              filters.setSearch(item.name)
-            }} />
+            <PageTitle title="Learn">
+              <CustomExercise compact library={rows} created={item=>{
+                setRows(current=>[item,...current.filter(r=>r.id!==item.id)])
+                filters.reset()
+                filters.setSearch(item.name)
+              }} />
+            </PageTitle>
             <LibraryFilters filters={filters} showMovements />
             <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.muted }}>
               Exercise library · {results.length}
@@ -81,6 +84,7 @@ export default function Learn() {
           <Pressable accessibilityRole="button" onPress={() => { Keyboard.dismiss(); setSelected(item) }}
             className="flex-row items-center gap-3 rounded-2xl border p-4 active:opacity-70"
             style={{ backgroundColor: colors.card, borderColor: colors.border }}>
+            <ExerciseSymbol exercise={item} />
             <View className="flex-1 gap-1">
               <Text className="text-base font-semibold" style={{ color: colors.text }}>{item.name}</Text>
               <Text style={{ color: colors.muted }}>{[item.owner_id && 'Custom', item.primary_muscle, item.equipment].filter(Boolean).join(' · ')}</Text>

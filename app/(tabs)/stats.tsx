@@ -1,7 +1,7 @@
 import { CardioStats } from '../../components/CardioStats'
 import { Link } from 'expo-router'
 import { GoalSummary } from '../../components/GoalSummary'
-import { DashboardHeader } from '../../components/DashboardHeader'
+import { PageTitle } from '../../components/Brand'
 import { TrainingWeek } from '../../components/TrainingWeek'
 import { consistency } from '../../lib/consistency'
 import { GoalSetup } from '../../components/WeeklyGoal'
@@ -81,7 +81,7 @@ function StatsDashboard({ userId }: { userId: string }) {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 py-6">
-        <DashboardHeader stats />
+        <PageTitle title="Stats" />
         {!training && fallback}
         {training && <TrainingWeek days={training.days} goal={training.goal} today={today} />}
         <View className="rounded-3xl border px-4" style={{ backgroundColor: colors.card, borderColor: colors.border }}>

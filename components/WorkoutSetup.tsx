@@ -26,7 +26,7 @@ export function WorkoutSetup({ exercises, split_type, units, restSeconds }: Prop
 
   if (!open) {
     return (
-      <TrainingBanner title="Let’s train" detail={[split_type, units, restSeconds + 's rest'].filter(Boolean).join(' · ')}
+      <TrainingBanner title="Let’s train" detail={[split_type, units + ' · ' + restSeconds + 's rest'].filter(Boolean).join('\n')}
         onPress={() => {
           setDate(dayKey(new Date()))
           setOpen(true)

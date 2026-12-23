@@ -1,3 +1,4 @@
+import { logoPath } from '../Brand'
 import { Platform } from 'react-native'
 import { G, Line, Path, Text } from 'react-native-svg'
 import { accents, type Accent } from '../../lib/accents'
@@ -12,7 +13,6 @@ export type Art = {
   mono: boolean; stats: CardData['stats']; showDate: boolean
 }
 
-export const logoPath = 'M858 202 786 426 741 351 420 493H722Q743 493 754 512L780 556Q792 576 778 596L624 820H166L278 676H529L601 608H280Q255 608 246 589Q238 574 247 556L317 412Q325 395 346 387L679 272 628 239Z'
 export const color = (accent: Accent) => accent === 'Classic' ? dashboard.mint : accents[accent][1]
 const codeFont = Platform.OS === 'ios' ? 'Menlo' : 'monospace'
 

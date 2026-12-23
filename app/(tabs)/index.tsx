@@ -40,22 +40,6 @@ function WorkoutHome({ userId }: { userId: string }) {
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerClassName="gap-5 px-5 py-6">
         <DashboardHeader displayName={data?.display_name} />
-        <View className="flex-row flex-wrap gap-2">
-          <Link href="/recap" asChild>
-            <Pressable accessibilityRole="link" className="min-h-14 min-w-36 flex-1 flex-row items-center gap-2 rounded-2xl px-3 py-3" style={{backgroundColor:colors.accent+'18'}}>
-              <Ionicons name="sparkles" size={20} color={colors.accent} />
-              <Text className="flex-1 font-bold" style={{color:colors.text}}>Weekly recap</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.accent} />
-            </Pressable>
-          </Link>
-          <Link href="/history" asChild>
-            <Pressable accessibilityRole="link" accessibilityLabel="Workout calendar and history" className="min-h-14 min-w-36 flex-1 flex-row items-center gap-2 rounded-2xl px-3 py-3" style={{backgroundColor:colors.support+'18'}}>
-              <Ionicons name="calendar-outline" size={20} color={colors.support} />
-              <Text className="flex-1 font-bold" style={{color:colors.text}}>Calendar</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.support} />
-            </Pressable>
-          </Link>
-        </View>
         {!!message && <Text accessibilityRole="alert" style={{ color: colors.accent }}>{message}</Text>}
         <SyncStatus />
         <StorageWarning />
@@ -88,9 +72,10 @@ function WorkoutHome({ userId }: { userId: string }) {
           <ActivityIndicator accessibilityLabel="Loading workouts" color={colors.accent} />
         ) : (
           <>
+            <WorkoutSetup restSeconds={data.rest_seconds} key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
+            <Shortcuts />
             <WeeklySchedule schedule={schedule} exercises={data.exercises} split={data.split_type}
               onStart={routine => schedule.launch(routine, data)} />
-            <WorkoutSetup restSeconds={data.rest_seconds} key={data.split_type} exercises={data.exercises} split_type={data.split_type} units={data.units} />
             <GoalSummary unit={data.units} />
             <Ready key={data.recent.map(w => w.id).join()} userId={userId} exercises={data.exercises} split={data.split_type} />
             <Routines {...data} rows={schedule.rows} failed={schedule.failed} reload={schedule.reload}
@@ -152,7 +137,30 @@ ${names}`}
             </View>
           </>
         )}
+        {(!!draft || cached || !!error || data?.exercises.length === 0) && <Shortcuts />}
       </ScrollView>
     </SafeAreaView>
+  )
+}
+
+function Shortcuts() {
+  const {colors} = useTheme()
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      <Link href="/recap" asChild>
+        <Pressable accessibilityRole="link" className="min-h-14 min-w-36 flex-1 flex-row items-center gap-2 rounded-2xl px-3 py-3" style={{backgroundColor:colors.accent+'18'}}>
+          <Ionicons name="sparkles" size={20} color={colors.accent} />
+          <Text className="flex-1 font-bold" style={{color:colors.text}}>Weekly recap</Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+        </Pressable>
+      </Link>
+      <Link href="/history" asChild>
+        <Pressable accessibilityRole="link" accessibilityLabel="Workout calendar and history" className="min-h-14 min-w-36 flex-1 flex-row items-center gap-2 rounded-2xl px-3 py-3" style={{backgroundColor:colors.support+'18'}}>
+          <Ionicons name="calendar-outline" size={20} color={colors.support} />
+          <Text className="flex-1 font-bold" style={{color:colors.text}}>Calendar</Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.support} />
+        </Pressable>
+      </Link>
+    </View>
   )
 }

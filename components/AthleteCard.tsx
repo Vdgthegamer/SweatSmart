@@ -4,6 +4,7 @@ import { experienceLevels, fitnessGoals } from '../lib/athlete'
 import { dashboard, useTheme } from '../lib/theme'
 import type { Profile } from '../lib/useProfile'
 import { Swatches } from './AccentPicker'
+import { Display, Track } from './Brand'
 import { Choices } from './Choices'
 import { FormInput } from './FormInput'
 import { NameInput } from './NameInput'
@@ -25,16 +26,22 @@ export function AthleteCard({ profile:p, onPhotoBusy, editing, disabled, edit }:
   return (
     <>
       <View className="flex-row items-center gap-4 p-5" style={{ backgroundColor }}>
-        <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2"
-          style={{ backgroundColor:highlight, borderColor:highlight }}>
-          {p.avatar ? <Image accessibilityLabel="Profile photo" className="h-full w-full"
-            source={{uri:'data:image/jpeg;base64,' + p.avatar}} /> :
-            <Text className="text-3xl font-bold" style={{ color:backgroundColor }}>{Array.from(name)[0].toUpperCase()}</Text>}
+        <Track base={backgroundColor} highlight={highlight} subdued />
+        <View className="h-20 w-20 rounded-full border-2 p-1" style={{ borderColor:highlight }}>
+          <View className="flex-1 items-center justify-center overflow-hidden rounded-full" style={{ backgroundColor:highlight }}>
+            {p.avatar ? <Image accessibilityLabel="Profile photo" className="h-full w-full"
+              source={{uri:'data:image/jpeg;base64,' + p.avatar}} /> :
+              <Display size={40} maxFontSizeMultiplier={1.1} style={{ color:backgroundColor }}>{Array.from(name)[0]}</Display>}
+          </View>
         </View>
         <View className="flex-1 gap-1">
           <Text className="text-2xl font-bold" style={{ color:dashboard.white }}>{name}</Text>
           {!!p.username && <Text style={{ color:highlight }}>@{p.username}</Text>}
-          {!!p.experience && <Text style={{ color:dashboard.white }}>{p.experience}</Text>}
+          {!!p.experience && (
+            <View className="mt-1 max-w-full self-start rounded-full px-2.5 py-1" style={{ backgroundColor:dashboard.carbon }}>
+              <Text className="text-xs font-bold" style={{ color:highlight }}>{p.experience}</Text>
+            </View>
+          )}
         </View>
       </View>
       {editing ? (

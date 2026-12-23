@@ -1,31 +1,31 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
-import { homeGreeting } from '../lib/displayName'
+import { cleanName, homeGreeting } from '../lib/displayName'
 import { useTheme } from '../lib/theme'
+import { Display, Mark } from './Brand'
 
-export function DashboardHeader({ stats = false, displayName }: { stats?: boolean; displayName?: string | null }) {
+export function DashboardHeader({ displayName }: { displayName?: string | null }) {
   const { colors } = useTheme()
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60000)
     return () => clearInterval(timer)
   }, [])
-  const hour = now.getHours()
-  const icon = hour < 6 || hour >= 18 ? 'moon' : 'sunny'
-  return (
-    <View className="flex-row items-center gap-2">
-      <View className="flex-1 gap-1">
-        <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: colors.accent }}>
-          {now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
-        </Text>
-        <Text accessibilityRole="header" className="text-3xl font-bold tracking-tight" style={{ color: colors.text }}>
-          {stats ? 'Stats' : homeGreeting(hour, displayName)}
-        </Text>
+  const name = cleanName(displayName)
+  const greeting = homeGreeting(now.getHours(), name)
+  return <View className="gap-3">
+    <View className="flex-row flex-wrap items-center justify-between gap-2">
+      <View className="flex-row items-center gap-1.5">
+        <Mark color={colors.accent} size={26} />
+        <Display size={23} style={{color:colors.text}}>SweatSmart</Display>
       </View>
-      <View className="h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: colors.accent + '18' }}>
-        <Ionicons name={stats ? 'stats-chart' : icon} size={25} color={colors.accent} />
-      </View>
+      <Text className="text-xs font-bold uppercase tracking-wider" style={{color:colors.muted}}>
+        {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+      </Text>
     </View>
-  )
+    <Text accessibilityRole="header" className="text-2xl font-bold tracking-tight" style={{color:colors.text}}>
+      {name ? greeting.slice(0, -name.length - 1) : greeting}
+      {name && <Text style={{color:colors.accent}}>{name}!</Text>}
+    </Text>
+  </View>
 }

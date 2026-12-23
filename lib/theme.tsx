@@ -10,11 +10,13 @@ const palettes = {
   light: {
     ...shared,
     background: '#F5F7F6', card: '#FFFFFF', text: '#18231F', muted: '#52655D',
+    gold: '#995700', violet: '#773ABE', coral: '#BE3947',
     support: '#3864C4', accent: accents.Classic[0], onAccent: '#FFFFFF', border: '#CCD9D3', error: '#B42333',
   },
   dark: {
     ...shared,
     background: '#0B100E', card: '#19211E', text: '#F8FAF9', muted: '#B3C4BC',
+    gold: '#FFCB63', violet: '#C2A2FF', coral: '#FF8994',
     support: '#83B4FF', accent: accents.Classic[1], onAccent: '#062A20', border: '#394A43', error: '#FF959F',
   },
 }
@@ -61,6 +63,12 @@ export function AppTheme({ children }: { children: ReactNode }) {
   const dark = (choice ?? system) === 'dark'
   const [accent, setAccent] = useState(readAccent)
   const colors = { ...(dark ? palettes.dark : palettes.light), accent:accentColor(accent,dark) }
+  // Keep the secondary data color distinct for the heatmap and rest days.
+  if (accent === 'Monochrome') {
+    colors.gold = colors.accent
+    colors.violet = colors.accent
+    colors.coral = colors.accent
+  }
   const [plate,mint,forest] = accents[accent]
   const ink = accent === 'Classic' ? dashboard : {
     ...dashboard, forest, mint, rim:mint, plate, soft:dashboard.white, shadow:plate, deep:forest,
@@ -122,7 +130,7 @@ export const badgeColors = {
 } as const
 
 export const dashboard = {
-  forest: String(accents.Classic[2]), deep: '#062721', mint: '#81F4C4', white: '#FFFFFF',
+  carbon: '#081512', forest: String(accents.Classic[2]), deep: '#062721', mint: '#81F4C4', white: '#FFFFFF',
   soft: '#C0E6D8', rim: '#31B98B', plate: '#0F755D', shadow: '#084C40',
 }
 

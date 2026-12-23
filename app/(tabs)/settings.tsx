@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Action } from '../../components/Action'
+import { PageTitle } from '../../components/Brand'
 import { AthleteCard } from '../../components/AthleteCard'
 import { SettingChoice } from '../../components/SettingChoice'
 import { AccountHeader, Appearance, SettingRow, SettingsGroup } from '../../components/SettingsGroup'
@@ -56,7 +57,7 @@ function SettingsForm({ userId }: { userId: string }) {
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 py-6">
         <View className="w-full max-w-xl self-center gap-5">
-          <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Settings</Text>
+          <PageTitle title="Settings" />
           <SettingsGroup title="Profile">
             {profile ? (
               <>

@@ -1,4 +1,5 @@
 import { ProgressFill } from './Motion'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { Link } from 'expo-router'
 import { Pressable, Text, View } from 'react-native'
 import { goalName, goalProgress, type Goal } from '../lib/goals'
@@ -30,7 +31,11 @@ export function GoalSummary({ unit }: { unit?: Unit }) {
   return (
     <Link href="/goals" asChild>
       <Pressable className="gap-3 rounded-3xl border p-4" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
-        <Text className="text-base font-bold" style={{ color: colors.accent }}>Goals ›</Text>
+        <View className="flex-row items-center gap-2">
+          <Ionicons name="flag" size={19} color={colors.gold} />
+          <Text className="flex-1 text-base font-bold" style={{ color: colors.text }}>Goals</Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </View>
         {failed || !rows || !unit || !goal
           ? <Text style={{ color: colors.muted }}>{failed ? 'Couldn’t load goals · Open to retry' : !rows ? 'Loading…' : !unit ? 'View your goals' : 'Set a strength or bodyweight target'}</Text>
           : <GoalBar goal={goal} unit={unit} />}

@@ -12,11 +12,16 @@ type Heading = {
 }
 
 function RowHeading({ title, icon, summary, expanded }: Heading & { expanded?: boolean }) {
-  const { colors } = useTheme()
+  const { colors, accent } = useTheme()
+  const tints: Partial<Record<Heading['icon'], string>> = {
+    'trophy-outline': colors.gold, 'body-outline': colors.violet,
+    'heart-outline': colors.coral, 'scale-outline': colors.support,
+  }
+  const tint = accent === 'Monochrome' ? colors.accent : (tints[icon] ?? colors.accent)
   return (
     <View className="flex-row items-center gap-3 py-4">
-      <View className="h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: colors.accent + '15' }}>
-        <Ionicons name={icon} size={22} color={colors.accent} />
+      <View className="h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: tint + '1B' }}>
+        <Ionicons name={icon} size={22} color={tint} />
       </View>
       <View className="flex-1 gap-1">
         <Text className="text-base font-bold" style={{ color: colors.text }}>{title}</Text>

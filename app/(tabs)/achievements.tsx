@@ -1,3 +1,6 @@
+import { PageTitle, Score, Track } from '../../components/Brand'
+import { BadgeArt } from '../../components/BadgeArt'
+import { useCompactLayout } from '../../lib/useCompactLayout'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, FlatList, Text, View } from 'react-native'
@@ -10,7 +13,7 @@ import { collection } from '../../lib/collection'
 import { badgeKey } from '../../lib/achievements'
 import { useAuth } from '../../lib/auth'
 import { dayKey } from '../../lib/dates'
-import { useTheme } from '../../lib/theme'
+import { useTheme, cardInk } from '../../lib/theme'
 import { useTraining } from '../../lib/useTraining'
 
 export default function Achievements() {
@@ -21,7 +24,8 @@ export default function Achievements() {
 const filters = ['All', 'Earned', 'Locked'] as const
 
 function Collection({ userId }: { userId: string }) {
-  const { colors } = useTheme()
+  const { colors, ink } = useTheme()
+  const compact = useCompactLayout()
   const { data, failed, retry } = useTraining(userId, true)
   const goals = useGoals()
   const [filter, setFilter] = useState<typeof filters[number]>('All')
@@ -37,7 +41,7 @@ function Collection({ userId }: { userId: string }) {
       <FlatList contentContainerClassName="gap-4 px-5 py-6" data={failed || goals.failed ? [] : visible}
         keyExtractor={badgeKey} renderItem={({item}) => <BadgeCard badge={item} />}
         ListHeaderComponent={<View className="gap-4">
-        <Text accessibilityRole="header" className="text-3xl font-bold" style={{ color: colors.text }}>Achievements</Text>
+        <PageTitle title="Achievements" />
         {failed || goals.failed ? (
           <>
             <Text style={{ color: colors.error }}>Could not load your workouts. Check your connection and try again.</Text>
@@ -47,16 +51,19 @@ function Collection({ userId }: { userId: string }) {
           <ActivityIndicator accessibilityLabel="Loading achievements" color={colors.accent} />
         ) : (
           <>
-            <View className="flex-row items-center gap-4 rounded-2xl p-5" style={{ backgroundColor: colors.accent }}>
-              <Ionicons name="trophy" size={44} color={colors.onAccent} />
+            <View className="flex-row items-center gap-2 overflow-hidden rounded-3xl p-5" style={{ backgroundColor: ink.forest }}>
+              <Track />
               <View className="flex-1 gap-1">
-                <Text className="text-xl font-bold" style={{ color: colors.onAccent }}>
-                  {earned.length} of {badges.length} earned
-                </Text>
-                <Text style={{ color: colors.onAccent }}>
+                <Score label="Badges earned" value={earned.length} total={badges.length} tint={cardInk.gold} />
+                <Text className="font-medium" style={{ color: ink.white }}>
                   {next ? `Up next · ${next.title}` : locked.length ? 'Secret badges remain' : 'You earned every badge!'}
                 </Text>
               </View>
+              {earned[0] ? (
+                <View accessible accessibilityLabel={'Latest badge: ' + earned[0].title} style={{ transform: [{ rotate: '9deg' }] }}>
+                  <BadgeArt badge={earned[0]} size={compact ? 78 : 110} />
+                </View>
+              ) : <Ionicons name="trophy" size={compact ? 60 : 84} color={cardInk.gold} />}
             </View>
             <Showcase key={JSON.stringify(data.featured_badges)} earned={earned} initial={data.featured_badges ?? []} />
             <View className="flex-row flex-wrap gap-2">

@@ -2,7 +2,8 @@ import { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop
 import { accents } from '../../lib/accents'
 import { delta, pageSize } from '../../lib/shareCard'
 import { cardInk as ink } from '../../lib/theme'
-import { Brand, color, dateText, Figures, Heading, Label, logoPath, muscleList, Numbers, type Art } from './Artwork'
+import { logoPath } from '../Brand'
+import { Brand, color, dateText, Figures, Heading, Label, muscleList, Numbers, type Art } from './Artwork'
 
 export function MapPoster({ art }: { art:Art }) {
   const { h, data, accent, transparent } = art

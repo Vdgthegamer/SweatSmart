@@ -1,5 +1,7 @@
 import { useReducedMotion } from 'react-native-reanimated'
 import * as SplashScreen from 'expo-splash-screen'
+import { useFonts } from 'expo-font'
+import { displayFont } from '../components/Brand'
 import { Launch } from '../components/Launch'
 import { SetupGate } from '../components/SetupGate'
 import { NotificationProvider } from '../lib/notifications'
@@ -22,6 +24,7 @@ export default function RootLayout() {
 }
 
 function Routes() {
+  const [fontsReady, fontError] = useFonts(displayFont)
   // Wait for INITIAL_SESSION before deciding which screens are available.
   const [session, setSession] = useState<Session | null>()
 
@@ -42,7 +45,7 @@ function Routes() {
     }
   }, [])
 
-  if (client && session === undefined) return null
+  if ((!fontsReady && !fontError) || (client && session === undefined)) return null
   return (
     <Launch>
       <Destination session={session ?? null} />

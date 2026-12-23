@@ -1,6 +1,6 @@
 import { MotionButton } from './Motion'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native'
 import { useTheme } from '../lib/theme'
 
 type Props = {
@@ -13,6 +13,8 @@ type Props = {
 }
 
 export function ExerciseFilters({ search, setSearch, placeholder, options, selected, onSelect }: Props) {
+  const { width, fontScale } = useWindowDimensions()
+  const compact = width / fontScale < 400
   const { colors, dark } = useTheme()
   return (
     <>
@@ -30,11 +32,11 @@ export function ExerciseFilters({ search, setSearch, placeholder, options, selec
         )}
       </View>
       {options.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-2">
+        contentContainerClassName={compact ? "gap-1" : "gap-2"}>
         {options.map(option => (
           <MotionButton compact key={option} accessibilityRole="button" accessibilityState={{ selected: selected === option }}
-            onPress={() => onSelect(option)} className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-4"
-            style={{ backgroundColor: selected === option ? colors.accent : colors.card,
+            onPress={() => onSelect(option)} className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full border"
+            style={{ paddingHorizontal: compact ? 8 : 16, backgroundColor: selected === option ? colors.accent : colors.card,
               borderColor: selected === option ? colors.accent : colors.border }}>
             <Text className="font-semibold" style={{ color: selected === option ? colors.onAccent : colors.text }}>{option}</Text>
           </MotionButton>

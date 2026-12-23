@@ -59,9 +59,9 @@ export function WeeklySchedule({ schedule, exercises, split, onStart }: Props) {
     )
   }
   return (
-    <View className="rounded-2xl border px-4 py-2" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
-      <View className="flex-row flex-wrap items-center justify-between gap-1">
-        <Text className="font-bold" style={{ color: colors.text }}>{current ? 'Today’s routine' : weekdays[today]}</Text>
+    <View className="rounded-3xl border px-4 py-2" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        <Text className="text-xs font-bold uppercase tracking-wider" style={{ color: colors.muted }}>{current ? 'Today’s routine' : weekdays[today]}</Text>
         <Pressable accessibilityRole="button" onPress={() => show(true)} className="min-h-[44px] flex-row items-center gap-2">
           <Ionicons name="calendar-outline" size={18} color={colors.accent} />
           <Text className="font-semibold" style={{ color: colors.accent }}>Weekly schedule</Text>

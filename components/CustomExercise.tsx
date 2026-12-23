@@ -12,12 +12,16 @@ import { FormInput } from './FormInput'
 
 type Props = { library:Exercise[]; created:(item:LibraryExercise)=>void }
 
-export function CustomExercise({library,created}:Props) {
+export function CustomExercise({library,created,compact}:Props & { compact?: boolean }) {
   const [open, show] = useState(false)
   const {colors} = useTheme()
   return <>
-    <Pressable accessibilityRole="button" className="min-h-12 justify-center" onPress={()=>show(true)}>
-      <Text className="font-bold" style={{color:colors.accent}}>＋ Create custom exercise</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Create custom exercise" onPress={()=>show(true)}
+      className={compact ? 'min-h-[44px] max-w-full justify-center rounded-full px-4' : 'min-h-12 justify-center'}
+      style={compact && { backgroundColor: colors.accent }}>
+      <Text className="font-bold" style={{color: compact ? colors.onAccent : colors.accent}}>
+        {compact ? '+ New exercise' : '＋ Create custom exercise'}
+      </Text>
     </Pressable>
     {open && <Editor library={library} created={item=>{show(false);created(item)}} close={()=>show(false)} />}
   </>
