@@ -1,3 +1,4 @@
+import { WorkoutNote } from './WorkoutNote'
 import { ActivityEditor } from './ActivityEditor'
 import { activityText, workoutText } from '../lib/activities'
 import type { WorkoutSession } from '../lib/workoutSession'
@@ -12,7 +13,7 @@ import { Alert, Keyboard, Pressable, Text, View } from 'react-native'
 import { useAuth } from '../lib/auth'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useTheme } from '../lib/theme'
-import { firstSet, workoutOptions, workoutPayload, type Exercise } from '../lib/workout'
+import { firstSet, privateNotes, workoutOptions, workoutPayload, type Exercise } from '../lib/workout'
 import { Action } from './Action'
 import { Section } from './Section'
 import { ExercisePicker } from './ExercisePicker'
@@ -22,9 +23,9 @@ type Props = { draft: WorkoutSession }
 export function WorkoutEditor({ draft }: Props) {
   const notifications = useNotifications()
   const goals = useGoals()
-  const { client } = useAuth()
+  const { client, session } = useAuth()
   const { colors } = useTheme()
-  const { addExercise, skip, setActivities, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
+  const { setNote, addExercise, skip, setActivities, update, finish: onExit, discard, saving, setSaving } = useActiveWorkout()
   const router = useRouter()
   const { active, remaining, available, canFinish } = workoutOptions(draft)
   const [picking, setPicking] = useState<'day' | 'extend' | null>(null)
@@ -58,7 +59,8 @@ export function WorkoutEditor({ draft }: Props) {
     setError('')
     try {
       const now = new Date()
-      const { data, error } = await client.rpc('log_session', {
+      const { data, error } = await client.rpc('log_session_notes', {
+        p_owner:session!.user.id, ...privateNotes(draft),
         p_activities: activities,
         ...result.payload, seconds: duration(draft.beganAt, now.getTime()),
         local_minute: now.getHours() * 60 + now.getMinutes(),
@@ -69,7 +71,7 @@ export function WorkoutEditor({ draft }: Props) {
         return
       }
       if (error?.code === 'PGRST202') {
-        setError('Workout logging needs the 019_activities.sql migration in Supabase.')
+        setError('Workout logging needs the 022_workout_notes.sql migration in Supabase.')
         return
       }
       if (error || data !== draft.id) throw new Error()
@@ -165,6 +167,7 @@ export function WorkoutEditor({ draft }: Props) {
             if (picking==='extend' || workoutOptions({...draft,exercises:[exercise]}).remaining.length) openExercise(exercise)
             else Alert.alert('Exercise saved', 'This movement belongs to a different day. Use Extend workout to include it.')
           }} onActivity={() => { setPicking(null); edit(activities.length) }} extended={picking === 'extend'} exercises={picking === 'extend' ? available : remaining} onClose={() => setPicking(null)} onPick={openExercise} />}
+          <WorkoutNote label="workout note" value={draft.note} disabled={saving} change={setNote} />
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {canFinish && (
             <Action disabled={saving} onPress={finish}

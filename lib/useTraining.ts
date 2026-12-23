@@ -19,9 +19,9 @@ export async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data
   }
 }
 
-export async function loadTraining(client: SupabaseClient, userId: string, signal: AbortSignal, badges = false): Promise<Training> {
+export async function loadTraining(client: SupabaseClient, userId: string, signal: AbortSignal, badges = false, notes = false): Promise<Training> {
   const [workouts, lifts, profile] = await Promise.all([
-    pages<WorkoutRow>(offset => client.from('workouts').select(badges ? 'id,performed_on,day_type,activities,duration_seconds,finish_minute,scheduled_days' : 'id,performed_on,day_type,activities,duration_seconds')
+    pages<WorkoutRow>(offset => client.from('workouts').select(badges ? 'id,performed_on,day_type,activities,duration_seconds,finish_minute,scheduled_days' : notes ? 'id,performed_on,day_type,activities,duration_seconds,session_note,exercise_notes' : 'id,performed_on,day_type,activities,duration_seconds')
       .eq('user_id', userId).order('id').range(offset, offset + 499).abortSignal(signal).returns<WorkoutRow[]>()),
     pages<Lift>(offset => client.from('sets')
       .select('exercise_id,workout_id,feel,created_at,weight_kg,reps,workouts!inner(performed_on),exercises!inner(name,movement_type,primary_muscle,secondary_muscles)')
@@ -32,7 +32,7 @@ export async function loadTraining(client: SupabaseClient, userId: string, signa
   return { birthday:profile.data.birthday, featured_badges:profile.data.featured_badges, workouts, goal: profile.data.weekly_goal, days: workouts.map(w => w.performed_on), lifts, unit: profile.data.units }
 }
 
-export function useTraining(userId: string, badges = false) {
+export function useTraining(userId: string, badges = false, notes = false) {
   const { client } = useAuth()
   const [data, setData] = useState<Training>()
   const [failed, setFailed] = useState(false)
@@ -43,7 +43,7 @@ export function useTraining(userId: string, badges = false) {
     async function load() {
       setFailed(false)
       try {
-        const next = await loadTraining(client,userId,signal,badges)
+        const next = await loadTraining(client,userId,signal,badges,notes)
         if (!signal.aborted) setData(next)
       } catch {
         if (!signal.aborted) setFailed(true)
@@ -51,6 +51,6 @@ export function useTraining(userId: string, badges = false) {
     }
     void load()
     return () => controller.abort()
-  }, [client, userId, attempt, badges]))
+  }, [client, userId, attempt, badges, notes]))
   return { data, failed, retry: () => setAttempt(n => n + 1) }
 }

@@ -25,7 +25,7 @@ import { clock } from '../lib/workoutSession'
 export default function History() {
   const id = useAuth().session!.user.id
   const { colors } = useTheme()
-  const { data, failed, retry } = useTraining(id)
+  const { data, failed, retry } = useTraining(id,false,true)
   const schedule = useRoutineSchedule(id)
   const today = dayKey(new Date())
   const plans = schedule.failed || schedule.scheduleError ? undefined : schedule.rows && schedule.week && new Map(
@@ -53,6 +53,7 @@ export default function History() {
       {data && matches.map(w => (
         <Section key={w.id} title={w.day_type}>
           <Text style={{ color:colors.muted }}>{w.duration_seconds === null ? 'Duration unavailable' : 'Duration · ' + clock(w.duration_seconds)}</Text>
+          {!!w.session_note && <Text selectable style={{color:colors.muted}}>Workout note · {w.session_note}</Text>}
           {w.activities?.map((a,i) => (
             <Text key={i} style={{ color:colors.text }}>{activityText(a)}{a.notes ? ' · ' + a.notes : ''}</Text>
           ))}
@@ -62,6 +63,7 @@ export default function History() {
               {b.wins.map(p => <Text key={p.label} style={{ color:colors.accent }}>
                 🏆 {p.label} PR · {p.value} {p.label === 'Reps' ? 'reps' : data.unit}
               </Text>)}
+              {!!w.exercise_notes?.[b.id] && <Text selectable style={{color:colors.muted}}>Note · {w.exercise_notes[b.id]}</Text>}
               <SetList sets={b.sets} unit={data.unit} />
             </View>
           ))}

@@ -13,6 +13,7 @@ export type Exercise = {
 }
 export type DraftSet = { weight: string; reps: string; feel: number }
 export type Block = {
+  note?: string
   exercise: Exercise
   sets: DraftSet[]
   closed?: boolean
@@ -20,6 +21,7 @@ export type Block = {
   editing?: { index: number; value: DraftSet }
 }
 export type Draft = {
+  note?: string
   activities?: Activity[]
   id: string
   date: string
@@ -42,6 +44,11 @@ export function removeSet(block: Block, index: number): Block {
     closed: block.closed || index === block.sets.length - 1,
     sets: block.sets.filter((_, i) => i !== index),
   }
+}
+
+export function privateNotes(draft:Draft) {
+  return { p_note:draft.note?.trim() ?? '', p_notes:Object.fromEntries(
+    draft.blocks.filter(b=>b.note?.trim()).map(b=>[b.exercise.id,b.note!.trim()])) }
 }
 
 export function workoutPayload(draft: Draft) {

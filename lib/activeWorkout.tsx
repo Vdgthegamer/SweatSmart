@@ -107,6 +107,9 @@ function useSessionState() {
     addExercise(exercise:WorkoutSession['exercises'][number]) {
       setDraft(current => current && { ...current, exercises:[...current.exercises,exercise] })
     },
+    setNote(note:string) {
+      setDraft(current => current && { ...current,note })
+    },
     setActivities(activities: WorkoutSession['activities']) {
       setDraft(current => current && { ...current, activities })
     },

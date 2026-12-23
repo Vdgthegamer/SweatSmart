@@ -1,3 +1,4 @@
+import { WorkoutNote } from './WorkoutNote'
 import { suggestionNotice } from '../lib/legal'
 import { ProgressLink } from './ProgressLink'
 import { targetText } from '../lib/routines'
@@ -73,6 +74,7 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
   return (
     <Section title={exercise.name} heading>
       <ProgressLink id={exercise.id} name={exercise.name} />
+      <WorkoutNote label="exercise note" value={block.note} change={note=>onChange({...block,note})} />
       {target && <Text style={{ color: colors.accent }}>Target · {targetText(target)}</Text>}
       {historyFailed && <Text accessibilityRole="button" onPress={retryHistory} className="min-h-[44px] py-3" style={{ color: colors.error }}>
         Records unavailable. Tap to retry.

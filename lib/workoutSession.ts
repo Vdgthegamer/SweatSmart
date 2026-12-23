@@ -47,8 +47,12 @@ function isEntry(s: DraftSet) {
     && Number.isInteger(s.feel) && s.feel >= 1 && s.feel <= 5
 }
 
+function validNote(value:unknown) {
+  return value===undefined || (typeof value==='string' && value.length<=500)
+}
+
 function isBlock(b: Block) {
-  return b && isExercise(b.exercise) && Array.isArray(b.sets) && b.sets.length > 0 && b.sets.every(isEntry)
+  return b && validNote(b.note) && isExercise(b.exercise) && Array.isArray(b.sets) && b.sets.length > 0 && b.sets.every(isEntry)
     && (b.closed === undefined || typeof b.closed === 'boolean')
     && (b.finished === undefined || typeof b.finished === 'boolean')
     && (!b.editing || (Number.isInteger(b.editing.index) && b.editing.index >= 0
@@ -59,7 +63,7 @@ export function restore(raw: string | null, now: number): WorkoutSession | null 
   if (!raw) return null
   try {
     const d: WorkoutSession = JSON.parse(raw)
-    if (!d || typeof d.id !== 'string' || typeof d.type !== 'string' || typeof d.date !== 'string'
+    if (!d || !validNote(d.note) || typeof d.id !== 'string' || typeof d.type !== 'string' || typeof d.date !== 'string'
       || !['kg', 'lb'].includes(d.unit)
       || !Number.isInteger(d.restSeconds) || d.restSeconds < 1 || d.restSeconds > 3600
       || (d.restUntil !== null && !Number.isSafeInteger(d.restUntil))
@@ -69,7 +73,7 @@ export function restore(raw: string | null, now: number): WorkoutSession | null 
     const resting = restUntil !== null && restUntil > now
     if (d.activities !== undefined && (!Array.isArray(d.activities) || !d.activities.every(validActivity))) return null
     if (d.plan && (!Array.isArray(d.plan) || !d.plan.every(validTarget))) return null
-    return { ...(d.activities && { activities:d.activities }), ...(typeof d.planDay === 'string' && { planDay: d.planDay }),
+    return { ...(d.note && {note:d.note}), ...(d.activities && { activities:d.activities }), ...(typeof d.planDay === 'string' && { planDay: d.planDay }),
       ...(typeof d.routineId === 'string' && { routineId:d.routineId }),
       ...(typeof d.template === 'string' && { template:d.template }), ...(Number.isSafeInteger(d.beganAt) && { beganAt:d.beganAt }), ...(d.plan && { plan: d.plan }), id, type, date, unit, exercises, blocks, restSeconds,
       ...(resting && restStartedAt !== undefined && Number.isSafeInteger(restStartedAt) && restStartedAt <= now
