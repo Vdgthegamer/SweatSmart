@@ -3,7 +3,7 @@
     "name": "SweatSmart",
     "slug": "sweatsmart",
     "scheme": "sweatsmart",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "plugins": [
       "expo-router",
       "expo-secure-store",
@@ -11,9 +11,17 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a photo for your SweatSmart profile.",
-          "cameraPermission": false,
+          "photosPermission": "Choose photos for your SweatSmart profile and workout cards.",
+          "cameraPermission": "Take a photo for your workout card.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Choose photos for your SweatSmart profile and workout cards.",
+          "savePhotosPermission": "Save workout cards to your photo library.",
+          "granularPermissions": []
         }
       ],
       [

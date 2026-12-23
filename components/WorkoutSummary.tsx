@@ -1,3 +1,5 @@
+import { savedCard } from '../lib/shareCard'
+import { ShareWorkout } from './share/ShareWorkout'
 import { activityText } from '../lib/activities'
 import { useAuth } from '../lib/auth'
 import { useTraining } from '../lib/useTraining'
@@ -88,6 +90,7 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
   const [intro, setIntro] = useState(true)
   const { data, failed, retry } = useTraining(useAuth().session!.user.id, true)
   const goals = useGoals()
+  const records = useMemo(() => history ? highlights(draft, history, dayKey(new Date())).records : [], [draft, history])
   const results = useMemo(() => {
     if (!history || !data || !goals.rows) return null
     const today = dayKey(new Date())
@@ -95,9 +98,9 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
     const before = collection({ ...data, workouts, days: workouts.map(w => w.performed_on),
       lifts: data.lifts.filter(l => l.workout_id !== draft.id) }, today, history.completed ?? [])
     const after = collection(data, today, goals.rows.flatMap(g => g.completed_at ? [g.completed_at] : []))
-    return { records: highlights(draft, history, today).records,
+    return { records,
       unlocked: after.filter((badge,i) => badge.earned && !before[i].earned) }
-  }, [draft, history, data, goals.rows])
+  }, [draft, history, data, goals.rows, records])
   useEffect(() => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
     const timer = setTimeout(() => setIntro(false), 1850)
@@ -146,6 +149,7 @@ export function WorkoutSummary({ draft }: { draft: Draft }) {
             )}
           </>
         )}
+        <ShareWorkout data={savedCard(draft, records)} />
         {!!draft.blocks.length && <Action label={savedRoutine ? 'Routine saved' : draft.activities?.length ? 'Save lifts as routine' : 'Save as routine'} disabled={savedRoutine} onPress={() => edit(true)} />}
         {editing && <RoutineEditor initial={fromWorkout(draft)} exercises={draft.blocks.map(b => b.exercise)}
           close={saved => { edit(false); mark(saved) }} />}

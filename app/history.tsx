@@ -1,3 +1,5 @@
+import { historyCard } from '../lib/shareCard'
+import { ShareWorkout } from '../components/share/ShareWorkout'
 import { activityText, workoutText } from '../lib/activities'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
@@ -49,6 +51,7 @@ export default function History() {
               <SetList sets={b.sets} unit={data.unit} />
             </View>
           ))}
+          <ShareWorkout data={historyCard(w,data.unit)} />
           <Action label={w.activities?.length ? 'Start similar workout' : 'Repeat this workout'} disabled={draft !== null || home.deleting}
             onPress={() => {
               if (!home.data) return

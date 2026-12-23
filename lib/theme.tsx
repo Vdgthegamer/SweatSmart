@@ -125,3 +125,10 @@ export const dashboard = {
   forest: String(accents.Classic[2]), deep: '#062721', mint: '#81F4C4', white: '#FFFFFF',
   soft: '#C0E6D8', rim: '#31B98B', plate: '#0F755D', shadow: '#084C40',
 }
+
+// Exported artwork keeps its own contrast regardless of the phone's light/dark mode.
+export const cardInk = {
+  white: '#FFFFFF', ink: '#12221F', night: '#061714', black: '#050708', paper: '#FFFCF1',
+  slate: '#54756E', silver: '#B5C5C2', gold: '#FFDC8F', bronze: '#946021', shine: '#FFF3C5',
+  umber: '#46290D', goldNight: '#100D09', checker: '#475052', checkerDark: '#363D40',
+}

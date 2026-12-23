@@ -36,7 +36,7 @@ export function timeline(workouts: WorkoutRow[], lifts: LoggedLift[], unit: Unit
         const peak = ['Weight','Reps','Est. 1RM'].map((label,i) => ({
           label, value:Math.max(...values.map(v=>v[i])),
         }))
-        const wins = peak.filter((p,i)=> prior && p.value > prior[i])
+        const wins = peak.flatMap((p,i) => prior && p.value > prior[i] ? [{ ...p, previous:prior[i] }] : [])
         best.set(id,peak.map((p,i)=> Math.max(p.value,prior?.[i] ?? 0)))
         return { id, name:sets[0].exercises.name, sets, wins }
       })
