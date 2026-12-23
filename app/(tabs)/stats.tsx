@@ -145,7 +145,7 @@ function StatsDashboard({ userId }: { userId: string }) {
             )}
           </StatsCard>
         </View>
-        <Link href="/history" className="min-h-[44px] py-3 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
+        <Link href="/history" className="min-h-[44px] py-3 text-base font-bold" style={{ color:colors.accent }}>Workout calendar & history ›</Link>
         <GoalSummary unit={history?.units ?? data?.unit} />
       </ScrollView>
     </SafeAreaView>

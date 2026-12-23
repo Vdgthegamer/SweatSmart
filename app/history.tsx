@@ -12,7 +12,10 @@ import { Section } from '../components/Section'
 import { SetList } from '../components/SetList'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { useAuth } from '../lib/auth'
-import { dayKey } from '../lib/dates'
+import { consistency } from '../lib/consistency'
+import { calendarDay } from '../lib/schedule'
+import { useRoutineSchedule } from '../lib/useRoutineSchedule'
+import { dayKey, localDate } from '../lib/dates'
 import { repeatPlan, timeline } from '../lib/history'
 import { useTheme } from '../lib/theme'
 import { useTraining } from '../lib/useTraining'
@@ -23,18 +26,29 @@ export default function History() {
   const id = useAuth().session!.user.id
   const { colors } = useTheme()
   const { data, failed, retry } = useTraining(id)
+  const schedule = useRoutineSchedule(id)
+  const today = dayKey(new Date())
+  const plans = schedule.failed || schedule.scheduleError ? undefined : schedule.rows && schedule.week && new Map(
+    schedule.week.map(row => [row.weekday,row.template ?? schedule.rows?.find(r=>r.id===row.routine_id)?.name ?? 'Unavailable']))
   const home = useWorkoutHome(id)
   const { draft, start } = useActiveWorkout()
   const router = useRouter()
   const [date, select] = useState(() => dayKey(new Date()))
   const list = useMemo(() => data ? timeline(data.workouts,data.lifts,data.unit) : [], [data])
   const matches = list.filter(w => w.performed_on === date)
+  const status = data && consistency(data.days,today,data.goal ?? 1).status(date)
+  const day = calendarDay(date,today,false,plans?.get(localDate(date).getDay()))
   return (
-    <DetailScreen title="Workout history" failed={failed || !!home.error} loading={!data || !home.data}
+    <DetailScreen title="Workout calendar" failed={failed || !!home.error} loading={!data || !home.data}
       retry={() => { retry(); home.reload() }}>
-      {data && <Consistency days={data.days} goal={data.goal ?? 1} selected={date} onSelect={select} />}
+      {data && <Consistency days={data.days} goal={data.goal ?? 1} plans={plans} selected={date} onSelect={select} />}
       <Text className="text-lg font-bold" style={{ color:colors.text }}>{date}</Text>
-      {!matches.length && <Text style={{ color:colors.muted }}>No workouts on this day. Tap a highlighted date.</Text>}
+      {(schedule.failed || schedule.scheduleError) ? <Action disabled={false} label="Reload schedule" onPress={schedule.reload} />
+        : date >= today && plans && (!matches.length || day.startsWith('Scheduled')) ?
+          <Text style={{color:colors.support}}>{day}</Text> : null}
+      {!matches.length && date < today && <Text style={{color:colors.muted}}>
+        {status === 'rest' ? 'Rest day' : 'No workouts logged.'}
+      </Text>}
       {draft && <Text style={{ color:colors.muted }}>Finish or discard your current workout before repeating another.</Text>}
       {data && matches.map(w => (
         <Section key={w.id} title={w.day_type}>

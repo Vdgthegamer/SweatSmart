@@ -76,7 +76,7 @@ function WorkoutHome({ userId }: { userId: string }) {
             <Ready key={data.recent.map(w => w.id).join()} userId={userId} exercises={data.exercises} split={data.split_type} />
             <Routines {...data} rows={schedule.rows} failed={schedule.failed} reload={schedule.reload}
               onStart={routine => schedule.launch(routine, data)} />
-            <Link href="/history" className="min-h-[44px] py-3 text-base font-bold" style={{ color:colors.accent }}>Workout history ›</Link>
+            <Link href="/history" className="min-h-[44px] py-3 text-base font-bold" style={{ color:colors.accent }}>Workout calendar & history ›</Link>
             <View className="gap-3">
               <Text accessibilityRole="header" className="text-xl font-bold" style={{ color: colors.text }}>Recent workouts</Text>
               <View className="rounded-3xl border pl-4 pr-1" style={{ backgroundColor: colors.card, borderColor: colors.border }}>

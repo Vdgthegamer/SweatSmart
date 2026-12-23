@@ -15,3 +15,10 @@ export function resolvePlan(row: Assignment | undefined, presets: SuggestedRouti
   if (!row) return undefined
   return row.routine_id ? saved.find(r => r.id === row.routine_id) : presets.find(r => r.name === row.template)
 }
+
+// Repeating assignments describe the current plan. Past dates show actual history.
+export function calendarDay(key:string, today:string, trained:boolean, plan?:string) {
+  if (trained) return 'Workout'
+  if (key < today) return ''
+  return plan ? 'Scheduled · '+plan : 'Rest day'
+}
