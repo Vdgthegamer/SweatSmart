@@ -1,3 +1,4 @@
+import { equipmentKind } from './loadSteps.ts'
 import { validActivity, type Activity } from './activities.ts'
 import type { Target } from './routines'
 import { muscleName } from './training.ts'
@@ -30,8 +31,7 @@ export type Draft = {
   blocks: Block[]
 }
 export function firstSet(exercise: Exercise): DraftSet {
-  const unloaded = ['Bodyweight', 'Resistance band', 'Stability ball', 'Ab wheel', 'Roman chair', 'Glute-ham developer']
-  return { weight: unloaded.includes(exercise.equipment ?? '') ? '0' : '', reps: '', feel: 3 }
+  return { weight: equipmentKind(exercise) === 'unloaded' ? '0' : '', reps: '', feel: 3 }
 }
 
 export function changeSet(block: Block, index: number, value: DraftSet): Block {
@@ -120,11 +120,12 @@ export function matchesDay(exercise: Exercise, day: string) {
 
 export type PreviousSet = { weight_kg: number; reps: number }
 
-export function quickPicks(previous: PreviousSet[], unit: Unit) {
+export function quickPicks(previous: PreviousSet[], unit: Unit, step?: number) {
   const weights = previous.length ? previous.map(row => row.weight_kg) : [5, 7.5, 10]
   const reps = previous.length ? previous.map(row => row.reps) : [8, 10, 12]
   return {
-    weight: [...new Set(weights.map(kg => displayWeight(kg, unit)))].slice(0, 3),
+    weight: !previous.length && step ? [2, 3, 4].map(n => String(n * step))
+      : [...new Set(weights.map(kg => displayWeight(kg, unit)))].slice(0, 3),
     reps: [...new Set(reps.map(String))].slice(0, 3),
   }
 }

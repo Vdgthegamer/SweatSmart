@@ -1,3 +1,6 @@
+import { useActiveWorkout } from '../../lib/activeWorkout'
+import { increments, standardStep } from '../../lib/loadSteps'
+import { Toggle } from '../../components/Toggle'
 import * as Updates from "expo-updates"
 import { Birthday } from '../../components/Birthday'
 import { Link } from 'expo-router'
@@ -34,6 +37,7 @@ function SettingsForm({ userId }: { userId: string }) {
   const { colors } = useTheme()
   const form = useProfile(userId)
   const { profile } = form
+  const { logging } = useActiveWorkout()
   const [leaving, setLeaving] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const [photoBusy, setPhotoBusy] = useState(false)
@@ -117,6 +121,16 @@ function SettingsForm({ userId }: { userId: string }) {
               <Text className="text-base font-semibold" style={{ color: colors.accent }}>Edit</Text>
             </Pressable>
           ))}
+          <SettingsGroup title="Set logging · this device">
+            <SettingRow icon="sparkles-outline" label="Smart Suggestions">
+              <Toggle label="Smart Suggestions" value={logging.suggestions} disabled={busy} onChange={logging.setSuggestions} />
+            </SettingRow>
+            {profile && <SettingChoice divider editing disabled={busy || form.editing} icon="barbell-outline"
+              label="Dumbbell increment" options={increments[profile.units]}
+              value={logging.steps[`dumbbell.${profile.units}`] ?? standardStep[profile.units]}
+              format={step => step + ' ' + profile.units}
+              onSelect={step => logging.setStep('dumbbell', profile.units, step)} />}
+          </SettingsGroup>
           <NotificationSettings />
           <Appearance disabled={busy} />
           <SettingsGroup title="Legal">

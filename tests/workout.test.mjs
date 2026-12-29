@@ -61,6 +61,9 @@ test('day choices follow the saved split and only matching exercises pass', () =
 
 test('quick picks default to starter values and display pounds when selected', () => {
   assert.deepEqual(quickPicks([], 'kg'), { weight: ['5', '7.5', '10'], reps: ['8', '10', '12'] })
+  assert.deepEqual(quickPicks([], 'kg', 2.5).weight, ['5', '7.5', '10'])
+  assert.deepEqual(quickPicks([], 'lb', 5).weight, ['10', '15', '20'])
+  assert.deepEqual(quickPicks([{ weight_kg: 6, reps: 5 }], 'kg', 2.5).weight, ['6'])
   assert.deepEqual(quickPicks([], 'lb').weight, ['11.02', '16.53', '22.05'])
   assert.deepEqual(quickPicks([{ weight_kg: 45.359237, reps: 4 }], 'lb'), { weight: ['100'], reps: ['4'] })
 })

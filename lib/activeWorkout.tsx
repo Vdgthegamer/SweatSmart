@@ -1,3 +1,4 @@
+import { useLoggingPreferences } from './useLoggingPreferences'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Alert, AppState } from 'react-native'
@@ -13,6 +14,7 @@ export const clearWorkout = (id: string) => storage.write(id, null)
 
 function useSessionState() {
   const userId = useAuth().session?.user.id
+  const logging = useLoggingPreferences(userId)
   // Undefined means the device read is pending. Never overwrite a draft during startup.
   const [draft, setDraft] = useState<WorkoutSession | null>()
   const [saved, setSaved] = useState<WorkoutSession | null>(null)
@@ -89,7 +91,7 @@ function useSessionState() {
   }
 
   return {
-    draft, saved, intro, newSet, ...history, message, setMessage,
+    draft, saved, intro, newSet, logging, ...history, message, setMessage,
     finish(result: string) {
       setSaved(draft ?? null)
       exit(result)

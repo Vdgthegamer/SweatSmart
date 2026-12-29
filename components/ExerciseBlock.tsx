@@ -1,3 +1,4 @@
+import { equipmentKind, loadStep } from '../lib/loadSteps'
 import { WorkoutNote } from './WorkoutNote'
 import { suggestionNotice } from '../lib/legal'
 import { ProgressLink } from './ProgressLink'
@@ -9,7 +10,7 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated'
 import { useActiveWorkout } from '../lib/activeWorkout'
 import { setRecords } from '../lib/highlights'
 import { useState } from 'react'
-import { Keyboard, Pressable, Text, View } from 'react-native'
+import { Keyboard, Platform, Pressable, Text, View } from 'react-native'
 import { badgeColors, useTheme } from '../lib/theme'
 import { changeSet, removeSet, firstSet, validateSet, type Block, type DraftSet } from '../lib/workout'
 import type { Unit } from '../lib/weight'
@@ -29,7 +30,7 @@ type Props = {
 export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) {
   const { colors } = useTheme()
   const { sets, exercise, closed } = block
-  const { draft, history, historyFailed, retryHistory } = useActiveWorkout()
+  const { draft, history, historyFailed, retryHistory, logging } = useActiveWorkout()
   const target = draft?.plan?.find(t => t.exercise_id === exercise.id)
   const wins = setRecords(block, { unit, date }, history)
   const { rows, failed } = usePreviousSets(exercise.id, date)
@@ -42,11 +43,19 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
   const index = editing?.index ?? completed
   const entry = editing?.value ?? sets[index]
 
-  const suggestion = !editing && entry && suggest(exercise, unit,
+  const kind = equipmentKind(exercise)
+  const override = logging.steps[`${kind}.${unit}`]
+  const step = loadStep(exercise, unit, rows ?? [], override)
+  const suggestion = logging.suggestions && !editing && entry && suggest(exercise, unit,
     sets.slice(0, completed).flatMap(set => {
       const values = validateSet(set, unit).values
       return values ? [{ ...values, feel: set.feel }] : []
-    }), rows ?? [], target)
+    }), rows ?? [], target, step)
+
+  const suggestedWeight = suggestion ? displayWeight(suggestion.weightKg, unit) : ''
+  const canFill = suggestion && (!entry.reps || !entry.weight) &&
+    (!entry.reps || Number(entry.reps) === suggestion.reps) &&
+    (!entry.weight || Number(entry.weight.replace(',', '.')) === Number(suggestedWeight))
 
   function update(value: DraftSet) {
     setError('')
@@ -120,19 +129,20 @@ export function ExerciseBlock({ block, unit, date, onFinish, onChange }: Props) 
             </Pressable>
           </View>
           {suggestion && (
-            <Pressable accessibilityRole="button" className="rounded-xl p-3 active:opacity-70"
+            <Pressable accessibilityRole="button" disabled={!canFill} className="rounded-xl p-3 active:opacity-70"
               style={{ backgroundColor: colors.accent + '18' }}
               onPress={() => update({ ...entry, reps: entry.reps || String(suggestion.reps),
-                weight: entry.weight || displayWeight(suggestion.weightKg, unit) || '0' })}>
+                weight: entry.weight || suggestedWeight || '0' })}>
               <Text className="font-bold" style={{ color: colors.accent }}>
-                Suggested · {suggestion.weightKg !== null && displayWeight(suggestion.weightKg, unit) + ' ' + unit + ' × '}{suggestion.reps} reps
+                {completed ? 'Next set' : 'Suggested start'} · {suggestedWeight && suggestedWeight + ' ' + unit + (kind === 'dumbbell' ? ' each' : '') + ' × '}{suggestion.reps} reps
               </Text>
-              <Text style={{ color: colors.muted }}>{suggestion.reason} · Fill blanks</Text>
+              <Text style={{ color: colors.muted }}>{suggestion.reason}{canFill ? ' Tap to fill blanks.' : ''}</Text>
             </Pressable>
           )}
           {suggestion && <Text className="text-sm" style={{ color:colors.muted }}>{suggestionNotice}</Text>}
-          <Animated.View key={index} entering={FadeInDown.duration(180).withInitialValues({ transform: [{ translateY: 10 }] })}>
-            <SetFields entry={entry} unit={unit} previous={rows} failed={failed} disabled={false} onChange={update} />
+          <Animated.View key={index} entering={Platform.OS === 'web' ? undefined : FadeInDown.duration(180).withInitialValues({ transform: [{ translateY: 10 }] })}>
+            <SetFields kind={kind} step={step} override={override}
+              changeStep={value => logging.setStep(kind, unit, value)} entry={entry} unit={unit} previous={rows} failed={failed} disabled={false} onChange={update} />
           </Animated.View>
           {!!error && <Text accessibilityRole="alert" style={{ color: colors.error }}>{error}</Text>}
           {editing && (
